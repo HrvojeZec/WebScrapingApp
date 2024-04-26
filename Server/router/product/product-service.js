@@ -1,17 +1,26 @@
-const { mallScraping } = require("../scrape/scrapeMALL");
-const { sanctaDomenicaScraping } = require("../scrape/scrapeSanctaDomenica");
+const { mallScraping } = require("../../controller/scrape/scrapeMALL");
+const {
+  sanctaDomenicaScraping,
+} = require("../../controller/scrape/scrapeSanctaDomenica");
 const Product = require("../../model/productModel");
-const Store = require("../../model/productModel");
+const Store = require("../../model/storesModel");
 
 const updateProductsPrice = async (existingProducts, newProducts) => {
   for (const newProduct of newProducts) {
-    const existingProdcut = existingProducts.find(
-      (product) => product.productId === newProduct.productId
+    const existingProduct = existingProducts.find(
+      (product) =>
+        product.productId === newProduct.productId &&
+        product.storeId === newProduct.storeId
     );
-    if (existingProdcut && existingProdcut.price !== newProduct.price) {
+    if (existingProduct && existingProduct.price !== newProduct.price) {
       await Product.updateOne(
-        { _id: existingProdcut._id },
-        { $set: { price: newProduct.price } }
+        { _id: existingProduct._id },
+        {
+          $set: {
+            price: newProduct.price,
+            new: true,
+          },
+        }
       );
     }
   }
@@ -27,7 +36,7 @@ const addNewProducts = async (newProducts, existingProducts) => {
   await Product.create(filteredProducts);
 };
 
-const productController = async () => {
+const productService = async () => {
   const mallDataPromise = mallScraping();
   const sanctaDomenicaDataPromise = sanctaDomenicaScraping();
   const promises = [mallDataPromise, sanctaDomenicaDataPromise];
@@ -62,13 +71,14 @@ const findProductsByKeyword = async (keyword) => {
       const store = await Store.findById(product.storeId);
       if (store) {
         const productWithStoreAttributes = {
-          ...product,
+          ...product._doc,
           storeName: store.storeName,
           logo: store.logo,
         };
         result.push(productWithStoreAttributes);
       }
     }
+    console.log(result);
     return result;
   } catch (error) {
     console.error(error);
@@ -76,4 +86,4 @@ const findProductsByKeyword = async (keyword) => {
   }
 };
 
-module.exports = { productController, findProductsByKeyword };
+module.exports = { productService, findProductsByKeyword };

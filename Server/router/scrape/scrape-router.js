@@ -1,5 +1,5 @@
 const express = require("express");
-const { productController } = require("../controller/product/product");
+const { productService } = require("../product/product-service");
 const router = express.Router();
 let scapingInProgress = false;
 
@@ -9,7 +9,7 @@ router.get("/", async (req, res, next) => {
   }
   try {
     scapingInProgress = true;
-    await productController();
+    await productService();
     await res.json({
       success: true,
       message: "Podaci uspješno spremljeni u bazu.",
