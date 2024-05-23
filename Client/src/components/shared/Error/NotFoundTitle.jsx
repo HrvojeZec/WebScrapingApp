@@ -5,14 +5,14 @@ export function NotFoundTitle() {
   return (
     <Container className={classes.root}>
       <div className={classes.label}>404</div>
-      <Title className={classes.title}>You have found a secret place.</Title>
+      <Title className={classes.title}>Pronašli ste tajno mjesto.</Title>
       <Text c="dimmed" size="lg" ta="center" className={classes.description}>
-        Unfortunately, this is only a 404 page. You may have mistyped the
-        address, or the page has been moved to another URL.
+        Nažalost, ovo je samo 404 stranica. Možda ste pogrešno upisali adresu
+        ili je stranica premještena na drugu URL adresu.
       </Text>
       <Group justify="center">
         <Button variant="subtle" size="md">
-          Take me back to home page
+          Vrati me na početnu stranicu
         </Button>
       </Group>
     </Container>
