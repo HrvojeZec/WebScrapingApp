@@ -1,4 +1,4 @@
-import React, { useState, forwardRef } from "react";
+import React, { forwardRef } from "react";
 import { ArrowsSort } from "tabler-icons-react";
 import classes from "../../assets/stylesheets/cardTitleWithSort.module.scss";
 import { HoverCard, Group, Flex, UnstyledButton, Divider } from "@mantine/core";

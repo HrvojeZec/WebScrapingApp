@@ -1,12 +1,12 @@
 import React from "react";
-import Scrape from "./Scrape";
+import Search from "./Search";
 import Layout from "../../components/layout/Layout";
 import { DataProvider } from "../../stores/DataProvider";
-export function ScrapePage() {
+export function SearchPage() {
   return (
     <DataProvider>
       <Layout>
-        <Scrape />
+        <Search />
       </Layout>
     </DataProvider>
   );
