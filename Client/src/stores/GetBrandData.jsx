@@ -17,7 +17,6 @@ export function BrandProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    console.log("useEffect called");
     setLoading(true);
     fetch(`${constants.apiUrl}/api/brandData/getAll`)
       .then((res) => res.json())
