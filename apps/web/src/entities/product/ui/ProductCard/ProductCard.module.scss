@@ -3,11 +3,44 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  transition-property: transform, box-shadow, border-color;
+  transition-duration: var(--ss-duration-fast);
+  transition-timing-function: var(--ss-ease);
 
   // The title link covers the whole card; the focus ring goes around the card instead
   &:has(.link:focus-visible) {
-    outline: 2px solid var(--ss-color-ink);
-    outline-offset: 2px;
+    outline: var(--ss-focus-width) solid var(--ss-color-ink);
+    outline-offset: var(--ss-focus-offset);
+  }
+
+  // The whole card is a link, so it lifts like a button; the store button inside presses on its own
+  &:hover,
+  &:has(.link:focus-visible) {
+    transform: translateY(calc(var(--ss-lift-card) * -1));
+    box-shadow: var(--ss-shadow-hover);
+    border-color: var(--ss-color-muted);
+  }
+
+  &:has(.link:active) {
+    transform: none;
+    box-shadow: var(--ss-shadow-press);
+  }
+
+  // The border of GlowCard is its own layer; with reduced motion it is the card's border above
+  & :global(.spotlight-card__border) {
+    transition: background-color var(--ss-duration-fast) var(--ss-ease);
+  }
+
+  &:hover :global(.spotlight-card__border),
+  &:has(.link:focus-visible) :global(.spotlight-card__border) {
+    background: var(--ss-color-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover,
+    &:has(.link:focus-visible) {
+      transform: none;
+    }
   }
 }
 

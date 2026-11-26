@@ -76,7 +76,8 @@ shades with the token itself at shade 6.
 
 - Radius 6 px for fields and buttons (`RADII.field`, Mantine `sm`, the default), 10 px for cards
   (`RADII.card`, Mantine `md`).
-- Cards have a 1 px `line` border and no shadow. Shadows are for menus and dialogs only.
+- Cards have a 1 px `line` border and no shadow at rest. Shadows are for menus, dialogs and
+  whatever the pointer is on (see Interaction).
 - Every spacing is a multiple of 4 px (`SPACING_STEP`). Mantine spacing: `xs` 8, `sm` 12, `md` 16,
   `lg` 24, `xl` 32.
 - Content is at most 1200 px wide (`LAYOUT.contentMaxWidth`, the default size of Mantine `Container`),
@@ -96,6 +97,27 @@ shades with the token itself at shade 6.
 - **`ErrorState`** and **`EmptyState`** (`shared/ui`): a failed request says what happened and what
   to do (`apiErrorMessage`; a dead API reads "Poslužitelj trenutno ne odgovara..."), with an
   optional "Pokušaj ponovo". An empty result leads on with a title, a sentence and an action.
+
+## Interaction
+
+Everything clickable shows that it is: the pointer turns into a hand, the element answers the
+hover, a press is felt, and the keyboard focus is always visible. Tokens live in `INTERACTION` in
+`tokens.ts` (CSS variables `--ss-lift-*`, `--ss-shadow-*`, `--ss-focus-*`), and the rules for
+Mantine's components in `shared/theme/interactive.module.scss`.
+
+| State       | Buttons                                | Product card                              | Fields, checkboxes, pages |
+| ----------- | -------------------------------------- | ----------------------------------------- | ------------------------- |
+| Hover       | Lift 1 px, `shadow.hover`, darker fill | Lift 2 px, `shadow.hover`, `muted` border | `muted` border            |
+| Press       | Sink 1 px, `shadow.press`              | Back down, `shadow.press`                 | `shadow.press` on pages   |
+| Focus (key) | 2 px `ink` ring, 2 px away             | The ring goes around the card             | Mantine's `ink` border    |
+
+- `cursorType: "pointer"` in the theme: Mantine shows the arrow on its buttons, checkboxes and
+  switches by default.
+- On the `ink` header the focus ring is `tag` yellow, since an `ink` ring would vanish there.
+- The white search button in the header darkens to `shelf` on hover.
+- Small extras: the logo tilts toward the pointer and the arrow of "Sve ponude" steps forward.
+- Every change takes `duration.fast` with the shared `ease`. With "reduce motion" nothing lifts,
+  tilts or steps; shadows, borders and colors still change.
 
 ## Motion
 

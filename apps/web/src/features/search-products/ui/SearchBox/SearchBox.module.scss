@@ -28,6 +28,11 @@
 .header .submit {
   background-color: var(--ss-color-paper);
   color: var(--ss-color-ink);
+
+  // Its own background beats Mantine's hover color, so it needs a hover of its own
+  &:hover {
+    background-color: var(--ss-color-shelf);
+  }
 }
 
 // The hero shows its label, so the button lines up with the field at the bottom

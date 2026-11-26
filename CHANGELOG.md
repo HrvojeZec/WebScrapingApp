@@ -171,6 +171,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   at startup (#18)
 - The web app repeated every request three times while the API was not running, which filled
   the console with 502 errors. It now repeats only the API's own server errors
+- Buttons, checkboxes, switches and pages of results showed the arrow instead of the hand, and
+  most clickable elements did not react to the pointer. They now show the hand, lift or darken on
+  hover, sink on a press and have a visible keyboard focus ring, also on the dark header
 
 ## [0.2.0] - 2026-11-24
 

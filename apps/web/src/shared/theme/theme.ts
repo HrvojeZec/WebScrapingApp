@@ -8,7 +8,8 @@ import {
 import { BASE_SHADE, colorScale } from "@/shared/lib/color-scale";
 import { cssEasing, secondsToMs } from "@/shared/lib/motion";
 import { MOTION } from "./motion";
-import { COLORS, FONT_SIZES, FONTS, LAYOUT, RADII, SPACING_STEP } from "./tokens";
+import { COLORS, FONT_SIZES, FONTS, INTERACTION, LAYOUT, RADII, SPACING_STEP } from "./tokens";
+import interactive from "./interactive.module.scss";
 import classes from "./theme.module.scss";
 
 const scale = (hex: string) => colorScale(hex) as unknown as MantineColorsTuple;
@@ -30,6 +31,8 @@ export const theme = createTheme({
   },
   // Mantine's own transitions stop when the OS asks for reduced motion, as motion's do
   respectReducedMotion: true,
+  // Mantine defaults to the arrow on its buttons, checkboxes and switches; ours say "click me"
+  cursorType: "pointer",
   primaryColor: "ink",
   primaryShade: BASE_SHADE,
   black: COLORS.ink,
@@ -66,6 +69,12 @@ export const theme = createTheme({
     }),
     // Plain objects instead of `Modal.extend(...)`: importing a component here would bundle it
     // on every page, even where it is never shown
+    Button: { classNames: { root: interactive.button } },
+    // Input covers every field: Autocomplete, Select, NumberInput
+    Input: { classNames: { input: interactive.field } },
+    Checkbox: { classNames: { root: interactive.checkbox, input: interactive.checkboxInput } },
+    Switch: { classNames: { root: interactive.switch, track: interactive.switchTrack } },
+    Pagination: { classNames: { control: interactive.pageControl } },
     Modal: { defaultProps: { transitionProps } },
     Drawer: { defaultProps: { transitionProps } },
     Menu: { defaultProps: { transitionProps: quickTransitionProps } },
@@ -90,6 +99,14 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     ...cssVariables("radius", inRem(RADII)),
     "--ss-space-step": rem(SPACING_STEP),
     "--font-price": FONTS.price,
+    "--ss-lift-button": rem(INTERACTION.lift.button),
+    "--ss-lift-card": rem(INTERACTION.lift.card),
+    "--ss-shadow-hover": INTERACTION.shadow.hover,
+    "--ss-shadow-press": INTERACTION.shadow.press,
+    "--ss-focus-width": rem(INTERACTION.focusRing.width),
+    "--ss-focus-offset": rem(INTERACTION.focusRing.offset),
+    "--ss-duration-fast": `${MOTION.duration.fast}s`,
+    "--ss-ease": cssEasing(MOTION.ease),
   },
   light: {
     "--mantine-color-dimmed": COLORS.muted,
