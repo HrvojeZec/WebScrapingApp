@@ -13,9 +13,12 @@ $enabled: ":not(:disabled, [data-disabled], [data-loading])";
 .button {
   @include quick(transform, box-shadow, background-color, border-color, color);
 
-  &:where(#{$enabled}):hover {
-    transform: translateY(calc(var(--ss-lift-button) * -1));
-    box-shadow: var(--ss-shadow-hover);
+  // A touch screen keeps :hover after a tap, so the lift would stay until the next tap elsewhere
+  @media (hover: hover) {
+    &:where(#{$enabled}):hover {
+      transform: translateY(calc(var(--ss-lift-button) * -1));
+      box-shadow: var(--ss-shadow-hover);
+    }
   }
 
   // After :hover and as specific as Mantine's .mantine-active:active, so the press wins

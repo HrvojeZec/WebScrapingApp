@@ -116,6 +116,8 @@ Mantine's components in `shared/theme/interactive.module.scss`.
 - On the `ink` header the focus ring is `tag` yellow, since an `ink` ring would vanish there.
 - The white search button in the header darkens to `shelf` on hover.
 - Small extras: the logo tilts toward the pointer and the arrow of "Sve ponude" steps forward.
+- Hover effects apply only where a pointer can hover (`@media (hover: hover)`): a touch screen
+  keeps `:hover` after a tap and would leave a button or card lifted.
 - Every change takes `duration.fast` with the shared `ease`. With "reduce motion" nothing lifts,
   tilts or steps; shadows, borders and colors still change.
 

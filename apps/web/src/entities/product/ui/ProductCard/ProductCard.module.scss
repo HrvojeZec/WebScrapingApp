@@ -14,11 +14,19 @@
   }
 
   // The whole card is a link, so it lifts like a button; the store button inside presses on its own
-  &:hover,
   &:has(.link:focus-visible) {
     transform: translateY(calc(var(--ss-lift-card) * -1));
     box-shadow: var(--ss-shadow-hover);
     border-color: var(--ss-color-muted);
+  }
+
+  // A touch screen keeps :hover after a tap, so the card would stay lifted
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(calc(var(--ss-lift-card) * -1));
+      box-shadow: var(--ss-shadow-hover);
+      border-color: var(--ss-color-muted);
+    }
   }
 
   &:has(.link:active) {
@@ -31,9 +39,14 @@
     transition: background-color var(--ss-duration-fast) var(--ss-ease);
   }
 
-  &:hover :global(.spotlight-card__border),
   &:has(.link:focus-visible) :global(.spotlight-card__border) {
     background: var(--ss-color-muted);
+  }
+
+  @media (hover: hover) {
+    &:hover :global(.spotlight-card__border) {
+      background: var(--ss-color-muted);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -79,7 +92,11 @@
 .link {
   color: inherit;
   text-decoration: none;
-  outline: none;
+
+  // More specific than the ring every link gets in base.css, whatever order the CSS loads in
+  &:focus-visible {
+    outline: none;
+  }
 
   // Stretched over the card, so a click anywhere opens the product page
   &::after {
