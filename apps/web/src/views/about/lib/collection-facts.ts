@@ -1,0 +1,35 @@
+import { BOT_TOKEN, REPOSITORY_URL } from "@storeseeker/shared";
+import { pluralHr, type PluralForms } from "@/shared/lib/plural";
+
+const SECOND_MS = 1_000;
+const MINUTE_MS = 60_000;
+
+// "svake sekunde", "svake 2 sekunde", "svakih 5 sekundi"
+const EVERY_FORMS: PluralForms = { one: "svake", few: "svake", other: "svakih" };
+const SECOND_FORMS: PluralForms = { one: "sekunde", few: "sekunde", other: "sekundi" };
+// Genitive after "unutar": "unutar minute", "unutar 2 minute", "unutar 30 minuta"
+const MINUTE_FORMS: PluralForms = { one: "minute", few: "minute", other: "minuta" };
+
+/** `5000` → `"najviše jednu stranicu svakih 5 sekundi po trgovini"` */
+export function requestIntervalText(ms: number): string {
+  const seconds = Math.round(ms / SECOND_MS);
+  const count = seconds === 1 ? "" : `${seconds} `;
+  return `najviše jednu stranicu ${pluralHr(seconds, EVERY_FORMS)} ${count}${pluralHr(seconds, SECOND_FORMS)} po trgovini`;
+}
+
+/** `1800000` → `"unutar 30 minuta"` */
+export function refreshCooldownText(ms: number): string {
+  const minutes = Math.round(ms / MINUTE_MS);
+  const count = minutes === 1 ? "" : `${minutes} `;
+  return `unutar ${count}${pluralHr(minutes, MINUTE_FORMS)}`;
+}
+
+/** `3` → `"najviše 3 puta na sat"`, `1` → `"najviše jednom na sat"` */
+export function refreshesPerHourText(count: number): string {
+  return count === 1 ? "najviše jednom na sat" : `najviše ${count} puta na sat`;
+}
+
+/** The bot's User-Agent as a shop sees it, without the version that changes with each release. */
+export function botUserAgentText(): string {
+  return `${BOT_TOKEN} (+${REPOSITORY_URL})`;
+}

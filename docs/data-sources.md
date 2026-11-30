@@ -8,8 +8,10 @@ What every adapter follows:
 
 - An honest User-Agent, `StoreSeekerBot/<version> (+https://github.com/HrvojeZec/WebScrapingApp)`,
   without stealth plugins, fake browsers or workarounds for 403, 429 or challenge pages.
-- `robots.txt` is checked before every request. Search pages are never requested.
-- At most one request per shop every 5 seconds, with a pause on 429 and backoff on server errors.
+- `robots.txt` is checked before every page, and the file is read again once a day. Search pages
+  are never requested.
+- At most one page per shop every 5 seconds (a plain request, or a page load in the browser below),
+  with a pause on 429 and backoff on server errors.
 - The price is the one-off price every visitor pays online. Member or club prices, instalment
   prices and store-only prices are not read; the crossed-out price is stored as the regular price.
 - Only these fields are stored: product title, price, regular price, product URL, image URL,
@@ -186,3 +188,21 @@ A full crawl was 15 pages and 469 products in 79 seconds on 30.11.2026, at one p
 seconds. A page load with the blocking above is about 110 requests and 1.8 MB from the shop's own
 host (measured on 26.11.2026 without a cache), mostly the app's scripts. One browser serves the
 whole crawl, so after the first page the scripts come from its cache.
+
+## Switching a shop off
+
+A shop is switched off in the database, without a code change:
+
+```sh
+npm run store:set -w @storeseeker/api -- <harveynorman|links|emmezeta> off
+```
+
+From then on its products are hidden everywhere the web app shows products (search, product pages,
+deals, suggestions and the comparison with other shops), and the worker no longer crawls it.
+Nothing is deleted, so `on` brings the shop back with its price history.
+
+## Removal requests
+
+A shop that does not want its data collected or shown can open an issue with the
+[data removal request](https://github.com/HrvojeZec/WebScrapingApp/issues/new?template=data-removal.yml)
+form. The shop is switched off as above within a week.
