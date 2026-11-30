@@ -10,6 +10,8 @@ What every adapter follows:
   without stealth plugins, fake browsers or workarounds for 403, 429 or challenge pages.
 - `robots.txt` is checked before every request. Search pages are never requested.
 - At most one request per shop every 5 seconds, with a pause on 429 and backoff on server errors.
+- The price is the one-off price every visitor pays online. Member or club prices, instalment
+  prices and store-only prices are not read; the crossed-out price is stored as the regular price.
 - Only these fields are stored: product title, price, regular price, product URL, image URL,
   availability and EAN (when the listing shows it). Images are linked, never copied. Product
   descriptions are not stored.
@@ -28,6 +30,9 @@ A shop whose prices only appear after its JavaScript runs is read in headless Ch
   costs the shop less and never counts in anyone's statistics.
 - It waits for the product cards to appear and stop changing, not for the network to go quiet.
 - Each page load is one request: a failed or slow page is not repeated.
+- Service workers are switched off, so every page comes from the network through the same queue
+  and filter, and a shop app that reloads itself once its service worker takes over never loads a
+  page twice.
 
 ## Harvey Norman (harveynorman.hr)
 
@@ -129,3 +134,55 @@ listed as products of their own.
 
 A full crawl was 17 pages and 834 products in 86 seconds on 30.11.2026, at one request every 5
 seconds.
+
+## Emmezeta (emmezeta.hr)
+
+Checked on 26 November 2026; the listings were read on 30 November 2026. The shop is run by Fliba
+d.o.o. Of the categories StoreSeeker covers, it sells only TVs and headphones.
+
+### Terms
+
+- Terms of business: <https://www.emmezeta.hr/kontakt-i-usluge/uvjeti-poslovanja> ("usklađeno
+  izdanje 27. rujna 2026."), read in full.
+- **Conclusion: allowed.** The terms cover only buying from the shop: pre-contract information,
+  ordering, prices, delivery, payment, withdrawal and disputes. They contain no clause on copying
+  site content, using it on other websites, intellectual property, automated access or "personal
+  use only". They say that product images and descriptions come from manufacturers and suppliers;
+  StoreSeeker stores neither.
+
+### robots.txt
+
+<https://www.emmezeta.hr/robots.txt> is `User-Agent: *` with `Allow: /` and nothing else. The
+listing data comes from `POST https://www.emmezeta.hr/graphql` on the same host, which it allows.
+
+### What is crawled
+
+The listing is a Magento PWA: the first HTML has no products, and the app fills them in from
+`/graphql` after its scripts run, so the shop is read in headless Chrome. Only `www.emmezeta.hr`
+is loaded; analytics, ads, the cookie banner and a tracker on a subdomain of the shop are blocked,
+and the prices still appear. The browser waits for a price on a product card, then for the number
+of cards to stop changing, because the app renders the list twice.
+
+A page has 36 products. The pager has no links, so the next page is the current one plus one, as
+`?p=N` (the shop ignores `?page=N`). Sold-out products are listed too ("Nije na zalihi", the cart
+button is disabled) and are stored as unavailable; on 30.11.2026 that was 126 of 258 TVs. A
+product without the "Odmah dostupno" label but with a cart button ships later and is available.
+
+A card shows the regular price for everyone, and may also show one of these:
+
+- a "Klub" price, taken off in the cart only for logged-in members of the shop's club: not read;
+- a clearance price ("Rasprodaja"), which everyone pays: stored as the price, with the regular
+  price as the crossed-out one.
+
+The "Cijena na <date>" and "Najniža cijena u 30 dana" lines are legal reference prices and are not
+read. The listing has no EAN.
+
+| Category   | Listing URLs                                                                         | Pages on 30.11.2026       |
+| ---------- | ------------------------------------------------------------------------------------ | ------------------------- |
+| Televizori | `/multimedija/televizori/led-lcd-i-oled-tv.html`                                     | 8 (258 TVs)               |
+| Slušalice  | `/multimedija/audio/slusalice.html`, `/multimedija/informatika/slusalice-za-pc.html` | 7 for both listings (211) |
+
+A full crawl was 15 pages and 469 products in 79 seconds on 30.11.2026, at one page every 5
+seconds. A page load with the blocking above is about 110 requests and 1.8 MB from the shop's own
+host (measured on 26.11.2026 without a cache), mostly the app's scripts. One browser serves the
+whole crawl, so after the first page the scripts come from its cache.

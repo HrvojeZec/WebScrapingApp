@@ -106,6 +106,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plain HTML with cheerio, following `?pagenumber=N` pages, which robots.txt allows. A product
   whose cart button is disabled is stored as unavailable. `docs/data-sources.md` records why the
   shop's terms and robots.txt allow this
+- Emmezeta shop: TV and headphone listings, which the shop's app fills in with JavaScript, are
+  rendered in headless Chrome and read page by page as `?p=N`. The price is the one everyone pays;
+  a Klub price for logged-in members is ignored, and a clearance price counts as a sale. The
+  browser switches service workers off, so every page is a network request through the queue and
+  the filter, and the shop's app does not load the first page twice (#22)
 
 ### Changed
 

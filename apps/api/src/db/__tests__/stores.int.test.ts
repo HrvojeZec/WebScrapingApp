@@ -17,6 +17,7 @@ describe("ensureStores", () => {
 
     const stores = await Store.find().sort({ slug: 1 }).lean();
     expect(stores).toMatchObject([
+      { slug: "emmezeta", name: "Emmezeta", baseUrl: "https://www.emmezeta.hr", enabled: true },
       {
         slug: "harveynorman",
         name: "Harvey Norman",
@@ -25,7 +26,7 @@ describe("ensureStores", () => {
       },
       { slug: "links", name: "Links", baseUrl: "https://www.links.hr", enabled: true },
     ]);
-    expect(stores).toHaveLength(2);
+    expect(stores).toHaveLength(3);
     expect(stores[0]).not.toHaveProperty("logoPath");
   });
 
