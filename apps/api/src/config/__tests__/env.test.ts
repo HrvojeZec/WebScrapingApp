@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { loadEnv } from "../env";
+import { loadApiEnv, loadEnv } from "../env";
 
 const VALID_URI = "mongodb+srv://user:p%40ss@cluster0.abc.mongodb.net/storeseeker";
 
@@ -69,5 +69,23 @@ describe("loadEnv", () => {
     expect(
       loadEnv({ MONGODB_URI: VALID_URI, CLIENT_URL: "http://localhost:5173/" }).CLIENT_URL,
     ).toBe("http://localhost:5173");
+  });
+});
+
+describe("loadApiEnv", () => {
+  test("requires JWT_SECRET and names it", () => {
+    expect(() => loadApiEnv({ MONGODB_URI: VALID_URI })).toThrow(/JWT_SECRET/);
+  });
+
+  test("rejects a JWT_SECRET shorter than 32 characters", () => {
+    expect(() => loadApiEnv({ MONGODB_URI: VALID_URI, JWT_SECRET: "x".repeat(31) })).toThrow(
+      /JWT_SECRET/,
+    );
+  });
+
+  test("accepts 32 characters, while loadEnv (worker, scripts) needs no secret", () => {
+    const secret = "x".repeat(32);
+    expect(loadApiEnv({ MONGODB_URI: VALID_URI, JWT_SECRET: secret }).JWT_SECRET).toBe(secret);
+    expect(() => loadEnv({ MONGODB_URI: VALID_URI })).not.toThrow();
   });
 });

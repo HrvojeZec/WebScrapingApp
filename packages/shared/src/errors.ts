@@ -7,6 +7,9 @@ export const API_ERROR_CODES = [
   "payload_too_large",
   "rate_limited",
   "no_shops",
+  "unauthorized",
+  "invalid_credentials",
+  "email_taken",
   "internal_error",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
