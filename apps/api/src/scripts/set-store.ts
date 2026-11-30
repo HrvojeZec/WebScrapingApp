@@ -1,11 +1,11 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import { shopSlugSchema } from "@storeseeker/shared";
+import { SHOP_SLUGS, shopSlugSchema } from "@storeseeker/shared";
 import { env } from "../config";
 import { Meta } from "../db/models/meta";
 import { ensureStores, setStoreEnabled } from "../db/stores";
 
-const USAGE = "Usage: npm run store:set -w @storeseeker/api -- <harveynorman> <on|off>";
+const USAGE = `Usage: npm run store:set -w @storeseeker/api -- <${SHOP_SLUGS.join("|")}> <on|off>`;
 
 async function main() {
   const [slugArg, stateArg] = process.argv.slice(2);

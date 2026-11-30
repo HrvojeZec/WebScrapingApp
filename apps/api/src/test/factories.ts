@@ -10,6 +10,7 @@ export const DAY_MS = 24 * 60 * 60 * 1000;
 const STORE_NAMES: Record<StoreSlug, string> = {
   harveynorman: "Harvey Norman",
   links: "Links",
+  emmezeta: "Emmezeta",
   "demo-a": "Demo trgovina A",
   "demo-b": "Demo trgovina B",
   "demo-c": "Demo trgovina C",

@@ -29,6 +29,20 @@ const FIXTURE_DROP: Record<ShopSlug, string[]> = {
     ".swiper-slide:not(:first-child)",
     ".product-decorations",
   ],
+  // Promo blocks, filters, and the guarantees, document links and second photo of each card
+  emmezeta: [
+    "header",
+    ".menu-navbar",
+    ".pagebuilder",
+    ".columns__left",
+    "footer",
+    ".product-item__top-line__guarantees-container",
+    ".product-item__compare-link",
+    ".product-item__favorite-link",
+    ".product-item__hover-image",
+    ".product-document-links",
+    ".lastPrice30 .toolTip",
+  ],
 };
 
 function fixtureHtml(html: string, shop: ShopSlug): string {
