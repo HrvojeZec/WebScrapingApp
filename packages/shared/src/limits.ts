@@ -1,0 +1,32 @@
+const MINUTE_MS = 60_000;
+
+export const LIMITS = {
+  requestIntervalMs: 5_000,
+  // A crawl counts as complete only when it reaches the last page, so this must cover a category.
+  // Harvey Norman shows 10 products per page; its biggest category had 20 pages on 25.11.2026
+  pagesPerCategory: 30,
+  categoryCrawlTimeoutMs: 5 * MINUTE_MS,
+  refreshCooldownMs: 30 * MINUTE_MS,
+  refreshesPerIpPerHour: 3,
+  wishlistMax: 20,
+  priceChecksPerDay: 2,
+  loginAttempts: { max: 10, windowMs: 15 * MINUTE_MS },
+  // Per IP over all of /api; high enough for the web polling a refresh every scrapePollIntervalMs
+  apiRequests: { max: 1_000, windowMs: 15 * MINUTE_MS },
+  workerOfflineAfterMs: 2 * MINUTE_MS,
+  scrapePollIntervalMs: 1_500,
+  pageSizeDefault: 24,
+  pageSizeMax: 48,
+  pageMax: 100,
+  priceFilterMaxEuros: 100_000,
+  searchTermMinLength: 2,
+  searchTermMaxLength: 60,
+  historyDaysDefault: 90,
+  historyDaysMax: 365,
+  lowestPriceWindowDays: 30,
+  suggestionsMax: 8,
+  similarProductsMax: 4,
+  dealsDefault: 12,
+  dealsMax: 24,
+  limitTimeZone: "Europe/Zagreb",
+} as const;

@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { LIMITS } from "@storeseeker/shared";
+import {
+  botUserAgentText,
+  refreshCooldownText,
+  refreshesPerHourText,
+  requestIntervalText,
+} from "../collection-facts";
+
+describe("requestIntervalText", () => {
+  // The queue spaces page loads; a browser page also loads the shop's own scripts
+  it("says the shop's page limit in seconds", () => {
+    expect(requestIntervalText(LIMITS.requestIntervalMs)).toBe(
+      "najviše jednu stranicu svakih 5 sekundi po trgovini",
+    );
+  });
+
+  it("uses the Croatian form for the number", () => {
+    expect(requestIntervalText(1_000)).toBe("najviše jednu stranicu svake sekunde po trgovini");
+    expect(requestIntervalText(2_000)).toBe("najviše jednu stranicu svake 2 sekunde po trgovini");
+  });
+});
+
+describe("refreshCooldownText", () => {
+  // A refresh is skipped only when every shop crawled the category within this window
+  it("says the window in which a crawl counts as fresh", () => {
+    expect(refreshCooldownText(LIMITS.refreshCooldownMs)).toBe("unutar 30 minuta");
+    expect(refreshCooldownText(2 * 60_000)).toBe("unutar 2 minute");
+    expect(refreshCooldownText(60_000)).toBe("unutar minute");
+  });
+});
+
+describe("refreshesPerHourText", () => {
+  it("says how many refreshes one IP address gets per hour", () => {
+    expect(refreshesPerHourText(LIMITS.refreshesPerIpPerHour)).toBe("najviše 3 puta na sat");
+    expect(refreshesPerHourText(1)).toBe("najviše jednom na sat");
+  });
+});
+
+describe("botUserAgentText", () => {
+  it("names the bot and links the repository, without a version", () => {
+    expect(botUserAgentText()).toBe(
+      "StoreSeekerBot (+https://github.com/HrvojeZec/WebScrapingApp)",
+    );
+  });
+});

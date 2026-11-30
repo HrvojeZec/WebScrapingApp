@@ -1,0 +1,81 @@
+// Hover, press and focus for the Mantine components in the theme: everything clickable lifts or
+// darkens under the pointer and answers a press, so the user sees what can be clicked and that it
+// was. Tokens: INTERACTION in tokens.ts, "Interaction" in docs/design-system.md.
+
+@mixin quick($properties...) {
+  transition-property: $properties;
+  transition-duration: var(--ss-duration-fast);
+  transition-timing-function: var(--ss-ease);
+}
+
+$enabled: ":not(:disabled, [data-disabled], [data-loading])";
+
+.button {
+  @include quick(transform, box-shadow, background-color, border-color, color);
+
+  // A touch screen keeps :hover after a tap, so the lift would stay until the next tap elsewhere
+  @media (hover: hover) {
+    &:where(#{$enabled}):hover {
+      transform: translateY(calc(var(--ss-lift-button) * -1));
+      box-shadow: var(--ss-shadow-hover);
+    }
+  }
+
+  // After :hover and as specific as Mantine's .mantine-active:active, so the press wins
+  &:where(#{$enabled}):active {
+    transform: translateY(var(--ss-lift-button));
+    box-shadow: var(--ss-shadow-press);
+  }
+
+  &:where([data-variant="default"]#{$enabled}):hover {
+    border-color: var(--ss-color-muted);
+  }
+}
+
+.field {
+  @include quick(border-color, box-shadow);
+
+  &:where(:not(:focus, :focus-within, [data-error], :disabled, [data-disabled])):hover {
+    border-color: var(--ss-color-muted);
+  }
+}
+
+.checkboxInput {
+  @include quick(border-color, background-color);
+}
+
+.checkbox:hover .checkboxInput:not(:checked, :disabled) {
+  border-color: var(--ss-color-muted);
+}
+
+.switchTrack {
+  @include quick(background-color);
+}
+
+.switch:hover input:not(:checked, :disabled) + .switchTrack {
+  --switch-bg: var(--mantine-color-gray-4);
+}
+
+.switch:hover input:checked:not(:disabled) + .switchTrack {
+  --switch-bg: var(--mantine-color-ink-7);
+}
+
+.pageControl {
+  @include quick(border-color, background-color, box-shadow);
+
+  &:where(#{$enabled}):not([data-active]):hover {
+    border-color: var(--ss-color-muted);
+  }
+
+  &:where(#{$enabled}):active {
+    box-shadow: var(--ss-shadow-press);
+  }
+}
+
+// Shadows and colors stay, but nothing moves
+@media (prefers-reduced-motion: reduce) {
+  .button:where(#{$enabled}):hover,
+  .button:where(#{$enabled}):active {
+    transform: none;
+  }
+}

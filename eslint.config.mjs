@@ -4,6 +4,74 @@ import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import prettier from "eslint-config-prettier/flat";
+import { layerImportRules, readSlices } from "./apps/web/scripts/layer-rules.mjs";
+
+/**
+ * Which entities each web entity may import. Every entity slice needs an entry, and the graph
+ * must stay acyclic: an entity that needs another one either depends on it here or moves down.
+ */
+const ENTITY_DEPS = {
+  meta: [],
+  "price-history": [],
+  product: [],
+  "scrape-job": ["store"],
+  store: [],
+};
+
+const WEB_SRC = "apps/web/src";
+
+const REACT_QUERY_HOOKS = ["useQuery", "useMutation", "useInfiniteQuery", "useSuspenseQuery"];
+
+/**
+ * The slice conventions from the web plan. They use rules other than no-restricted-imports,
+ * because a later block with that rule would replace the layer rules for the same files.
+ */
+const sliceConventions = [
+  {
+    files: [`${WEB_SRC}/**/*.{ts,tsx}`],
+    ignores: [`${WEB_SRC}/shared/api/**`],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        { name: "fetch", message: "Call the API through baseApi from @/shared/api/base-api." },
+      ],
+    },
+  },
+  {
+    files: [`${WEB_SRC}/**/ui/**/*.{ts,tsx}`, `${WEB_SRC}/views/*/*View.tsx`],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: `ImportDeclaration[source.value='@tanstack/react-query'] > ImportSpecifier[imported.name=/^(${REACT_QUERY_HOOKS.join("|")})$/]`,
+          message: "Components only render: read queries through a hook in the slice's hooks/.",
+        },
+      ],
+    },
+  },
+  {
+    files: [`${WEB_SRC}/**/{lib,hooks,api}/**/*.{ts,tsx}`],
+    ignores: [
+      `${WEB_SRC}/**/__tests__/**`,
+      `${WEB_SRC}/**/constants/**`,
+      `${WEB_SRC}/**/model/constants.ts`,
+      `${WEB_SRC}/shared/theme/**`,
+    ],
+    rules: {
+      "@typescript-eslint/no-magic-numbers": [
+        "error",
+        {
+          ignore: [-1, 0, 1],
+          ignoreArrayIndexes: true,
+          ignoreEnums: true,
+          ignoreNumericLiteralTypes: true,
+          ignoreTypeIndexes: true,
+          ignoreReadonlyClassProperties: true,
+        },
+      ],
+    },
+  },
+];
 
 export default tseslint.config(
   {
@@ -15,6 +83,8 @@ export default tseslint.config(
       // Local-only planning files (excluded from git, not part of the project)
       "docs/plan/**",
       ".superpowers/**",
+      // Vendored third-party components keep their upstream code
+      "apps/web/src/shared/vendor/**",
     ],
   },
   js.configs.recommended,
@@ -28,7 +98,14 @@ export default tseslint.config(
     },
   },
   {
-    files: ["apps/api/**/*.{ts,js}", "**/*.{cjs,mjs}", "apps/web/vite.config.ts"],
+    files: [
+      "apps/api/**/*.{ts,js}",
+      "packages/**/*.{ts,js}",
+      "**/*.{cjs,mjs}",
+      "apps/web/vite.config.ts",
+      "apps/web/vitest.config.ts",
+      "apps/web/scripts/**",
+    ],
     languageOptions: { globals: globals.node },
   },
   {
@@ -41,6 +118,12 @@ export default tseslint.config(
       "react-refresh/only-export-components": ["error", { allowConstantExport: true }],
     },
   },
+  ...layerImportRules({
+    srcDir: WEB_SRC,
+    slices: readSlices(new URL("./apps/web/src/", import.meta.url)),
+    entityDeps: ENTITY_DEPS,
+  }),
+  ...sliceConventions,
   // Must stay last so it can disable stylistic rules that conflict with Prettier
   prettier,
 );
