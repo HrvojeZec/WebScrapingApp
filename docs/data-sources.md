@@ -186,3 +186,21 @@ A full crawl was 15 pages and 469 products in 79 seconds on 30.11.2026, at one p
 seconds. A page load with the blocking above is about 110 requests and 1.8 MB from the shop's own
 host (measured on 26.11.2026 without a cache), mostly the app's scripts. One browser serves the
 whole crawl, so after the first page the scripts come from its cache.
+
+## Switching a shop off
+
+A shop is switched off in the database, without a code change:
+
+```sh
+npm run store:set -w @storeseeker/api -- <harveynorman|links|emmezeta> off
+```
+
+From then on its products are hidden everywhere the web app shows products (search, product pages,
+deals, suggestions and the comparison with other shops), and the worker no longer crawls it.
+Nothing is deleted, so `on` brings the shop back with its price history.
+
+## Removal requests
+
+A shop that does not want its data collected or shown can open an issue with the
+[data removal request](https://github.com/HrvojeZec/WebScrapingApp/issues/new?template=data-removal.yml)
+form. The shop is switched off as above within a week.
