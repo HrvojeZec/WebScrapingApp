@@ -8,8 +8,10 @@ What every adapter follows:
 
 - An honest User-Agent, `StoreSeekerBot/<version> (+https://github.com/HrvojeZec/WebScrapingApp)`,
   without stealth plugins, fake browsers or workarounds for 403, 429 or challenge pages.
-- `robots.txt` is checked before every request. Search pages are never requested.
-- At most one request per shop every 5 seconds, with a pause on 429 and backoff on server errors.
+- `robots.txt` is checked before every page, and the file is read again once a day. Search pages
+  are never requested.
+- At most one page per shop every 5 seconds (a plain request, or a page load in the browser below),
+  with a pause on 429 and backoff on server errors.
 - The price is the one-off price every visitor pays online. Member or club prices, instalment
   prices and store-only prices are not read; the crossed-out price is stored as the regular price.
 - Only these fields are stored: product title, price, regular price, product URL, image URL,

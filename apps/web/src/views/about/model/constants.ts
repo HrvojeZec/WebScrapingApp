@@ -15,11 +15,16 @@ export const ABOUT_TEXT = {
   botText:
     "Stranice čita naš bot, koji se trgovini predstavlja svojim imenom i poveznicom na ovaj projekt. Ne glumi preglednik posjetitelja i ne zaobilazi blokade:",
   rulesHeading: "Pravila koja bot poštuje",
-  rulesRobots: "Prije svakog zahtjeva provjerava robots.txt trgovine.",
+  rulesRobots:
+    "Prije svake stranice provjerava smije li je otvoriti po robots.txt trgovine, koji ponovo čita jednom dnevno.",
   rulesSearch: "Nikad ne otvara stranice pretrage trgovina. Pretraga radi nad našom bazom.",
   rulesSchedule: "Kategorije obilazi dvaput dnevno, ujutro i navečer, s jednog kućnog računala.",
-  rulesInterval: "Šalje",
-  rulesRefresh: "Svježe cijene na zahtjev korisnika dohvaća",
+  rulesInterval: "Učitava",
+  rulesBrowser:
+    "Trgovinu koja cijene prikazuje tek preko JavaScripta otvara u pregledniku bez prozora. On učitava i skripte same stranice, ali ne i slike, fontove ni tuđe servise (analitiku, oglase, chat).",
+  rulesRefresh:
+    "Na zahtjev korisnika ponovo obilazi kategoriju, osim kad ju je već uspješno obišao u svim trgovinama",
+  rulesRefreshLimit: "S jedne IP adrese to se može zatražiti",
   rulesBlocked:
     "Kad trgovina javi da je preopterećena, bot pričeka. Kad blokira zahtjev, ne pokušava je zaobići.",
   storedHeading: "Što spremamo, a što ne",

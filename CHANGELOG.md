@@ -119,7 +119,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one. Similar products share the brand and a category and at least half of the key's words,
   most alike first (#102)
 - "Kako prikupljamo podatke" page, linked from the footer: the shops the data comes from, the
-  bot's User-Agent, the rules it follows (robots.txt, no search pages, one request every 5 seconds
+  bot's User-Agent, the rules it follows (robots.txt, no search pages, one page every 5 seconds
   per shop, crawls twice a day), what is stored and what is not, that the project is not
   affiliated with the shops, and how a shop asks for its data to be removed. A data removal issue
   form, and tests that fail when a product field is added to the schema or a listing URL stops

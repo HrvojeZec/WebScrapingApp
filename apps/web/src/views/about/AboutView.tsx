@@ -2,7 +2,12 @@ import { Anchor, Button, Code, Container, List, Text, Title, VisuallyHidden } fr
 import { IconExternalLink } from "@tabler/icons-react";
 import { LIMITS } from "@storeseeker/shared";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
-import { botUserAgentText, refreshCooldownText, requestIntervalText } from "./lib/collection-facts";
+import {
+  botUserAgentText,
+  refreshCooldownText,
+  refreshesPerHourText,
+  requestIntervalText,
+} from "./lib/collection-facts";
 import { ABOUT_TEXT, DATA_SOURCES_DOC_URL, REMOVAL_REQUEST_URL } from "./model/constants";
 import { AboutSection } from "./ui/AboutSection/AboutSection";
 import { ShopSources } from "./ui/ShopSources/ShopSources";
@@ -39,9 +44,11 @@ export function AboutView() {
           <List.Item>
             {ABOUT_TEXT.rulesInterval} {requestIntervalText(LIMITS.requestIntervalMs)}.
           </List.Item>
+          <List.Item>{ABOUT_TEXT.rulesBrowser}</List.Item>
           <List.Item>{ABOUT_TEXT.rulesSchedule}</List.Item>
           <List.Item>
-            {ABOUT_TEXT.rulesRefresh} {refreshCooldownText(LIMITS.refreshCooldownMs)}.
+            {ABOUT_TEXT.rulesRefresh} {refreshCooldownText(LIMITS.refreshCooldownMs)}.{" "}
+            {ABOUT_TEXT.rulesRefreshLimit} {refreshesPerHourText(LIMITS.refreshesPerIpPerHour)}.
           </List.Item>
           <List.Item>{ABOUT_TEXT.rulesBlocked}</List.Item>
         </List>
