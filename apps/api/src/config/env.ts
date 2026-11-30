@@ -20,15 +20,29 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(LOG_LEVELS).default("info"),
 });
 
-export type Env = z.infer<typeof envSchema>;
+// Only the API server signs sessions, so the worker and the scripts run without a secret
+export const apiEnvSchema = envSchema.extend({
+  JWT_SECRET: z.string({ error: "is required" }).min(32, "must be at least 32 characters"),
+});
 
-export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+export type Env = z.infer<typeof envSchema>;
+export type ApiEnv = z.infer<typeof apiEnvSchema>;
+
+function parseEnv<T>(schema: z.ZodType<T>, source: NodeJS.ProcessEnv): T {
   // Empty values (e.g. "MONGODB_URI=" in .env) count as missing, so defaults and "is required" apply
   const input = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ""));
-  const result = envSchema.safeParse(input);
+  const result = schema.safeParse(input);
   if (!result.success) {
     const lines = result.error.issues.map((issue) => `- ${issue.path.join(".")}: ${issue.message}`);
     throw new Error(`Invalid environment variables:\n${lines.join("\n")}`);
   }
   return result.data;
+}
+
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  return parseEnv(envSchema, source);
+}
+
+export function loadApiEnv(source: NodeJS.ProcessEnv = process.env): ApiEnv {
+  return parseEnv(apiEnvSchema, source);
 }

@@ -5,6 +5,8 @@ import { PricePoint } from "../db/models/price-point";
 import { Product, type ProductDocument } from "../db/models/product";
 import { productIdentity } from "../db/product-identity";
 import { Store } from "../db/models/store";
+import { User, type UserDocument } from "../db/models/user";
+import { hashPassword } from "../modules/auth/passwords";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -72,4 +74,19 @@ export async function insertPoints(productId: Types.ObjectId, now: Date, points:
       observedAt: new Date(now.getTime() - point.daysAgo * DAY_MS),
     })),
   );
+}
+
+export const TEST_PASSWORD = "Lozinka123";
+let testPasswordHash: Promise<string> | undefined;
+
+/** An account with TEST_PASSWORD; the bcrypt hash is made once per process, because it is slow. */
+export async function insertUser(
+  input: { email?: string; verified?: boolean } = {},
+): Promise<UserDocument> {
+  testPasswordHash ??= hashPassword(TEST_PASSWORD);
+  return User.create({
+    email: input.email ?? `user-${new Types.ObjectId().toHexString()}@example.com`,
+    passwordHash: await testPasswordHash,
+    emailVerifiedAt: input.verified ? new Date("2026-11-30T09:00:00Z") : null,
+  });
 }

@@ -1,12 +1,11 @@
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import type { ProductDto, ProductsPageDto } from "@storeseeker/shared";
-import { createApp } from "../../../app";
-import { createLogger } from "../../../http/logger";
+import { createTestApp } from "../../../test/app";
 import { insertProduct, insertStore } from "../../../test/factories";
 import { clearDatabase, connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../../test/mongo";
 
-const app = createApp({ clientUrl: "http://localhost:5173", logger: createLogger("silent") });
+const app = createTestApp();
 
 // Galaxa 5 of demo-a is inserted before the one of demo-b, so it has the smaller _id
 async function insertCatalog() {

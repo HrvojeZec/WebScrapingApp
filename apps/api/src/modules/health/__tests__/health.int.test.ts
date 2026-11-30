@@ -1,14 +1,11 @@
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { createApp } from "../../../app";
-import { createLogger } from "../../../http/logger";
+import { createTestApp } from "../../../test/app";
 import { clearDatabase, connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../../test/mongo";
 import { recordHeartbeat } from "../../../worker/heartbeat";
 
 const NOW = new Date("2026-11-25T10:00:00Z");
-const app = createApp({
-  clientUrl: "http://localhost:5173",
-  logger: createLogger("silent"),
+const app = createTestApp({
   now: () => NOW,
 });
 

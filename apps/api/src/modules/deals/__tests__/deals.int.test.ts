@@ -1,8 +1,7 @@
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import type { DealsDto } from "@storeseeker/shared";
-import { createApp } from "../../../app";
-import { createLogger } from "../../../http/logger";
+import { createTestApp } from "../../../test/app";
 import {
   insertPoints,
   insertProduct,
@@ -13,9 +12,7 @@ import {
 import { clearDatabase, connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../../test/mongo";
 
 const NOW = new Date("2026-11-25T12:00:00Z");
-const app = createApp({
-  clientUrl: "http://localhost:5173",
-  logger: createLogger("silent"),
+const app = createTestApp({
   now: () => NOW,
 });
 

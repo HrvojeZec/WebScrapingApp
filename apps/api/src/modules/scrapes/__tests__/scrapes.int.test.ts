@@ -1,15 +1,13 @@
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { CATEGORY_SLUGS, type CategorySlug, type CrawlStatus } from "@storeseeker/shared";
-import { createApp } from "../../../app";
 import { CrawlRun } from "../../../db/models/crawl-run";
 import { ScrapeJob } from "../../../db/models/scrape-job";
 import { Store } from "../../../db/models/store";
-import { createLogger } from "../../../http/logger";
+import { createTestApp } from "../../../test/app";
 import { clearDatabase, connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../../test/mongo";
 import { recordHeartbeat } from "../../../worker/heartbeat";
 
-const CLIENT_URL = "http://localhost:5173";
 const HOUR_MS = 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
 // 11:00 in Zagreb (CET)
@@ -19,9 +17,7 @@ let now: Date;
 const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * MINUTE_MS);
 
 function buildApp(refreshLimit = { max: 3, windowMs: HOUR_MS }) {
-  return createApp({
-    clientUrl: CLIENT_URL,
-    logger: createLogger("silent"),
+  return createTestApp({
     now: () => now,
     refreshLimit,
   });
