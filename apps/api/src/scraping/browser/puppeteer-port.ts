@@ -4,6 +4,12 @@ import type { BrowserPort, PagePort, PageSetup } from "./ports";
 // Thin on purpose: the browser source holds the rules and is tested with fakes; this file is
 // covered by the manual live check
 
+// Runs in the page before its own scripts; a string, as the API is compiled without DOM types
+const SERVICE_WORKERS_OFF = `if (self.ServiceWorkerContainer) {
+  ServiceWorkerContainer.prototype.register = () =>
+    Promise.reject(new DOMException("Service workers are off", "SecurityError"));
+}`;
+
 function pagePort(page: Page): PagePort {
   return {
     async goto(url, timeoutMs) {
@@ -42,6 +48,11 @@ export async function launchPuppeteer(): Promise<BrowserPort> {
       const page = await browser.newPage();
       await page.setUserAgent(userAgent);
       await page.setExtraHTTPHeaders({ "Accept-Language": "hr" });
+      // A shop's service worker (Emmezeta's PWA) answers every page after the first itself, so
+      // goto() gets no response and its requests skip the filter below. When it takes over the
+      // first page, the app reloads it: a second page load outside the queue. So none registers
+      await page.evaluateOnNewDocument(SERVICE_WORKERS_OFF);
+      await page.setBypassServiceWorker(true);
       await page.setRequestInterception(true);
       page.on("request", (request) => {
         if (request.isInterceptResolutionHandled()) return;
