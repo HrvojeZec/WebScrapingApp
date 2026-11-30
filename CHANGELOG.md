@@ -7,6 +7,176 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
+### Added
+
+- `@storeseeker/shared` package (`packages/shared`) with the zod schemas, DTO types, statuses,
+  API error codes and limits that the API and the web app share (#16)
+- API foundation on Express 5: JSON errors `{ error: { code, message } }` without stack traces,
+  request validation with zod, helmet security headers, structured logs with pino, a 10 kB limit
+  on JSON bodies, 415 for bodies that are not JSON, 403 for requests from other origins, and
+  `GET /api/health` with the database status (#17)
+- Data model for the new API: stores, products with prices in cents, a price history that gets a
+  new point only when the price changes, keyword results, a keyword cache and scrape jobs that
+  expire after 30 days. Stores are created on startup, and `npm run store:set` switches a store
+  off or on (#18)
+- Polite HTTP client for the scrapers: an honest `StoreSeekerBot` User-Agent, one request per
+  store every 2 seconds, robots.txt checked before every page, retries with backoff on 5xx and
+  network errors, a pause on 429, and no parsing of block pages, off-site redirects or bodies over
+  5 MB (#19)
+- Data model for crawling store categories: products keep the categories a store lists them in
+  and a search text without diacritics, so `slusalice` finds "Slušalice". A complete crawl of a
+  category marks products the store no longer lists anywhere as unavailable. Scrape jobs now crawl
+  categories, by request or by schedule, and each crawl of a store category is logged for 90 days
+  (#81)
+- Demo data without the internet: `npm run seed` fills the separate `storeseeker-demo` database
+  with three made-up stores, 60 days of price history, real and inflated sales and unavailable
+  products. `MONGODB_DB_NAME` picks the database the API serves, and `GET /api/meta` tells the web
+  app when it shows demo data. A sale counts as inflated when its regular price is higher than the
+  lowest price in the 30 days before the sale (#82)
+- Rate limit on the whole API: 1,000 requests per IP every 15 minutes, then 429 `rate_limited`
+  with `resetAt` and the standard `RateLimit` headers (#82)
+- Harvey Norman adapter: the category listings of phones, laptops, TVs, tablets and headphones
+  are read from plain HTML with cheerio, with prices from Magento's machine-readable price
+  attributes. `npm run scrape:live-check` fetches one listing page by hand (never in tests or CI)
+  and can save it as a test fixture. `docs/data-sources.md` records why the shop's terms and
+  robots.txt allow this, and which fields are stored (#83)
+- Scrape worker (`npm run worker`), the only process that requests shop pages. It crawls every
+  category at 7:00 and 19:00 and runs queued jobs one at a time, a user's request first. Each
+  category has a page limit and a timeout, a blocked shop is left alone for the rest of the job,
+  and only a complete crawl marks unlisted products as unavailable. A heartbeat tells whether
+  the worker is online, Ctrl+C puts the current job back in the queue, and the worker refuses
+  the demo database (#23)
+- "Osvježi cijene" API: `POST /api/scrapes` queues a crawl of some or all categories and
+  `GET /api/scrapes/:id` reports its progress, place in the queue and whether the worker is
+  online. A click while a covering job is active returns that job, categories crawled in the last
+  30 minutes queue nothing, and each IP may start 3 new jobs an hour (then 429 `rate_limited`
+  with `resetAt`). `GET /api/health` now reports the worker too (#23)
+- Search API over the stored products: `GET /api/products` searches titles without diacritics
+  (every word, `galax` finds "Galaxa"), filters by store, category, price in euros and sales,
+  sorts by relevance, price or discount, and counts stores and categories for the filters.
+  `GET /api/products/:id` adds the lowest price in 30 days, whether the sale is inflated, the
+  same product in other stores and similar ones; `/history` returns the price history for a
+  number of days. `GET /api/deals` lists real sales before inflated ones, `GET /api/suggestions`
+  completes a search, and `GET /api/stores` tells when each store was last crawled. Products of
+  a disabled store are never shown (#24)
+- Design system for the web app: color, type, radius and spacing tokens in a Mantine theme,
+  Croatian price and date formats in Zagreb time, a price tag styled as a shelf label, a store
+  badge and a product image with a placeholder. A test keeps every text color pair above WCAG AA,
+  and `docs/design-system.md` describes the system. The page language is Croatian (#42)
+- Motion system for the web app with `motion`: duration and easing tokens shared with Mantine's
+  dialogs, menus and notifications, a fade between pages, and React Bits effects (BlurText,
+  ShinyText, SpotlightCard, CountUp) behind the app's own components. Every animation stops when
+  the system asks for reduced motion. React Bits licenses are in `THIRD_PARTY_NOTICES.md` (#43)
+- App shell for the web app: a header with the logo and a search box on every page (below the
+  logo on phones) with suggestions from the API, recent searches and validation, an honest footer
+  (what the project is, where prices come from, not affiliated with the shops, the GitHub repo), a
+  "Demo podaci" bar over the demo seed, a 404 page, a title per page and scroll to top on
+  navigation. One HTTP client and TanStack Query read the API; a dead API shows "Poslužitelj
+  trenutno ne odgovara" instead of a 404. ESLint keeps `fetch` in the client, queries in hooks
+  and numbers in named constants (#44)
+- Home page and search page on the new API. The home page has the search box, category
+  shortcuts, today's biggest discounts (real sales first) and how it works. The search page reads
+  the whole search from the URL (a broken parameter is dropped, the rest stays), answers from the
+  database with and without diacritics, sorts the whole result from a labelled menu, pages with
+  scroll to top, shows when each store was last crawled and has "Osvježi cijene", which queues a
+  crawl of the result's categories and shows the queue position and status per store. Product
+  cards have equal height, the price in the same place and open the store in a new tab (#26)
+- Search filters: several stores and categories at once, each with its product count (an option
+  with no products is shown but disabled), a price range in whole euros applied on Enter or when
+  leaving the fields (a range with the lower bound above the upper one shows a message and sends
+  no request), "Samo sniženo" and "Očisti filtere". The panel stands beside the results on wide
+  screens and opens as a bottom drawer from "Filteri (n)" on phones. Filters live in the URL with
+  the sort and the page, and the cards rearrange smoothly when they change, without motion when
+  reduced motion is on (#45)
+- Product page at `/proizvod/:id`: the image flies over from the product card and back, the price
+  label, the lowest price of the last 30 days (or "Povijest od <date>" while the history is
+  shorter), whether a sale is real or measured from an inflated price, a link to the store in a
+  new tab, a step chart of the price history of the last 90 days that draws itself (without motion
+  when reduced motion is on), and the same product in other stores apart from similar products,
+  with the cheapest one in stock labelled "Najniža cijena". An unknown or malformed id shows "Ovaj
+  proizvod ne postoji ili je uklonjen" with a link to the search. The chart (`@mantine/charts`
+  with `recharts`) loads in a chunk of its own with the product page (#27)
+- Headless Chrome (Puppeteer) as a second page source, for shops whose prices JavaScript fills
+  in. It follows the HTTP client's rules: the bot User-Agent, robots.txt before every page and
+  after a redirect, the same queue per shop and the same pause on 429. It loads only the shop's
+  own host and blocks images, fonts, the favicon and other hosts. It reads the page once the
+  product cards stop changing, never repeats a page, relaunches after a crash and closes with the
+  worker. `scrape:live-check` opens a browser shop in it (#22)
+- Links shop: the category listings of phones, laptops, TVs, tablets and headphones are read from
+  plain HTML with cheerio, following `?pagenumber=N` pages, which robots.txt allows. A product
+  whose cart button is disabled is stored as unavailable. `docs/data-sources.md` records why the
+  shop's terms and robots.txt allow this
+- Emmezeta shop: TV and headphone listings, which the shop's app fills in with JavaScript, are
+  rendered in headless Chrome and read page by page as `?p=N`. The price is the one everyone pays;
+  a Klub price for logged-in members is ignored, and a clearance price counts as a sale. The
+  browser switches service workers off, so every page is a network request through the queue and
+  the filter, and the shop's app does not load the first page twice (#22)
+- The product page finds the same product in other shops by EAN or by a match key built from the
+  title: lowercase words without diacritics, joined memory sizes (`6/128 GB` is `6gb 128gb`),
+  one name per colour, and without product type words or specs one shop writes and another
+  leaves out (phone screen size, OS version, ports, panel type, energy class). Model, memory,
+  colour and TV size stay in the key, and a used, display or open box unit never equals a new
+  one. Similar products share the brand and a category and at least half of the key's words,
+  most alike first (#102)
+- "Kako prikupljamo podatke" page, linked from the footer: the shops the data comes from, the
+  bot's User-Agent, the rules it follows (robots.txt, no search pages, one page every 5 seconds
+  per shop, crawls twice a day), what is stored and what is not, that the project is not
+  affiliated with the shops, and how a shop asks for its data to be removed. A data removal issue
+  form, and tests that fail when a product field is added to the schema or a listing URL stops
+  being allowed by a shop's saved robots.txt (#50)
+
+### Changed
+
+- Search keywords are normalized (Unicode NFC, trimmed, single spaces, lowercase) and validated
+  the same way in the API and the web app: 2 to 60 characters, letters including Croatian
+  diacritics, digits, spaces and `- + . /` (#16)
+- `npm run dev -w @storeseeker/api` runs the API with `tsx watch` instead of tsc and nodemon,
+  and the API package is MIT licensed like the repository (#17)
+- Harvey Norman is the first shop, next to three demo stores for the seed, and the polite HTTP
+  client waits 5 seconds between two requests to the same store. `npm run store:set` takes
+  `harveynorman` (#81)
+- The API no longer creates the stores on startup, so it never adds a real shop to the demo
+  database. `npm run store:set` creates them and refuses to write to the demo database (#82)
+- A category crawl may read up to 30 pages instead of 10, because Harvey Norman shows 10 products
+  per page and its biggest category has 20 pages (#83)
+- The web app runs on React 19, Mantine 9, react-router 8 in data mode and Vite 8. IBM Plex Sans
+  is self-hosted through `@fontsource` instead of the Inter files, and the PostCSS config moved
+  next to `vite.config.ts`, where Vite finds it (#25)
+- The web app follows Feature-Sliced Design (`app`, `views`, `widgets`, `features`, `entities`,
+  `shared`) with `@/` imports, and ESLint stops a slice from importing a layer above it or a
+  sibling slice. The web calls a relative `/api`, which Vite proxies to the API in dev and
+  preview (`API_PROXY_TARGET` replaces `VITE_API_URL`). The web has unit tests with Vitest (#84)
+
+### Removed
+
+- The internal scrape executor on port 5001, the `/api/scrape` and `/api/status` routes, and
+  the `PORT_STATUS` and `EXECUTE_URL` variables. Scraping returns with the job queue (#17)
+- The old product, scrape and store models, the `/api/products` routes, the Sancta Domenica
+  store and its logo, and the old Puppeteer scrapers. The web app shows no products until it is
+  rebuilt on the new API (#18)
+- Mall and Big Bang, store logos, keyword results and the keyword cache, and the daily scrape
+  limits per IP, user and in total (#81)
+- The scroll animations (AOS), the image slider (react-slick), the product image carousel,
+  dayjs and the duplicate `tabler-icons-react` package from the web app (#25)
+- The old home and results pages, their data contexts, the `/rezultati/:keyword` route and
+  `@mantine/form` from the web app (#26)
+- `puppeteer-extra` and its stealth plugin: the browser says it is a bot, like the HTTP client
+  (#22)
+
+### Fixed
+
+- The API answered errors with Express's HTML page, or with a 500 for unknown routes, because the
+  error handler had three parameters instead of four (#76)
+- `npm start` failed since v0.1.0, because the build did not copy the store logos the API read
+  at startup (#18)
+- The web app repeated every request three times while the API was not running, which filled
+  the console with 502 errors. It now repeats only the API's own server errors
+- Buttons, checkboxes, switches and pages of results showed the arrow instead of the hand, and
+  most clickable elements did not react to the pointer. They now show the hand, lift or darken on
+  hover, sink on a press and have a visible keyboard focus ring, also on the dark header
+
 ## [0.2.0] - 2026-11-24
 
 ### Added
@@ -82,6 +252,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Baseline tag before the refactor, on the code as of August 2025: the original thesis project with
 Mall and Sancta Domenica scrapers, an Express and MongoDB API and a React client.
 
-[Unreleased]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/HrvojeZec/WebScrapingApp/releases/tag/v0.1.0

@@ -1,0 +1,5 @@
+/* Plain links (react-router's Link) get the same focus ring as Mantine's buttons and fields */
+:where(a):focus-visible {
+  outline: var(--ss-focus-width) solid var(--mantine-primary-color-filled);
+  outline-offset: var(--ss-focus-offset);
+}

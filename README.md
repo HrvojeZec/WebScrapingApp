@@ -25,6 +25,7 @@ keep to strict rate limits.
 
 - **Web** (`apps/web`): React, TypeScript, Vite, Mantine
 - **API** (`apps/api`): Node.js, Express, TypeScript, Mongoose, MongoDB
+- **Shared** (`packages/shared`): zod schemas, DTO types and limits used by both apps
 - **Scraping**: Puppeteer today; HTTP with HTML parsing and a browser fallback from v0.3.0
 - **Repository**: npm workspaces with one lockfile at the root
 
@@ -38,8 +39,26 @@ npm run dev:api   # API on http://localhost:5000
 npm run dev:web   # web app on http://localhost:5173
 ```
 
-The API needs a MongoDB connection. Configuration through a documented `.env.example` arrives in
-v0.2.0 ([#11](https://github.com/HrvojeZec/WebScrapingApp/issues/11)).
+The API needs a MongoDB connection: copy `apps/api/.env.example` to `apps/api/.env` and set
+`MONGODB_URI`. `GET http://localhost:5000/api/health` then reports `{"status":"ok","db":"up"}`.
+
+### Demo data
+
+To try the app without scraping a real shop, fill the separate `storeseeker-demo` database with
+made-up stores and 60 days of price history, then point the API at it:
+
+```bash
+npm run seed -w @storeseeker/api            # writes only to storeseeker-demo
+MONGODB_DB_NAME=storeseeker-demo npm run dev:api
+```
+
+You can also set `MONGODB_DB_NAME` in `apps/api/.env`. `GET http://localhost:5000/api/meta` then
+reports `{"demo":true,...}`. Running the seed again replaces the demo data.
+
+## Data sources
+
+Which shops are read, why their terms and robots.txt allow it, and which fields are stored:
+[docs/data-sources.md](docs/data-sources.md).
 
 ## License
 
