@@ -9,6 +9,7 @@ import { discountPercent } from "../db/discount";
 import type { CrawlRunFields } from "../db/models/crawl-run";
 import type { PricePointFields } from "../db/models/price-point";
 import type { ProductFields } from "../db/models/product";
+import { productIdentity } from "../db/product-identity";
 import type { StoreFields } from "../db/models/store";
 import { DEMO_CATALOG, type CatalogModel } from "./catalog";
 import { createRandom } from "./random";
@@ -162,6 +163,7 @@ export function buildDemoDataset(today: Date): DemoDataset {
           externalId,
           title: model.title,
           searchText: toSearchText(model.title),
+          ...productIdentity(model.title),
           categories,
           url: `${store.baseUrl}/p/${externalId}`,
           imageUrl: null,

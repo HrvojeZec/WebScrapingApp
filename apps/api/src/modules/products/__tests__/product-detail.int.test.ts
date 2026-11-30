@@ -67,7 +67,7 @@ describe("GET /api/products/:id", () => {
     });
   });
 
-  test("sameProducts match by EAN or by the same searchText, only in other stores", async () => {
+  test("sameProducts match by EAN or by the match key, only in other stores", async () => {
     const phone = await insertPhone();
     await insertProduct({
       title: "NORDTEK Galaxa5 128 GB",
@@ -76,7 +76,7 @@ describe("GET /api/products/:id", () => {
       ean: EAN,
     });
     await insertProduct({
-      title: "Nordtek Galaxa 5 128GB",
+      title: 'Mobitel NORDTEK Galaxa 5, 6,1", 128 GB, Android 15',
       storeSlug: "demo-b",
       priceCents: 7_900,
     });
@@ -89,31 +89,49 @@ describe("GET /api/products/:id", () => {
     });
     const body = await detail(phone.id as string);
     expect(names(body.sameProducts)).toEqual([
-      "Nordtek Galaxa 5 128GB (demo-b)",
+      'Mobitel NORDTEK Galaxa 5, 6,1", 128 GB, Android 15 (demo-b)',
       "NORDTEK Galaxa5 128 GB (demo-b)",
     ]);
   });
 
-  test("similarProducts share a category and the first two words, by price", async () => {
+  test("similarProducts share brand and category and half the words, most alike first", async () => {
     const phone = await insertPhone();
-    await insertProduct({ title: "Nordtek Galaxa 5 128GB", storeSlug: "demo-b" });
+    await insertProduct({ title: "Nordtek Galaxa 5 128 GB", storeSlug: "demo-b" });
     await insertProduct({
       title: "Nordtek Galaxa 5 256GB",
       storeSlug: "demo-b",
       priceCents: 12_000,
     });
-    await insertProduct({ title: "Nordtek Galaxa 5 Lite", storeSlug: "demo-b", priceCents: 6_000 });
-    await insertProduct({ title: "Nordtek Galaxa 5 Mini", priceCents: 5_000 });
     await insertProduct({
-      title: "Nordtek Galaxa Book",
+      title: "Nordtek Galaxa 5 Lite 128GB",
+      storeSlug: "demo-b",
+      priceCents: 9_000,
+    });
+    await insertProduct({
+      title: "Nordtek Galaxa 5 128GB crni",
+      storeSlug: "demo-b",
+      priceCents: 8_800,
+    });
+    await insertProduct({ title: "Nordtek Galaxa 5 Mini 128GB", priceCents: 5_000 });
+    await insertProduct({
+      title: "Nordtek Galaxa 5 Lite 128GB",
+      storeSlug: "demo-b",
+      available: false,
+    });
+    await insertProduct({ title: "Nordtek Galaxa 5 Lite 128GB", storeSlug: "demo-c" });
+    await insertProduct({
+      title: "Nordtek Galaxa 5 128GB Book",
       storeSlug: "demo-b",
       categories: ["laptopi"],
     });
-    await insertProduct({ title: "Orbit Galaxa 5", storeSlug: "demo-b" });
+    await insertProduct({ title: "Orbit Galaxa 5 128GB", storeSlug: "demo-b" });
+    await insertProduct({ title: "Nordtek Vento 12 64GB", storeSlug: "demo-b" });
     const body = await detail(phone.id as string);
-    expect(names(body.sameProducts)).toEqual(["Nordtek Galaxa 5 128GB (demo-b)"]);
+    expect(names(body.sameProducts)).toEqual(["Nordtek Galaxa 5 128 GB (demo-b)"]);
+    // 4 of 5 words for the colour and the Lite (cheaper first), 3 of 5 for the 256GB
     expect(names(body.similarProducts)).toEqual([
-      "Nordtek Galaxa 5 Lite (demo-b)",
+      "Nordtek Galaxa 5 128GB crni (demo-b)",
+      "Nordtek Galaxa 5 Lite 128GB (demo-b)",
       "Nordtek Galaxa 5 256GB (demo-b)",
     ]);
   });

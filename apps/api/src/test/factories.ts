@@ -3,6 +3,7 @@ import { toSearchText, type CategorySlug, type StoreSlug } from "@storeseeker/sh
 import { discountPercent } from "../db/discount";
 import { PricePoint } from "../db/models/price-point";
 import { Product, type ProductDocument } from "../db/models/product";
+import { productIdentity } from "../db/product-identity";
 import { Store } from "../db/models/store";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
@@ -45,6 +46,7 @@ export async function insertProduct(input: ProductInput): Promise<ProductDocumen
     externalId: new Types.ObjectId().toHexString(),
     title: input.title,
     searchText: toSearchText(input.title),
+    ...productIdentity(input.title),
     categories: input.categories ?? ["mobiteli"],
     url: `https://shop.example/${encodeURIComponent(input.title)}`,
     imageUrl: null,

@@ -187,6 +187,25 @@ describe("saveCategoryCrawl", () => {
     expect((await find("b"))?.ean).toBeUndefined();
   });
 
+  test("saves the match key and brand of the title, and a new title replaces them", async () => {
+    await crawl(
+      "mobiteli",
+      [parsed("a", { title: "Mobitel APPLE iPhone 16 - 128GB - Crni" })],
+      FIRST_RUN,
+    );
+    expect(await find("a")).toMatchObject({
+      matchKey: "128gb 16 apple black iphone",
+      brand: "apple",
+    });
+
+    await crawl(
+      "mobiteli",
+      [parsed("a", { title: "Mobitel XIAOMI 15, 12GB + 512GB" })],
+      SECOND_RUN,
+    );
+    expect(await find("a")).toMatchObject({ matchKey: "12gb 15 512gb xiaomi", brand: "xiaomi" });
+  });
+
   test("an unavailable product that comes back takes availability from the parser", async () => {
     await crawl("mobiteli", [parsed("q"), parsed("other")], FIRST_RUN);
     await crawl("mobiteli", [parsed("other")], SECOND_RUN);
