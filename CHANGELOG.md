@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Accounts with an e-mail address and a password: `POST /api/auth/register`, `login`, `logout` and
+  `delete` (asks for the password again) and `GET /api/auth/me`. Passwords are hashed with bcrypt,
+  and the session is a signed token in an httpOnly, `SameSite=Lax` cookie that lasts 7 days.
+  Sign-in and registration are limited per IP, a wrong password and an unknown address get the
+  same answer, and the API server now needs `JWT_SECRET` (#28)
+
 ## [0.3.0] - 2026-11-30
 
 ### Added

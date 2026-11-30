@@ -4,15 +4,14 @@ import request from "supertest";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
 import { objectIdSchema } from "@storeseeker/shared";
-import { createApp } from "../../app";
+import { createTestApp, TEST_CLIENT_URL as CLIENT_URL } from "../../test/app";
 import { AppError } from "../errors";
 import { errorHandler, notFoundHandler } from "../error-handler";
 import { createLogger } from "../logger";
 import { validate } from "../validate";
 
-const CLIENT_URL = "http://localhost:5173";
 const logger = createLogger("silent");
-const app = createApp({ clientUrl: CLIENT_URL, logger });
+const app = createTestApp();
 
 // A small app with the real error handling, for routes the API itself does not have
 function appWith(register: (app: Express) => void): Express {
@@ -183,9 +182,7 @@ describe("GET /api/health", () => {
 
 describe("API rate limit", () => {
   test("a client over the limit gets 429 rate_limited with resetAt", async () => {
-    const limited = createApp({
-      clientUrl: CLIENT_URL,
-      logger,
+    const limited = createTestApp({
       apiRateLimit: { max: 2, windowMs: 60_000 },
     });
     await request(limited).get("/api/health");
@@ -199,9 +196,7 @@ describe("API rate limit", () => {
   });
 
   test("routes outside /api are not counted", async () => {
-    const limited = createApp({
-      clientUrl: CLIENT_URL,
-      logger,
+    const limited = createTestApp({
       apiRateLimit: { max: 1, windowMs: 60_000 },
     });
     await request(limited).get("/unknown");

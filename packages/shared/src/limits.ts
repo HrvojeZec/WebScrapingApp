@@ -1,4 +1,5 @@
 const MINUTE_MS = 60_000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
 
 export const LIMITS = {
   requestIntervalMs: 5_000,
@@ -10,6 +11,10 @@ export const LIMITS = {
   refreshesPerIpPerHour: 3,
   wishlistMax: 20,
   priceChecksPerDay: 2,
+  passwordMinLength: 8,
+  // bcrypt reads only the first 72 bytes
+  passwordMaxBytes: 72,
+  sessionTtlMs: 7 * DAY_MS,
   loginAttempts: { max: 10, windowMs: 15 * MINUTE_MS },
   // Per IP over all of /api; high enough for the web polling a refresh every scrapePollIntervalMs
   apiRequests: { max: 1_000, windowMs: 15 * MINUTE_MS },
