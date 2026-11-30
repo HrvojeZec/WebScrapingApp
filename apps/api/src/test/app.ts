@@ -1,0 +1,9 @@
+import type { Express } from "express";
+import { createApp, type AppOptions } from "../app";
+import { createLogger } from "../http/logger";
+
+export const TEST_CLIENT_URL = "http://localhost:5173";
+
+export function createTestApp(overrides: Partial<AppOptions> = {}): Express {
+  return createApp({ clientUrl: TEST_CLIENT_URL, logger: createLogger("silent"), ...overrides });
+}
