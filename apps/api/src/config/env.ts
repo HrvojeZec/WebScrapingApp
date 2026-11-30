@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EMAIL_TRANSPORTS } from "../email/types";
 import { LOG_LEVELS } from "../http/logger";
 
 const envSchema = z.object({
@@ -20,10 +21,31 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(LOG_LEVELS).default("info"),
 });
 
-// Only the API server signs sessions, so the worker and the scripts run without a secret
-export const apiEnvSchema = envSchema.extend({
-  JWT_SECRET: z.string({ error: "is required" }).min(32, "must be at least 32 characters"),
-});
+// Only the API server signs sessions and sends email, so the worker and the scripts need neither
+export const apiEnvSchema = envSchema
+  .extend({
+    JWT_SECRET: z.string({ error: "is required" }).min(32, "must be at least 32 characters"),
+    // Unset: smtp when both SMTP variables are set, otherwise log
+    EMAIL_TRANSPORT: z.enum(EMAIL_TRANSPORTS).optional(),
+    SMTP_USER: z.email("must be an email address").optional(),
+    // Google shows app passwords in groups of four; the spaces are not part of it
+    SMTP_APP_PASSWORD: z
+      .string()
+      .transform((value) => value.replace(/\s+/g, ""))
+      .optional(),
+    EMAIL_FROM_NAME: z.string().max(64).default("StoreSeeker"),
+  })
+  .superRefine((env, ctx) => {
+    if (env.EMAIL_TRANSPORT !== "smtp") return;
+    for (const key of ["SMTP_USER", "SMTP_APP_PASSWORD"] as const) {
+      if (!env[key])
+        ctx.addIssue({
+          code: "custom",
+          path: [key],
+          message: "is required by EMAIL_TRANSPORT=smtp",
+        });
+    }
+  });
 
 export type Env = z.infer<typeof envSchema>;
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
