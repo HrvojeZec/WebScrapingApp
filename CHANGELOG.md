@@ -111,6 +111,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a Klub price for logged-in members is ignored, and a clearance price counts as a sale. The
   browser switches service workers off, so every page is a network request through the queue and
   the filter, and the shop's app does not load the first page twice (#22)
+- The product page finds the same product in other shops by EAN or by a match key built from the
+  title: lowercase words without diacritics, joined memory sizes (`6/128 GB` is `6gb 128gb`),
+  one name per colour, and without product type words or specs one shop writes and another
+  leaves out (phone screen size, OS version, ports, panel type, energy class). Model, memory,
+  colour and TV size stay in the key, and a used, display or open box unit never equals a new
+  one. Similar products share the brand and a category and at least half of the key's words,
+  most alike first (#102)
 
 ### Changed
 

@@ -8,6 +8,10 @@ const productSchema = new Schema({
   title: { type: String, required: true },
   // The title without diacritics (toSearchText), so "slusalice" finds "Slušalice"
   searchText: { type: String, required: true },
+  // Equal in two shops means the same product (product-identity.ts)
+  matchKey: { type: String, required: true },
+  // "Similar" products stay within one brand; null when the title has no word to take it from
+  brand: { type: String, default: null },
   // Where the store lists it right now; a product with none left is unavailable
   categories: { type: [{ type: String, enum: CATEGORY_SLUGS }], default: [] },
   url: { type: String, required: true },
@@ -28,6 +32,8 @@ productSchema.index({ storeSlug: 1, externalId: 1 }, { unique: true });
 productSchema.index({ ean: 1 }, { sparse: true });
 productSchema.index({ categories: 1, priceCents: 1 });
 productSchema.index({ discountPercent: -1 });
+productSchema.index({ matchKey: 1 });
+productSchema.index({ brand: 1, categories: 1 });
 
 export type ProductFields = InferSchemaType<typeof productSchema>;
 export type ProductDocument = HydratedDocument<ProductFields>;

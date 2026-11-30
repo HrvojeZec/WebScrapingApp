@@ -4,6 +4,7 @@ import { Meta } from "../../db/models/meta";
 import { PricePoint } from "../../db/models/price-point";
 import { Product } from "../../db/models/product";
 import { Store } from "../../db/models/store";
+import { productDetail } from "../../modules/products/products.service";
 import { connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../test/mongo";
 import { buildDemoDataset } from "../demo-dataset";
 import { seedDemo } from "../seed-demo";
@@ -46,5 +47,15 @@ describe("seedDemo", () => {
     await seedDemo(TODAY);
     expect(await counts()).toEqual(expected);
     expect(await Meta.countDocuments()).toBe(1);
+  });
+
+  test("a product page shows the same product and a similar one in other stores", async () => {
+    await seedDemo(TODAY);
+    const phone = await Product.findOne({ title: "Nordvik Aero 6 128 GB", available: true });
+    const body = await productDetail(phone!.id as string, TODAY);
+    expect(body.sameProducts.length).toBeGreaterThan(0);
+    expect(body.similarProducts.map((product) => product.title)).toContain(
+      "Nordvik Aero 6 Pro 256 GB",
+    );
   });
 });
