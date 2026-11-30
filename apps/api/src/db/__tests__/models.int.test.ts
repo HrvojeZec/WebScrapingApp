@@ -13,6 +13,7 @@ const productFields = {
   externalId: "a",
   title: "Apple iPhone",
   searchText: "apple iphone",
+  matchKey: "apple iphone",
   url: "https://www.harveynorman.hr/p/a",
   imageUrl: null,
   priceCents: 100,
@@ -58,12 +59,22 @@ describe("Product", () => {
     });
   });
 
-  test("needs searchText and defaults categories to an empty list", async () => {
+  test("needs searchText and matchKey, defaults categories to an empty list and brand to null", async () => {
     const { searchText: _searchText, ...withoutSearchText } = productFields;
-    await expect(Product.create(withoutSearchText)).rejects.toMatchObject({
-      name: "ValidationError",
+    const { matchKey: _matchKey, ...withoutMatchKey } = productFields;
+    for (const fields of [withoutSearchText, withoutMatchKey]) {
+      await expect(Product.create(fields)).rejects.toMatchObject({ name: "ValidationError" });
+    }
+    expect((await Product.create(productFields)).toObject()).toMatchObject({
+      categories: [],
+      brand: null,
     });
-    expect((await Product.create(productFields)).categories).toEqual([]);
+  });
+
+  test("has the indexes the same and similar products are read by", async () => {
+    const keys = (await indexesOf(Product)).map((index) => index.key);
+    expect(keys).toContainEqual({ matchKey: 1 });
+    expect(keys).toContainEqual({ brand: 1, categories: 1 });
   });
 
   test("has the category and price index and no text index", async () => {

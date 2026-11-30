@@ -4,6 +4,7 @@ import type { ParsedProduct } from "../scraping/types";
 import { discountPercent } from "./discount";
 import { PricePoint, type PricePointFields } from "./models/price-point";
 import { Product, type ProductFields } from "./models/product";
+import { productIdentity } from "./product-identity";
 
 export type SaveCategoryCrawlInput = {
   storeSlug: StoreSlug;
@@ -53,6 +54,7 @@ export async function saveCategoryCrawl({
     const set: Partial<ProductFields> = {
       title: product.title,
       searchText: toSearchText(product.title),
+      ...productIdentity(product.title),
       url: product.url,
       priceCents: product.priceCents,
       regularPriceCents: product.regularPriceCents,

@@ -13,6 +13,7 @@ import {
 import { PricePoint } from "../../db/models/price-point";
 import { Product, type ProductFields } from "../../db/models/product";
 import { priceInsight, type PriceSample } from "../../db/price-insight";
+import { SIMILAR_CANDIDATES_MAX, SIMILARITY_MIN, titleSimilarity } from "../../db/product-identity";
 import { notFound } from "../../http/errors";
 import { enabledStores } from "../stores/stores.service";
 import { relevanceRank, searchTermsMatch } from "./search-filter";
@@ -149,31 +150,54 @@ export function samplesOf(product: LeanProduct, points: PriceSample[] | undefine
   ];
 }
 
+// Same brand and category, ranked in code: Mongo cannot score word overlap with an index
+async function similarProducts(
+  product: LeanProduct,
+  elsewhere: Filter,
+  same: LeanProduct[],
+): Promise<LeanProduct[]> {
+  if (!product.brand || product.categories.length === 0) return [];
+  const candidates = await Product.find({
+    ...elsewhere,
+    brand: product.brand,
+    categories: { $in: product.categories },
+    _id: { $nin: same.map((item) => item._id) },
+  })
+    .limit(SIMILAR_CANDIDATES_MAX)
+    .lean<LeanProduct[]>();
+
+  const words = product.matchKey.split(" ");
+  return candidates
+    .map((item) => ({ item, score: titleSimilarity(words, item.matchKey.split(" ")) }))
+    .filter(({ score }) => score >= SIMILARITY_MIN)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.item.priceCents - b.item.priceCents ||
+        a.item._id.toHexString().localeCompare(b.item._id.toHexString()),
+    )
+    .slice(0, LIMITS.similarProductsMax)
+    .map(({ item }) => item);
+}
+
 export async function productDetail(id: string, now: Date): Promise<ProductDetailDto> {
   const { product, stores } = await findVisibleProduct(id);
   const otherStores = [...stores.keys()].filter((slug) => slug !== product.storeSlug);
   const elsewhere: Filter = { available: true, storeSlug: { $in: otherStores } };
 
-  const sameWhen: Filter[] = [{ searchText: product.searchText }];
+  const sameWhen: Filter[] = [];
+  // A product saved before match keys existed has none, and { matchKey: undefined } finds them all
+  if (product.matchKey) sameWhen.push({ matchKey: product.matchKey });
   if (product.ean) sameWhen.push({ ean: product.ean });
   const [points, same] = await Promise.all([
     pointsByProduct([product._id]),
-    Product.find({ ...elsewhere, $or: sameWhen })
-      .sort({ priceCents: 1, _id: 1 })
-      .lean<LeanProduct[]>(),
+    sameWhen.length > 0
+      ? Product.find({ ...elsewhere, $or: sameWhen })
+          .sort({ priceCents: 1, _id: 1 })
+          .lean<LeanProduct[]>()
+      : Promise.resolve([]),
   ]);
-
-  // Plan D refines this rule (brand, model, memory, colour); the first two words are a start
-  const leadingWords = product.searchText.split(" ").slice(0, 2).join(" ");
-  const similar = await Product.find({
-    ...elsewhere,
-    _id: { $nin: same.map((item) => item._id) },
-    categories: { $in: product.categories },
-    ...searchTermsMatch(leadingWords),
-  })
-    .sort({ priceCents: 1, _id: 1 })
-    .limit(LIMITS.similarProductsMax)
-    .lean<LeanProduct[]>();
+  const similar = await similarProducts(product, elsewhere, same);
 
   const insight = priceInsight(samplesOf(product, points.get(product._id.toHexString())), now);
   return {
