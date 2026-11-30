@@ -5,6 +5,7 @@ type StoreSeed = Omit<StoreFields, "enabled">;
 
 export const STORES: StoreSeed[] = [
   { slug: "harveynorman", name: "Harvey Norman", baseUrl: "https://www.harveynorman.hr" },
+  { slug: "links", name: "Links", baseUrl: "https://www.links.hr" },
 ];
 
 export async function ensureStores(stores: StoreSeed[] = STORES): Promise<void> {

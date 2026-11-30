@@ -18,6 +18,17 @@ const USAGE =
 // Page parts the parser never reads; without them a fixture is about 80 kB instead of 400 kB
 const FIXTURE_DROP: Record<ShopSlug, string[]> = {
   harveynorman: ["header", ".nav-sections", ".sidebar", "footer"],
+  // Each card has a slider of up to six photos; the parser reads only the first
+  links: [
+    "header",
+    "#side-menu",
+    ".side-2",
+    ".product-selectors",
+    ".footer-overlap",
+    "footer",
+    ".swiper-slide:not(:first-child)",
+    ".product-decorations",
+  ],
 };
 
 function fixtureHtml(html: string, shop: ShopSlug): string {

@@ -102,6 +102,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   own host and blocks images, fonts, the favicon and other hosts. It reads the page once the
   product cards stop changing, never repeats a page, relaunches after a crash and closes with the
   worker. `scrape:live-check` opens a browser shop in it (#22)
+- Links shop: the category listings of phones, laptops, TVs, tablets and headphones are read from
+  plain HTML with cheerio, following `?pagenumber=N` pages, which robots.txt allows. A product
+  whose cart button is disabled is stored as unavailable. `docs/data-sources.md` records why the
+  shop's terms and robots.txt allow this
 
 ### Changed
 
