@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Real shops, each with a scraper adapter. */
-export const SHOP_SLUGS = ["harveynorman"] as const;
+export const SHOP_SLUGS = ["harveynorman", "links"] as const;
 export type ShopSlug = (typeof SHOP_SLUGS)[number];
 export const shopSlugSchema = z.enum(SHOP_SLUGS);
 

@@ -81,3 +81,51 @@ The listing has no EAN.
 | Slušalice  | `/mobiteli/slusalice`                                                  | 2                                 |
 
 A full crawl was 47 pages and 422 products in 4 minutes on 25.11.2026, at one request every 5 seconds.
+
+## Links (links.hr)
+
+Checked on 26 November 2026; the listings were read again on 30 November 2026.
+
+### Terms
+
+- Purchase terms: <https://www.links.hr/hr/uvjeti-kupnje> and the shop's rules on handling
+  complaints, <https://www.links.hr/hr/pravila-postupanja-trgovca>, both read in full.
+- **Conclusion: allowed.** Both documents cover only the sale between the shop and a buyer:
+  ordering, payment, delivery, warranty, complaints and withdrawal. They contain no clause on
+  copying site content, using it on other websites, intellectual property, automated access or
+  "personal use only". The footer says only "© 2026 Links.hr . Sva prava pridržana."
+- The terms say that some retail prices can be personalised, and that such a price is then
+  clearly marked next to it ("pojedine maloprodajne cijene mogu se personalizirati [...] ta će
+  obavijest biti jasno i uočljivo istaknuta neposredno uz prikazanu cijenu"). StoreSeeker sends no
+  cookies and no account, so it reads the price every visitor sees.
+
+### robots.txt
+
+<https://www.links.hr/robots.txt> has one group, `User-agent: *`. Rules that matter here:
+
+- `Disallow: /search?` and `/hr/search?`: search pages. StoreSeeker searches its own database
+  instead.
+- `Disallow: /category/products`: the endpoint the pager buttons call to load the next page.
+  StoreSeeker never requests it. It reads the server-rendered `?pagenumber=N` pages of the
+  category URL instead, which are allowed.
+- `Disallow` for `returnUrl` parameters, the cart, the checkout and product comparison.
+
+### What is crawled
+
+The listing is plain HTML (nopCommerce), so no browser is needed. It shows 64 products per page,
+sold-out products included: their cart button is disabled ("Nedostupno"), and StoreSeeker stores
+them as unavailable. A card shows the one-off price and, during a sale, the crossed-out regular
+price. The "Cijena na <date>" line under them is the legal 30-day reference price and is not
+read. The listing has no EAN. Used and display units ("RABLJENI", "IZLOŽBENI", "OPEN BOX") are
+listed as products of their own.
+
+| Category   | Listing URLs                                         | Pages on 30.11.2026       |
+| ---------- | ---------------------------------------------------- | ------------------------- |
+| Mobiteli   | `/hr/mobiteli-010301`                                | 4 (211 phones)            |
+| Laptopi    | `/hr/laptopi-010101`                                 | 3 (167 laptops)           |
+| Televizori | `/hr/televizori-020101`                              | 1 (10 TVs)                |
+| Tableti    | `/hr/tableti-010401`                                 | 2 (70 tablets)            |
+| Slušalice  | `/hr/audio-slusalice-020204`, `/hr/slusalice-010706` | 7 for both listings (376) |
+
+A full crawl was 17 pages and 834 products in 86 seconds on 30.11.2026, at one request every 5
+seconds.

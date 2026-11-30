@@ -11,11 +11,11 @@ afterEach(clearDatabase);
 afterAll(disconnectMemoryMongoDB);
 
 describe("ensureStores", () => {
-  test("creates Harvey Norman once, however often it runs", async () => {
+  test("creates every shop once, however often it runs", async () => {
     await ensureStores();
     await ensureStores();
 
-    const stores = await Store.find().lean();
+    const stores = await Store.find().sort({ slug: 1 }).lean();
     expect(stores).toMatchObject([
       {
         slug: "harveynorman",
@@ -23,7 +23,9 @@ describe("ensureStores", () => {
         baseUrl: "https://www.harveynorman.hr",
         enabled: true,
       },
+      { slug: "links", name: "Links", baseUrl: "https://www.links.hr", enabled: true },
     ]);
+    expect(stores).toHaveLength(2);
     expect(stores[0]).not.toHaveProperty("logoPath");
   });
 
