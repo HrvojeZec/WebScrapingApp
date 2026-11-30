@@ -3,6 +3,11 @@
   color: var(--ss-color-paper);
 }
 
+// The usual ink focus ring would vanish on the ink header
+.header :is(a, button):focus-visible {
+  outline-color: var(--ss-color-tag);
+}
+
 .inner {
   display: grid;
   grid-template-columns: auto minmax(0, 40rem);
@@ -25,6 +30,7 @@
   align-items: center;
   justify-self: start;
   gap: calc(var(--ss-space-step) * 2);
+  border-radius: var(--ss-radius-field);
   color: inherit;
   text-decoration: none;
 }
@@ -33,6 +39,27 @@
   width: calc(var(--ss-space-step) * 9);
   height: calc(var(--ss-space-step) * 9);
   color: var(--ss-color-brand);
+  transition: transform var(--ss-duration-fast) var(--ss-ease);
+}
+
+.logo:hover .logoIcon {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.logo:active .logoIcon {
+  transform: scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo:hover .logoIcon,
+  .logo:active .logoIcon {
+    transform: none;
+  }
+}
+
+.logo:hover .logoName {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .logoName {

@@ -58,6 +58,20 @@ export const RADII = { field: 6, card: 10 } as const;
 /** Every spacing is a multiple of this, in px. */
 export const SPACING_STEP = 4;
 
+/**
+ * How everything clickable answers the pointer and the keyboard; see "Interaction" in
+ * docs/design-system.md. Lifts and the focus ring are in px.
+ */
+export const INTERACTION = {
+  lift: { button: 1, card: 2 },
+  /** `ink` at 16 %: shadows only appear under something the pointer is on or pressing */
+  shadow: {
+    hover: "0 4px 12px rgb(28 43 69 / 0.16)",
+    press: "0 1px 2px rgb(28 43 69 / 0.16)",
+  },
+  focusRing: { width: 2, offset: 2 },
+} as const;
+
 /** Page layout in px. */
 export const LAYOUT = {
   /** Widest the content gets; the default size of Mantine `Container` */

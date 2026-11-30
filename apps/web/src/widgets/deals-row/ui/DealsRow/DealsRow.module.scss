@@ -27,6 +27,18 @@
 .allIcon {
   width: calc(var(--ss-space-step) * 4);
   height: calc(var(--ss-space-step) * 4);
+  transition: transform var(--ss-duration-fast) var(--ss-ease);
+}
+
+// The arrow steps toward where the link goes
+.all:hover .allIcon {
+  transform: translateX(var(--ss-space-step));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .all:hover .allIcon {
+    transform: none;
+  }
 }
 
 .grid {
