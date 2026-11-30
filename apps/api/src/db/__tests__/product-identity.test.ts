@@ -103,6 +103,27 @@ describe("productIdentity", () => {
     );
   });
 
+  test("a laptop or tablet screen size tells models apart; a phone screen size does not", () => {
+    expect(keyOf('Apple MacBook Air 13,6" M3 8GB 256GB')).not.toBe(
+      keyOf('Apple MacBook Air 15,3" M3 8GB 256GB'),
+    );
+    expect(keyOf('Tablet Nordvik Pad 10,9" 128GB')).not.toBe(
+      keyOf('Tablet Nordvik Pad 12,9" 128GB'),
+    );
+    expect(keyOf('Nordvik Aero 6, 6,7", 128GB')).toBe(keyOf("Nordvik Aero 6 128GB"));
+  });
+
+  test('a "plus" model followed by its memory keeps the plus and the memory', () => {
+    expect(titleTokens("Galaxy S23+ 8GB 256GB")).toEqual([
+      "galaxy",
+      "s23plus",
+      "8gb",
+      "256gb",
+      "samsung",
+    ]);
+    expect(keyOf("Galaxy S23+ 8GB 256GB")).toBe(keyOf("Galaxy S23+ 8/256GB"));
+  });
+
   test("a used, display or open box unit is never the same as a new one", () => {
     const fresh = 'Mobitel XIAOMI 14T, 6,67", 12GB, 256GB, Android 14, crni';
     for (const prefix of ["RABLJENI - ", "IZLOŽBENI - ", "OPEN BOX - "]) {

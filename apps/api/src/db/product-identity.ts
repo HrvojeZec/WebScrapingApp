@@ -92,13 +92,22 @@ export const MODEL_BRANDS: Record<string, string> = {
 const CONDITION_WORDS = new Set(["rabljeni", "izlozbeni", "openbox"]);
 
 const INCH = String.raw`(?:"|''|”|“|″)`;
+// Phone screens are under 8"; a laptop or tablet size tells its models apart (13,6" and 15,3")
+const PHONE_SCREEN_MAX_INCH = 8;
 
-const SPEC_PATTERNS: [RegExp, string][] = [
+type Replacement = string | ((match: string, ...groups: string[]) => string);
+
+function screenSize(_match: string, whole: string, fraction: string): string {
+  const inches = Number(`${whole}.${fraction}`);
+  return inches < PHONE_SCREEN_MAX_INCH ? " " : ` ${whole}.${fraction} `;
+}
+
+const SPEC_PATTERNS: [RegExp, Replacement][] = [
   [/\bopen\s+box\b/g, " openbox "],
   [/\benergetski razred [a-g]\b/g, " "],
   [/\bdvb-[a-z0-9/]+/g, " "],
-  // A decimal size is a phone or tablet screen; a whole one names the TV or tablet model
-  [new RegExp(String.raw`\b\d+[.,]\d+\s*${INCH}`, "g"), " "],
+  [new RegExp(String.raw`\b(\d+)[.,](\d+)\s*${INCH}`, "g"), screenSize],
+  // A whole size names the TV or tablet model (43" and 55")
   [new RegExp(String.raw`\b(\d+)\s*${INCH}`, "g"), " $1 "],
   [/\b\d+\s*cm\b/g, " "],
   [/\b\d+\s*hz\b/g, " "],
@@ -112,8 +121,9 @@ const SPEC_PATTERNS: [RegExp, string][] = [
   [/\bneoqled\b/g, " "],
   [/\btitan\s*os\b/g, " "],
   [/\btizen(?:\s*os)?\b/g, " "],
-  // "6/128 GB", "6GB/128GB" and "8GB+256GB" are RAM and storage
-  [/(\d+)\s*(?:gb)?\s*[/+]\s*(\d+)\s*(gb|tb)\b/g, " $1gb $2$3 "],
+  // "6/128 GB", "6GB/128GB" and "8GB+256GB" are RAM and storage. The number must start a word,
+  // or "S23+ 8GB" would read as 23 GB and 8 GB
+  [/(?<![a-z0-9])(\d+)\s*(?:gb)?\s*[/+]\s*(\d+)\s*(gb|tb)\b/g, " $1gb $2$3 "],
   [/(\d+)\s*(gb|tb)\b/g, "$1$2"],
   [/([a-z0-9])\+/g, "$1plus"],
   [/([a-z0-9])-(?=[a-z0-9])/g, "$1"],
@@ -122,7 +132,12 @@ const SPEC_PATTERNS: [RegExp, string][] = [
 /** The words of a title that tell one product from another, in title order. */
 export function titleTokens(title: string): string[] {
   let text = toSearchText(title);
-  for (const [pattern, replacement] of SPEC_PATTERNS) text = text.replace(pattern, replacement);
+  for (const [pattern, replacement] of SPEC_PATTERNS) {
+    text =
+      typeof replacement === "string"
+        ? text.replace(pattern, replacement)
+        : text.replace(pattern, replacement);
+  }
 
   const tokens: string[] = [];
   for (const raw of text.split(/[^\p{L}\p{N}.]+/u)) {

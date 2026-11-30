@@ -2,6 +2,7 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import type { PriceHistoryDto, ProductDetailDto, ProductDto } from "@storeseeker/shared";
 import { createApp } from "../../../app";
+import { Product } from "../../../db/models/product";
 import { createLogger } from "../../../http/logger";
 import { DAY_MS, insertPoints, insertProduct, insertStore } from "../../../test/factories";
 import { clearDatabase, connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../../test/mongo";
@@ -152,6 +153,30 @@ describe("GET /api/products/:id", () => {
       "Nordtek Galaxa 5 64GB",
       "Nordtek Galaxa 5 256GB",
     ]);
+  });
+
+  test("products saved before match keys existed are never the same as each other", async () => {
+    const legacy = { url: "https://shop.example/x", priceCents: 10_000, available: true };
+    const seen = { firstSeenAt: NOW, lastSeenAt: NOW, categories: ["mobiteli"] };
+    const { insertedId } = await Product.collection.insertOne({
+      ...legacy,
+      ...seen,
+      storeSlug: "demo-a",
+      externalId: "old-a",
+      title: "Nordtek Galaxa 5",
+      searchText: "nordtek galaxa 5",
+    });
+    await Product.collection.insertOne({
+      ...legacy,
+      ...seen,
+      storeSlug: "demo-b",
+      externalId: "old-b",
+      title: "Orbit Vento 9",
+      searchText: "orbit vento 9",
+    });
+    const body = await detail(insertedId.toHexString());
+    expect(body.sameProducts).toEqual([]);
+    expect(body.similarProducts).toEqual([]);
   });
 
   test("an unavailable product still has its page", async () => {

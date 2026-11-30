@@ -185,13 +185,17 @@ export async function productDetail(id: string, now: Date): Promise<ProductDetai
   const otherStores = [...stores.keys()].filter((slug) => slug !== product.storeSlug);
   const elsewhere: Filter = { available: true, storeSlug: { $in: otherStores } };
 
-  const sameWhen: Filter[] = [{ matchKey: product.matchKey }];
+  const sameWhen: Filter[] = [];
+  // A product saved before match keys existed has none, and { matchKey: undefined } finds them all
+  if (product.matchKey) sameWhen.push({ matchKey: product.matchKey });
   if (product.ean) sameWhen.push({ ean: product.ean });
   const [points, same] = await Promise.all([
     pointsByProduct([product._id]),
-    Product.find({ ...elsewhere, $or: sameWhen })
-      .sort({ priceCents: 1, _id: 1 })
-      .lean<LeanProduct[]>(),
+    sameWhen.length > 0
+      ? Product.find({ ...elsewhere, $or: sameWhen })
+          .sort({ priceCents: 1, _id: 1 })
+          .lean<LeanProduct[]>()
+      : Promise.resolve([]),
   ]);
   const similar = await similarProducts(product, elsewhere, same);
 
