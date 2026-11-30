@@ -1,5 +1,3 @@
-export const REPO_URL = "https://github.com/HrvojeZec/WebScrapingApp";
-
 export const SHELL_TEXT = {
   skipToContent: "Preskoči na sadržaj",
   homeLink: "StoreSeeker, početna stranica",
@@ -12,5 +10,6 @@ export const FOOTER_TEXT = {
   dataHeading: "Odakle su podaci",
   data: "Cijene prikuplja radnik koji po rasporedu obilazi kategorije trgovina, pa mogu kasniti za cijenama u trgovini. Prije kupnje provjeri cijenu u trgovini.",
   notAffiliated: "Nije povezano s trgovinama čije cijene prikazuje.",
+  aboutLink: "Kako prikupljamo podatke",
   sourceCode: "Izvorni kod na GitHubu",
 } as const;

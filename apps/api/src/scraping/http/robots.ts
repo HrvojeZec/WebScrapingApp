@@ -1,6 +1,6 @@
 import robotsParser from "robots-parser";
 import type { Clock } from "./clock";
-import { BOT_TOKEN } from "./user-agent";
+import { BOT_TOKEN } from "@storeseeker/shared";
 
 export type RobotsRules = { isAllowed(url: string): boolean };
 export type RobotsResult = { rules: RobotsRules; ttlMs: number };

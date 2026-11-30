@@ -15,6 +15,8 @@ export const ROUTES = {
   product: (id: string) => `${PRODUCT}/${encodeURIComponent(id)}`,
   /** The route pattern of `product`, for the router */
   productPattern: `${PRODUCT}/:id`,
+  /** How the data is collected: sources, the bot, its rules and removal requests (#50) */
+  about: "/kako-prikupljamo-podatke",
   /** Any path no other route matches */
   notFound: "*",
 } as const;

@@ -1,0 +1,34 @@
+name: Data removal request
+description: A shop asks StoreSeeker to stop collecting or showing its data.
+title: "Data removal: "
+labels: ["data-removal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        StoreSeeker switches the shop off without a code change: its products disappear from every
+        page at once and the bot stops visiting it. Requests are handled within a week.
+        This issue is public, so do not post private information here.
+  - type: input
+    id: shop
+    attributes:
+      label: Shop
+      description: The shop's name and its website.
+      placeholder: Example Shop, https://www.example.hr
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: What should be removed
+      description: Write "all" for all of the shop's data, or list the product URLs one per line.
+      placeholder: all
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact (optional)
+      description: How to reach you if something is unclear. Leave it empty to be contacted here.
+    validations:
+      required: false
