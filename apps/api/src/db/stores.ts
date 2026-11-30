@@ -1,13 +1,9 @@
-import type { StoreSlug } from "@storeseeker/shared";
+import { SHOP_SLUGS, SHOPS, type StoreSlug } from "@storeseeker/shared";
 import { Store, type StoreFields } from "./models/store";
 
 type StoreSeed = Omit<StoreFields, "enabled">;
 
-export const STORES: StoreSeed[] = [
-  { slug: "harveynorman", name: "Harvey Norman", baseUrl: "https://www.harveynorman.hr" },
-  { slug: "links", name: "Links", baseUrl: "https://www.links.hr" },
-  { slug: "emmezeta", name: "Emmezeta", baseUrl: "https://www.emmezeta.hr" },
-];
+export const STORES: StoreSeed[] = SHOP_SLUGS.map((slug) => ({ slug, ...SHOPS[slug] }));
 
 export async function ensureStores(stores: StoreSeed[] = STORES): Promise<void> {
   await Store.bulkWrite(

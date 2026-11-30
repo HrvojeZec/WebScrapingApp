@@ -1,0 +1,9 @@
+.section {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 3);
+  max-width: 44rem;
+}
+
+.heading {
+  font-size: var(--ss-font-size-xl);
+}

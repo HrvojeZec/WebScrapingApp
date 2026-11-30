@@ -1,7 +1,10 @@
 import { Anchor, Container, Text, Title } from "@mantine/core";
 import { IconBrandGithub } from "@tabler/icons-react";
+import { Link } from "react-router";
+import { REPOSITORY_URL } from "@storeseeker/shared";
+import { ROUTES } from "@/shared/constants/routes";
 import { APP_NAME } from "@/shared/constants/ui";
-import { FOOTER_TEXT, REPO_URL } from "../../model/constants";
+import { FOOTER_TEXT } from "../../model/constants";
 import classes from "./Footer.module.scss";
 
 export function Footer() {
@@ -14,7 +17,7 @@ export function Footer() {
           </Title>
           <Text className={classes.text}>{FOOTER_TEXT.about}</Text>
           <Anchor
-            href={REPO_URL}
+            href={REPOSITORY_URL}
             target="_blank"
             rel="noopener noreferrer"
             className={classes.repoLink}
@@ -29,6 +32,9 @@ export function Footer() {
           </Title>
           <Text className={classes.text}>{FOOTER_TEXT.data}</Text>
           <Text className={classes.text}>{FOOTER_TEXT.notAffiliated}</Text>
+          <Anchor component={Link} to={ROUTES.about} className={classes.repoLink}>
+            {FOOTER_TEXT.aboutLink}
+          </Anchor>
         </section>
       </Container>
     </footer>
