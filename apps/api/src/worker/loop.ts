@@ -1,14 +1,14 @@
 import { ScrapeJob, type ScrapeJobDocument } from "../db/models/scrape-job";
-import type { Logger } from "../http/logger";
 import { recordHeartbeat } from "./heartbeat";
 import { claimNextJob, requeueJobs } from "./queue";
 import { runCategoriesJob, type JobDeps } from "./run-categories-job";
+import { runProductsJob } from "./run-products-job";
 import { enqueueScheduledIfDue } from "./schedule";
 
 const DEFAULT_POLL_MS = 2_000;
 const DEFAULT_HEARTBEAT_MS = 15_000;
 
-export type WorkerDeps = JobDeps & { pollMs?: number; heartbeatMs?: number; logger?: Logger };
+export type WorkerDeps = JobDeps & { pollMs?: number; heartbeatMs?: number };
 
 function isAbort(signal: AbortSignal, error: unknown): boolean {
   return signal.aborted && (error === signal.reason || (error as Error)?.name === "AbortError");
@@ -34,8 +34,9 @@ async function runJob(job: ScrapeJobDocument, deps: WorkerDeps, signal: AbortSig
   const beats = new AbortController();
   const heartbeat = heartbeatsDuring(deps, beats.signal);
   try {
-    deps.logger?.info({ jobId: job.id, categories: job.categories }, "job started");
-    await runCategoriesJob(job, deps, signal);
+    deps.logger?.info({ jobId: job.id, kind: job.kind, categories: job.categories }, "job started");
+    const run = job.kind === "products" ? runProductsJob : runCategoriesJob;
+    await run(job, deps, signal);
     deps.logger?.info({ jobId: job.id, status: job.status }, "job finished");
   } catch (error) {
     if (isAbort(signal, error) || signal.aborted) {

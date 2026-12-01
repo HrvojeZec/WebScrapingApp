@@ -1,5 +1,6 @@
 import type { ShopAdapter } from "../types";
 import { parseListing } from "./parse-listing";
+import { parseProduct } from "./parse-product";
 
 const ORIGIN = "https://www.emmezeta.hr";
 
@@ -20,6 +21,7 @@ export const emmezetaAdapter: ShopAdapter = {
     ],
   },
   parseListing,
+  parseProduct,
   pageUrl(listingUrl, page) {
     const url = new URL(listingUrl);
     url.searchParams.set("p", String(page));

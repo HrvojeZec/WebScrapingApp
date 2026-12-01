@@ -1,6 +1,6 @@
 import { Pagination, SimpleGrid, Skeleton } from "@mantine/core";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import type { ProductDto } from "@storeseeker/shared";
+import type { ProductDto, SaleCheckDto } from "@storeseeker/shared";
 import { ProductCard } from "@/entities/product/ui/ProductCard/ProductCard";
 import { WishlistButton } from "@/features/toggle-wishlist/ui/WishlistButton/WishlistButton";
 import { UI } from "@/shared/constants/ui";
@@ -11,6 +11,8 @@ import classes from "./ProductGrid.module.scss";
 
 type Props = {
   items: ProductDto[];
+  /** By product id, from the page; a card without one shows no sale check */
+  saleChecks?: Record<string, SaleCheckDto>;
   total: number;
   page: number;
   pageSize: number;
@@ -27,8 +29,18 @@ const appear = { opacity: 0, scale: MOTION.cardScale };
 const shown = { opacity: 1, scale: 1 };
 
 /** Cards of equal height, 4, 3 or 2 in a row, with pages under them. */
-export function ProductGrid({ items, total, page, pageSize, onPageChange, loading, busy }: Props) {
+export function ProductGrid({
+  items,
+  saleChecks = {},
+  total,
+  page,
+  pageSize,
+  onPageChange,
+  loading,
+  busy,
+}: Props) {
   const pages = pageCount(total, pageSize);
+  const reserveSaleLine = items.some((product) => saleChecks[product.id] !== undefined);
   // MotionConfig turns off layout and transforms with reduced motion, but not opacity
   const reduced = useReducedMotion();
 
@@ -62,6 +74,8 @@ export function ProductGrid({ items, total, page, pageSize, onPageChange, loadin
                 <ProductCard
                   product={product}
                   headingOrder={2}
+                  saleCheck={saleChecks[product.id] ?? null}
+                  reserveSaleLine={reserveSaleLine}
                   action={<WishlistButton product={product} />}
                 />
               </motion.div>

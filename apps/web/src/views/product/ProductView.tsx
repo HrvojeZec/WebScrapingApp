@@ -7,7 +7,6 @@ import { priceHistoryNote } from "@/entities/price-history/lib/history-note";
 import { usePriceHistory } from "@/entities/price-history/hooks/usePriceHistory";
 import { useProductDetail } from "@/entities/product/hooks/useProductDetail";
 import { useProductPreview } from "@/entities/product/hooks/useProductPreview";
-import { inflatedLabel } from "@/entities/product/lib/inflated-label";
 import { isMissingProduct } from "@/entities/product/lib/missing-product";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
 import { ErrorState } from "@/shared/ui/ErrorState/ErrorState";
@@ -86,8 +85,7 @@ export function ProductView() {
             data
               ? {
                   note: priceHistoryNote(data.insight, now).text,
-                  saleLabel: inflatedLabel(data.insight.inflatedDiscount),
-                  inflated: data.insight.inflatedDiscount,
+                  saleCheck: data.insight.saleCheck,
                   cheapest: cheapestId === data.product.id,
                 }
               : null

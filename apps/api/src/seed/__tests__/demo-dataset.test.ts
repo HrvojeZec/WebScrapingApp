@@ -82,7 +82,7 @@ describe("buildDemoDataset", () => {
 
   test("has real and inflated sales", () => {
     const verdicts = dataset.products.map(
-      (p) => priceInsight(pointsOf(dataset, p._id.toString()), TODAY).inflatedDiscount,
+      (p) => priceInsight(pointsOf(dataset, p._id.toString()), TODAY).saleCheck?.inflated ?? null,
     );
     expect(verdicts.filter((v) => v === false).length).toBeGreaterThanOrEqual(4);
     expect(verdicts.filter((v) => v === true).length).toBeGreaterThanOrEqual(3);

@@ -6,6 +6,7 @@ import { useCurrentUser } from "@/entities/user/hooks/useCurrentUser";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { ResendVerification } from "@/features/auth/ui/ResendVerification/ResendVerification";
 import { DeleteAccountDialog } from "@/features/delete-account/ui/DeleteAccountDialog/DeleteAccountDialog";
+import { EmailAlertsSwitch } from "@/features/email-alerts/ui/EmailAlertsSwitch/EmailAlertsSwitch";
 import { ROUTES } from "@/shared/constants/routes";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
 import { formatDate } from "@/shared/lib/format";
@@ -57,6 +58,10 @@ export function AccountView() {
             </dd>
           </div>
         </dl>
+      </AccountSection>
+
+      <AccountSection id="alerts" heading={TEXT.alertsHeading}>
+        <EmailAlertsSwitch user={user} />
       </AccountSection>
 
       <AccountSection id="session" heading={TEXT.sessionHeading}>

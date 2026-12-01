@@ -7,6 +7,7 @@ import {
   forgotPasswordBodySchema,
   loginBodySchema,
   newPasswordSchema,
+  preferencesBodySchema,
   registerBodySchema,
   resetPasswordBodySchema,
   tokenBodySchema,
@@ -109,6 +110,23 @@ describe("one-time link schemas", () => {
     expect(EMAIL_LINK_PATHS).toEqual({
       verifyEmail: "/potvrda-emaila",
       resetPassword: "/nova-lozinka",
+      product: "/proizvod",
+      account: "/racun",
     });
+  });
+});
+
+describe("preferencesBodySchema", () => {
+  test("takes emailAlerts as a boolean", () => {
+    expect(preferencesBodySchema.parse({ emailAlerts: false })).toEqual({ emailAlerts: false });
+    expect(preferencesBodySchema.parse({ emailAlerts: true })).toEqual({ emailAlerts: true });
+  });
+
+  test("rejects a missing or non-boolean value and any extra field", () => {
+    expect(preferencesBodySchema.safeParse({}).success).toBe(false);
+    expect(preferencesBodySchema.safeParse({ emailAlerts: "no" }).success).toBe(false);
+    expect(preferencesBodySchema.safeParse({ emailAlerts: true, email: "x@y.hr" }).success).toBe(
+      false,
+    );
   });
 });

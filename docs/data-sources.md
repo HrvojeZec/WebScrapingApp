@@ -15,8 +15,11 @@ What every adapter follows:
 - The price is the one-off price every visitor pays online. Member or club prices, instalment
   prices and store-only prices are not read; the crossed-out price is stored as the regular price.
 - Only these fields are stored: product title, price, regular price, product URL, image URL,
-  availability and EAN (when the listing shows it). Images are linked, never copied. Product
-  descriptions are not stored.
+  availability and EAN (from the product page, and only with a valid check digit). Images are
+  linked, never copied. Product descriptions are not stored.
+- A product page is read only for a product already found on a listing. Every shop has the price
+  on its product page in the first HTML, so product pages are always plain requests, never the
+  browser. The listing stays the source of the title and the image.
 - Crawls run from one home machine, twice a day on a schedule or when a user asks for fresh prices
   (at most once per category every 30 minutes).
 
@@ -89,6 +92,20 @@ The listing has no EAN.
 
 A full crawl was 47 pages and 422 products in 4 minutes on 25.11.2026, at one request every 5 seconds.
 
+### Product pages
+
+Read on 1 December 2026. A product URL from the listing (such as
+`/mobitel-samsung-galaxy-a25-6gb-128gb-crni`) is allowed. A product whose URL is under
+`/catalog/product/view/` is forbidden, so it is never checked.
+
+- Price: the `offers.price` of the JSON-LD `Product`; the price box of the product
+  (`data-price-type="finalPrice"`) when the JSON-LD is missing or broken.
+- Regular price: `data-price-type="oldPrice"` in the same box, only during a sale. Prices of the
+  options further down (insurance, installation) are not read.
+- Availability: the JSON-LD `offers.availability` (`InStock`). The cart button is disabled in the
+  first HTML until the page's scripts run, so it is not read.
+- EAN: `data-flix-ean` on the product description's loader script.
+
 ## Links (links.hr)
 
 Checked on 26 November 2026; the listings were read again on 30 November 2026.
@@ -136,6 +153,18 @@ listed as products of their own.
 
 A full crawl was 17 pages and 834 products in 86 seconds on 30.11.2026, at one request every 5
 seconds.
+
+### Product pages
+
+Read on 1 December 2026. Product URLs (`/hr/<name>-<code>`) are allowed.
+
+- Price: the shown price, `.price-value-<product id>`. The microdata `itemprop="price"` is the
+  **regular** price (on 1.12.2026 a display iPhone 16 showed 899,99 € and had `price` 1059.99), so
+  it is not read, and neither is the "Cijena na <date>" reference price.
+- Regular price: `.old-price`, only during a sale.
+- Availability: the cart button, disabled ("Nedostupno") when the product is sold out, as on the
+  listing.
+- EAN: the microdata `itemprop="gtin"`. A display unit has "LDU" there, which is not an EAN.
 
 ## Emmezeta (emmezeta.hr)
 
@@ -188,6 +217,18 @@ A full crawl was 15 pages and 469 products in 79 seconds on 30.11.2026, at one p
 seconds. A page load with the blocking above is about 110 requests and 1.8 MB from the shop's own
 host (measured on 26.11.2026 without a cache), mostly the app's scripts. One browser serves the
 whole crawl, so after the first page the scripts come from its cache.
+
+### Product pages
+
+Read on 1 December 2026. Unlike the listing, a product page is rendered on the server, so a plain
+request has the prices and the cart button and no browser is needed.
+
+- Price: the lower of the regular and the clearance price in the sidebar, as on the listing. The
+  "Klub" price is not read.
+- Regular price: the regular price, when a clearance price is lower.
+- Availability: the sidebar's "Dodaj u košaricu" button. A sold-out product has a disabled
+  "Nedostupno u Web shopu" button instead.
+- EAN: the page has none.
 
 ## Switching a shop off
 
