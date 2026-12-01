@@ -68,6 +68,14 @@
   pointer-events: none;
 }
 
+// Above the stretched link, so a click on it never opens the product page
+.action {
+  position: absolute;
+  top: calc(var(--ss-space-step) * 3);
+  right: calc(var(--ss-space-step) * 3);
+  z-index: 2;
+}
+
 .body {
   display: flex;
   flex: 1;

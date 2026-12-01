@@ -19,6 +19,8 @@ export const MOTION = {
   pageOffset: 8,
   /** The size a result card grows from when it appears and shrinks to when it leaves */
   cardScale: 0.96,
+  /** The size the heart pops from when a product goes on the wishlist */
+  heartPop: 1.3,
 } as const;
 
 export type MotionEase = typeof MOTION.ease;

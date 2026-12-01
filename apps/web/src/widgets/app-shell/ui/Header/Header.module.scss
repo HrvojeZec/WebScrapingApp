@@ -33,6 +33,9 @@
 .account {
   grid-area: account;
   justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ss-space-step) * 2);
 }
 
 .logo {
