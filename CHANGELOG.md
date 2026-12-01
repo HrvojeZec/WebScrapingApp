@@ -27,6 +27,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`EMAIL_TRANSPORT`, `SMTP_USER`, `SMTP_APP_PASSWORD`); a failed send never fails the request
   (#28, #29)
 
+### Security
+
+- `cross-spawn` 7.0.6 → 7.1.2, a development dependency of ESLint and the git hooks, fixing a
+  critical command injection on Windows when spawning batch files
+  ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)). The fix is newer
+  than the 7 day `min-release-age`, so it was installed on purpose after reviewing its diff
+
 ## [0.3.0] - 2026-11-30
 
 ### Added
