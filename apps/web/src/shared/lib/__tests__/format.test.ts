@@ -4,7 +4,9 @@ import {
   formatDate,
   formatDateTime,
   formatDiscount,
+  formatPercentChange,
   formatPrice,
+  formatPriceChange,
   formatTime,
 } from "../format";
 
@@ -72,5 +74,27 @@ describe("formatCount", () => {
   it("groups thousands with a dot", () => {
     expect(formatCount(42)).toBe("42");
     expect(formatCount(1021)).toBe("1.021");
+  });
+});
+
+describe("formatPriceChange", () => {
+  it("signs a drop with a real minus and a rise with a plus", () => {
+    expect(formatPriceChange(-10100)).toBe(`−101,00${NBSP}€`);
+    expect(formatPriceChange(4000)).toBe(`+40,00${NBSP}€`);
+  });
+
+  it("shows no change without a sign", () => {
+    expect(formatPriceChange(0)).toBe(`0,00${NBSP}€`);
+  });
+});
+
+describe("formatPercentChange", () => {
+  it("keeps one decimal and the sign", () => {
+    expect(formatPercentChange(-10.1)).toBe(`−10,1${NBSP}%`);
+    expect(formatPercentChange(5)).toBe(`+5${NBSP}%`);
+  });
+
+  it("shows no change without a sign", () => {
+    expect(formatPercentChange(0)).toBe(`0${NBSP}%`);
   });
 });

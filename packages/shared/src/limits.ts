@@ -1,4 +1,6 @@
 const MINUTE_MS = 60_000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
 
 export const LIMITS = {
   requestIntervalMs: 5_000,
@@ -10,7 +12,17 @@ export const LIMITS = {
   refreshesPerIpPerHour: 3,
   wishlistMax: 20,
   priceChecksPerDay: 2,
+  passwordMinLength: 8,
+  // bcrypt reads only the first 72 bytes
+  passwordMaxBytes: 72,
+  sessionTtlMs: 7 * DAY_MS,
   loginAttempts: { max: 10, windowMs: 15 * MINUTE_MS },
+  verifyTokenTtlMs: 24 * HOUR_MS,
+  resetTokenTtlMs: HOUR_MS,
+  // Registration, a new verification link and a forgotten password all send email
+  authEmailsPerIpPerHour: 5,
+  // One email of a kind per address in this time, so nobody can flood someone else's inbox
+  authEmailCooldownMs: 2 * MINUTE_MS,
   // Per IP over all of /api; high enough for the web polling a refresh every scrapePollIntervalMs
   apiRequests: { max: 1_000, windowMs: 15 * MINUTE_MS },
   workerOfflineAfterMs: 2 * MINUTE_MS,

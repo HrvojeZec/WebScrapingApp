@@ -1,0 +1,15 @@
+.page {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 6);
+  padding-block: calc(var(--ss-space-step) * 8) calc(var(--ss-space-step) * 12);
+}
+
+.title {
+  width: min(16rem, 60%);
+  height: calc(var(--ss-space-step) * 10);
+}
+
+.block {
+  max-width: 44rem;
+  height: calc(var(--ss-space-step) * 40);
+}

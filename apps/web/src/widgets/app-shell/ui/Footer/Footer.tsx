@@ -35,6 +35,9 @@ export function Footer() {
           <Anchor component={Link} to={ROUTES.about} className={classes.repoLink}>
             {FOOTER_TEXT.aboutLink}
           </Anchor>
+          <Anchor component={Link} to={ROUTES.privacy} className={classes.repoLink}>
+            {FOOTER_TEXT.privacyLink}
+          </Anchor>
         </section>
       </Container>
     </footer>

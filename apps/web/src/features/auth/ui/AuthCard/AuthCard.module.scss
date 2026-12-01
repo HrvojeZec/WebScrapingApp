@@ -1,0 +1,37 @@
+.card {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 6);
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
+  padding: calc(var(--ss-space-step) * 8) calc(var(--ss-space-step) * 6);
+  border: 1px solid var(--ss-color-line);
+  border-radius: var(--ss-radius-card);
+  background-color: var(--ss-color-paper);
+}
+
+// At 360 px the card would leave a thin frame inside the page padding
+@media (max-width: 30em) {
+  .card {
+    padding: calc(var(--ss-space-step) * 6) calc(var(--ss-space-step) * 4);
+  }
+}
+
+.header {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 2);
+}
+
+.title {
+  font-size: var(--ss-font-size-xxl);
+}
+
+.lead {
+  color: var(--ss-color-muted);
+}
+
+.footer {
+  color: var(--ss-color-muted);
+  font-size: var(--ss-font-size-sm);
+  text-align: center;
+}

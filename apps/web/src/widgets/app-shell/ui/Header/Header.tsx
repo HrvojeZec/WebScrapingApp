@@ -1,9 +1,11 @@
 import { Container } from "@mantine/core";
 import { IconBrandShopee } from "@tabler/icons-react";
 import { Link } from "react-router";
+import { UserMenu } from "@/features/auth/ui/UserMenu/UserMenu";
 import { SearchBox } from "@/features/search-products/ui/SearchBox/SearchBox";
 import { ROUTES } from "@/shared/constants/routes";
 import { SHELL_TEXT } from "../../model/constants";
+import { WishlistLink } from "../WishlistLink/WishlistLink";
 import classes from "./Header.module.scss";
 
 export function Header() {
@@ -18,6 +20,10 @@ export function Header() {
         </Link>
         <div className={classes.search}>
           <SearchBox size="header" />
+        </div>
+        <div className={classes.account}>
+          <WishlistLink />
+          <UserMenu />
         </div>
       </Container>
     </header>

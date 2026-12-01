@@ -4,6 +4,11 @@ export const SHELL_TEXT = {
   demoBanner: "Demo podaci: izmišljene trgovine i cijene.",
 } as const;
 
+export const WISHLIST_LINK_TEXT = {
+  label: "Lista želja",
+  withCount: (count: number) => `Lista želja, spremljeno proizvoda: ${count}`,
+} as const;
+
 export const FOOTER_TEXT = {
   about:
     "StoreSeeker pretražuje proizvode iz hrvatskih web trgovina, pamti povijest njihovih cijena i provjerava jesu li sniženja stvarna. Demo projekt otvorenog koda.",
@@ -11,5 +16,6 @@ export const FOOTER_TEXT = {
   data: "Cijene prikuplja radnik koji po rasporedu obilazi kategorije trgovina, pa mogu kasniti za cijenama u trgovini. Prije kupnje provjeri cijenu u trgovini.",
   notAffiliated: "Nije povezano s trgovinama čije cijene prikazuje.",
   aboutLink: "Kako prikupljamo podatke",
+  privacyLink: "Privatnost",
   sourceCode: "Izvorni kod na GitHubu",
 } as const;

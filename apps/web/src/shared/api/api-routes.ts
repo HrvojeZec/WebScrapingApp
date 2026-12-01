@@ -13,4 +13,17 @@ export const API_ROUTES = {
   suggestions: `${API}/suggestions`,
   scrapes: `${API}/scrapes`,
   scrape: (id: string) => `${API}/scrapes/${encodeURIComponent(id)}`,
+  wishlist: `${API}/wishlist`,
+  wishlistItem: (productId: string) => `${API}/wishlist/${encodeURIComponent(productId)}`,
+  auth: {
+    me: `${API}/auth/me`,
+    login: `${API}/auth/login`,
+    register: `${API}/auth/register`,
+    logout: `${API}/auth/logout`,
+    verify: `${API}/auth/verify`,
+    verifyResend: `${API}/auth/verify/resend`,
+    forgot: `${API}/auth/forgot`,
+    reset: `${API}/auth/reset`,
+    delete: `${API}/auth/delete`,
+  },
 } as const;
