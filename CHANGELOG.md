@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   price, availability and EAN by the same rule as a category crawl. A page robots.txt forbids is
   skipped, 404 and 410 make the product unavailable, and a page that is not a product page
   changes nothing (#34)
+- Price drop notifications: after each wishlist check, an available product at least 1 % below
+  the last notified price (or the price when it was added), and at or below the target price when
+  there is one, gives its owner one notification. A rise does not move that baseline. The API
+  lists the newest 30 with the unread count (`GET /api/notifications`) and marks them read
+  (`POST /api/notifications/read` and `/read-all`). Notifications are kept for 90 days and go with
+  the account (#34, #35)
 
 ## [0.4.0] - 2026-12-01
 

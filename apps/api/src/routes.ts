@@ -2,6 +2,7 @@ import { Router } from "express";
 import { createAuthRouter, type AuthDeps } from "./modules/auth/auth.routes";
 import { createDealsRouter } from "./modules/deals/deals.routes";
 import { createHealthRouter } from "./modules/health/health.routes";
+import { createNotificationsRouter } from "./modules/notifications/notifications.routes";
 import metaRoutes from "./modules/meta/meta.routes";
 import { createProductsRouter } from "./modules/products/products.routes";
 import { createScrapesRouter, type ScrapesDeps } from "./modules/scrapes/scrapes.routes";
@@ -20,5 +21,6 @@ export function createApiRouter(deps: ScrapesDeps & AuthDeps): Router {
   router.use(createScrapesRouter(deps));
   router.use(createAuthRouter(deps));
   router.use(createWishlistRouter(deps));
+  router.use(createNotificationsRouter(deps));
   return router;
 }
