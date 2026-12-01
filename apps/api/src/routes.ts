@@ -7,6 +7,7 @@ import { createProductsRouter } from "./modules/products/products.routes";
 import { createScrapesRouter, type ScrapesDeps } from "./modules/scrapes/scrapes.routes";
 import storesRoutes from "./modules/stores/stores.routes";
 import suggestionsRoutes from "./modules/suggestions/suggestions.routes";
+import { createWishlistRouter } from "./modules/wishlist/wishlist.routes";
 
 export function createApiRouter(deps: ScrapesDeps & AuthDeps): Router {
   const router = Router();
@@ -18,5 +19,6 @@ export function createApiRouter(deps: ScrapesDeps & AuthDeps): Router {
   router.use(suggestionsRoutes);
   router.use(createScrapesRouter(deps));
   router.use(createAuthRouter(deps));
+  router.use(createWishlistRouter(deps));
   return router;
 }

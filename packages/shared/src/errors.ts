@@ -12,6 +12,7 @@ export const API_ERROR_CODES = [
   "email_taken",
   "invalid_token",
   "invalid_csrf_token",
+  "wishlist_full",
   "internal_error",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
