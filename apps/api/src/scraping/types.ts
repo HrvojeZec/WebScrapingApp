@@ -7,6 +7,16 @@ export type ParsedProduct = {
   priceCents: number;
   regularPriceCents: number | null;
   available: boolean;
-  /** Only when the listing shows it; the product page is read in #33. */
+  /** Only when the listing shows it; the product page has it more often (ProductPage) */
+  ean?: string;
+};
+
+/** What a product page says right now; the listing stays the source of the title and image. */
+export type ProductPage = {
+  priceCents: number;
+  /** Null unless higher than priceCents */
+  regularPriceCents: number | null;
+  available: boolean;
+  /** Only after normalizeEan */
   ean?: string;
 };

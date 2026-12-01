@@ -2,7 +2,7 @@ import type { CategorySlug } from "@storeseeker/shared";
 import type { FetchOutcome } from "../../scraping/http/polite-fetch";
 import type { PageSource } from "../../scraping/page-source";
 import type { BrowserHints, ListingPage, ShopAdapter } from "../../scraping/shops/types";
-import type { ParsedProduct } from "../../scraping/types";
+import type { ParsedProduct, ProductPage } from "../../scraping/types";
 
 export const SHOP_ORIGIN = "https://shop.example";
 
@@ -40,6 +40,10 @@ export function fakeAdapter(
     parseListing(html: string): ListingPage {
       const page = JSON.parse(html) as FakeListing;
       return { items: page.items, nextPageUrl: page.next };
+    },
+    // A product page's "HTML" is a ProductPage as JSON, or "null" for a page that is not one
+    parseProduct(html: string): ProductPage | null {
+      return JSON.parse(html) as ProductPage | null;
     },
     pageUrl(listingUrl: string, page: number) {
       return `${listingUrl}?p=${page}`;

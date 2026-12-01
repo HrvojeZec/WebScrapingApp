@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Product page parsers for Harvey Norman, Links and Emmezeta: the current price, the regular price
+  during a sale, availability and the EAN (Harvey Norman and Links; only with a valid check digit).
+  Product pages are plain requests in every shop, Emmezeta included, and a page that is not a
+  product page gives nothing. `scrape:live-check -- <shop> --product=<url>` checks one page by
+  hand (#33)
+
 ## [0.4.0] - 2026-12-01
 
 ### Added

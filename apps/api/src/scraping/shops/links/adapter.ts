@@ -1,5 +1,6 @@
 import type { ShopAdapter } from "../types";
 import { parseListing } from "./parse-listing";
+import { parseProduct } from "./parse-product";
 
 const ORIGIN = "https://www.links.hr";
 
@@ -18,6 +19,7 @@ export const linksAdapter: ShopAdapter = {
     slusalice: [`${ORIGIN}/hr/audio-slusalice-020204`, `${ORIGIN}/hr/slusalice-010706`],
   },
   parseListing,
+  parseProduct,
   pageUrl(listingUrl, page) {
     const url = new URL(listingUrl);
     url.searchParams.set("pagenumber", String(page));
