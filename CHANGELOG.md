@@ -40,6 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   what is stored, what is not, which cookies are set and how to delete everything; its numbers
   come from the shared limits. The header menu gets "Račun" and sign-in gets "Zaboravljena
   lozinka?" (#30)
+- Wishlist API for signed-in accounts: `GET /api/wishlist` (newest first),
+  `PUT /api/wishlist/:productId` (adds the product with its current price, or sets or clears a
+  target price) and `DELETE /api/wishlist/:productId`. A list holds up to 20 products, even when two are
+  added at once (409 `wishlist_full`). Products of a disabled store are hidden and do not count,
+  an unavailable product stays on the list, and deleting the account deletes the list (#32)
 
 ### Security
 
