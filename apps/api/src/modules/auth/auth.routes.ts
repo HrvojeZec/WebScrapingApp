@@ -163,7 +163,8 @@ export function createAuthRouter({
     res.status(204).end();
   });
 
-  // Always 204, so the answer never tells whether an account exists
+  // Always 204 without a body. The response time still differs for a known address, but that hides
+  // nothing: registration answers 409 for a taken address anyway
   router.post(
     "/auth/forgot",
     limitEmails,
