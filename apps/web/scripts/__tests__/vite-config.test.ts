@@ -4,7 +4,8 @@ import { resolveConfig } from "vite";
 import { describe, expect, it } from "vitest";
 
 const webDir = fileURLToPath(new URL("../../", import.meta.url));
-// VS Code terminals on Windows start in c:\, while Vite resolves its root to C:\
+// VS Code terminals on Windows start in c:\, while Vite resolves its root to C:\. Paths on Linux
+// have no drive letter, so only a Windows run can catch the alias losing the on-disk case
 const lowercaseDriveWebDir = webDir.replace(/^[A-Z]:/, (drive) => drive.toLowerCase());
 
 describe("vite config", () => {
