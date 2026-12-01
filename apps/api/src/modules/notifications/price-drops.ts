@@ -70,15 +70,25 @@ export async function createPriceDropNotifications(now: Date): Promise<CreatedNo
     );
     if (moved.modifiedCount !== 1) continue;
 
-    const notification = await Notification.create({
-      userId: item.userId,
-      productId: product._id,
-      priceCents: product.priceCents,
-      previousPriceCents: baselineCents,
-      targetPriceCents,
-      readAt: null,
-      createdAt: now,
-    });
+    let notification: NotificationDocument;
+    try {
+      notification = await Notification.create({
+        userId: item.userId,
+        productId: product._id,
+        priceCents: product.priceCents,
+        previousPriceCents: baselineCents,
+        targetPriceCents,
+        readAt: null,
+        createdAt: now,
+      });
+    } catch (error) {
+      // Without the old baseline back, no later run would see this drop again
+      await WishlistItem.updateOne(
+        { _id: item._id, notifiedPriceCents: product.priceCents },
+        { $set: { notifiedPriceCents } },
+      );
+      throw error;
+    }
     created.push({ userId: item.userId, notification, product });
   }
   return created;

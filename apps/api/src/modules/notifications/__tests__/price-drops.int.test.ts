@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { Notification } from "../../../db/models/notification";
 import { Product, type ProductDocument } from "../../../db/models/product";
 import { WishlistItem } from "../../../db/models/wishlist-item";
@@ -123,4 +123,19 @@ describe("createPriceDropNotifications", () => {
     expect(a.length + b.length).toBe(1);
     expect(await Notification.countDocuments()).toBe(1);
   });
+
+  test("a notification that fails to save keeps the baseline, so the next run gives it", async () => {
+    const { product, item } = await wishlistedAt(100_000);
+    await setPrice(product, 90_000);
+    vi.spyOn(Notification, "create").mockRejectedValueOnce(new Error("write failed"));
+
+    await expect(createPriceDropNotifications(NOW)).rejects.toThrow("write failed");
+    expect((await WishlistItem.findById(item._id).lean())!.notifiedPriceCents).toBeNull();
+
+    expect(await createPriceDropNotifications(NOW)).toHaveLength(1);
+  });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
