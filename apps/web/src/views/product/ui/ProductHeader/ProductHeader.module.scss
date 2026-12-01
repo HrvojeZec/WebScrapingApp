@@ -82,7 +82,10 @@
   height: calc(var(--ss-space-step) * 4.5);
 }
 
-.toStore {
+.actions {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ss-space-step) * 3);
   margin-top: calc(var(--ss-space-step) * 2);
 }
 

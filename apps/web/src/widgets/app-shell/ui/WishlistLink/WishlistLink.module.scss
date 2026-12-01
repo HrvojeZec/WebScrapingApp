@@ -1,0 +1,39 @@
+.link {
+  color: var(--ss-color-paper);
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--ss-color-paper) 12%, transparent);
+  }
+}
+
+.icon {
+  width: calc(var(--ss-space-step) * 5);
+  height: calc(var(--ss-space-step) * 5);
+}
+
+.count {
+  margin-left: calc(var(--ss-space-step) * 2);
+  border-radius: var(--ss-radius-field);
+  background-color: var(--ss-color-tag);
+  padding: 0 calc(var(--ss-space-step) * 1.5);
+  color: var(--ss-color-ink);
+  font-size: var(--ss-font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+// On a phone the heart and the number stay; the label is in aria-label
+@media (max-width: 30em) {
+  // The logo, the heart and the account menu share 360 px
+  .link {
+    --button-padding-x: calc(var(--ss-space-step) * 1.5);
+  }
+
+  .label {
+    display: none;
+  }
+
+  .count {
+    margin-left: var(--ss-space-step);
+  }
+}

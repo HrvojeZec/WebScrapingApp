@@ -45,6 +45,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   target price) and `DELETE /api/wishlist/:productId`. A list holds up to 20 products, even when two are
   added at once (409 `wishlist_full`). Products of a disabled store are hidden and do not count,
   an unavailable product stays on the list, and deleting the account deletes the list (#32)
+- Wishlist on the web: a heart on every product card and on the product page adds or removes the
+  product at once (a guest goes to sign-in and comes back), with a pop and a few sparks that
+  reduced motion turns off. The `/lista-zelja` page lists the saved products with their price
+  now, the price they were added at and the change since, marks a reached target price and an
+  unavailable product, and sets or clears a target price in whole euros. The header shows
+  "Lista želja" with the number of saved products (#32)
 
 ### Security
 

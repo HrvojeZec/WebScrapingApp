@@ -1,0 +1,50 @@
+$enabled: ":not(:disabled, [data-disabled])";
+
+// The same lift and press as every button (shared/theme/interactive.module.scss), on a round icon
+.button {
+  border-color: var(--ss-color-line);
+  background-color: var(--ss-color-paper);
+  color: var(--ss-color-ink);
+  transition-property: transform, box-shadow, border-color;
+  transition-duration: var(--ss-duration-fast);
+  transition-timing-function: var(--ss-ease);
+
+  @media (hover: hover) {
+    &:where(#{$enabled}):hover {
+      border-color: var(--ss-color-muted);
+      background-color: var(--ss-color-paper);
+      transform: translateY(calc(var(--ss-lift-button) * -1));
+      box-shadow: var(--ss-shadow-hover);
+    }
+  }
+
+  &:where(#{$enabled}):active {
+    transform: translateY(var(--ss-lift-button));
+    box-shadow: var(--ss-shadow-press);
+  }
+
+  &[data-saved] {
+    border-color: var(--ss-color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+.heart {
+  display: inline-flex;
+}
+
+.card .icon {
+  width: calc(var(--ss-space-step) * 5);
+  height: calc(var(--ss-space-step) * 5);
+}
+
+.page .icon {
+  width: calc(var(--ss-space-step) * 6);
+  height: calc(var(--ss-space-step) * 6);
+}
