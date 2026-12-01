@@ -1,0 +1,44 @@
+// Holds the corner's height while the session loads, so the header does not jump
+.placeholder {
+  min-height: calc(var(--ss-space-step) * 9);
+}
+
+.icon {
+  width: calc(var(--ss-space-step) * 5);
+  height: calc(var(--ss-space-step) * 5);
+}
+
+.chevron {
+  width: calc(var(--ss-space-step) * 4);
+  height: calc(var(--ss-space-step) * 4);
+}
+
+.login {
+  color: var(--ss-color-ink);
+}
+
+.account {
+  max-width: 16rem;
+  color: var(--ss-color-paper);
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--ss-color-paper) 12%, transparent);
+  }
+}
+
+.email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// On a phone the icon alone stays; the address is in the open menu
+@media (max-width: 30em) {
+  .email {
+    display: none;
+  }
+}
+
+.menuEmail {
+  max-width: 16rem;
+  overflow-wrap: anywhere;
+}

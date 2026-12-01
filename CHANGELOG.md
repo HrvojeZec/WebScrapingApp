@@ -26,6 +26,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Email goes through Gmail SMTP with an app password, or to the API log when SMTP is not set up
   (`EMAIL_TRANSPORT`, `SMTP_USER`, `SMTP_APP_PASSWORD`); a failed send never fails the request
   (#28, #29)
+- Sign-in, registration and sign-out on the web: `/prijava` and `/registracija` pages checked by
+  the API's own schemas as you type, with the API's answer (wrong password, address taken, too
+  many attempts) above the button, a "Prikaži lozinku" toggle and focus on the first invalid
+  field. After signing in the page returns to where it started (`?next=`, same-site paths only).
+  The header shows "Prijava" for a guest and the address with "Odjava" for an account; signing out
+  drops the account's cached data (#30)
 
 ### Security
 
