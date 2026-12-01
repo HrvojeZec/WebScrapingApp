@@ -1,10 +1,15 @@
 import { describe, expect, test } from "vitest";
 import {
+  authTokenSchema,
   deleteAccountBodySchema,
+  EMAIL_LINK_PATHS,
   emailSchema,
+  forgotPasswordBodySchema,
   loginBodySchema,
   newPasswordSchema,
   registerBodySchema,
+  resetPasswordBodySchema,
+  tokenBodySchema,
 } from "../index.js";
 
 const firstMessage = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
@@ -65,5 +70,45 @@ describe("body schemas", () => {
     expect(firstMessage(deleteAccountBodySchema.safeParse({ password: "" }))).toBe(
       "Upiši lozinku.",
     );
+  });
+});
+
+describe("one-time link schemas", () => {
+  const TOKEN = "0123456789abcdef".repeat(4);
+
+  test("a token is 64 lowercase hex characters", () => {
+    expect(authTokenSchema.safeParse(TOKEN).success).toBe(true);
+    for (const bad of [TOKEN.toUpperCase(), TOKEN.slice(1), `${TOKEN}0`, "x".repeat(64)]) {
+      expect(firstMessage(authTokenSchema.safeParse(bad))).toBe(
+        "Poveznica nije ispravna ili je istekla.",
+      );
+    }
+  });
+
+  test("the token body holds only the token", () => {
+    expect(tokenBodySchema.parse({ token: TOKEN })).toEqual({ token: TOKEN });
+    expect(tokenBodySchema.safeParse({}).success).toBe(false);
+  });
+
+  test("a forgotten password normalizes the address", () => {
+    expect(forgotPasswordBodySchema.parse({ email: " Ana@Example.COM " })).toEqual({
+      email: "ana@example.com",
+    });
+  });
+
+  test("a new password follows the registration rules", () => {
+    expect(
+      resetPasswordBodySchema.safeParse({ token: TOKEN, password: "Lozinka123" }).success,
+    ).toBe(true);
+    expect(
+      firstMessage(resetPasswordBodySchema.safeParse({ token: TOKEN, password: "kratka" })),
+    ).toBe("Lozinka mora imati barem 8 znakova.");
+  });
+
+  test("the email links point at the web pages", () => {
+    expect(EMAIL_LINK_PATHS).toEqual({
+      verifyEmail: "/potvrda-emaila",
+      resetPassword: "/nova-lozinka",
+    });
   });
 });
