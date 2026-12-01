@@ -43,7 +43,14 @@ function readMutation<T>(
       return { previous };
     },
     onError: (error: Error, _variables: T, context: Snapshot | undefined) => {
-      if (context?.previous) queryClient.setQueryData(notificationKeys.list, context.previous);
+      // Only into a list that is still cached: after sign-out it would come back without
+      // USER_SCOPE and show this account's notifications to the next one
+      const previous = context?.previous;
+      if (previous) {
+        queryClient.setQueryData<NotificationsDto>(notificationKeys.list, (list) =>
+          list ? previous : undefined,
+        );
+      }
       notices.show({ title: failed, message: apiErrorMessage(error), color: "rise" });
     },
     onSettled: () => {
