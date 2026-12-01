@@ -3,7 +3,7 @@ import { Button, Text, VisuallyHidden } from "@mantine/core";
 import { IconExternalLink } from "@tabler/icons-react";
 import { motion } from "motion/react";
 import { Link } from "react-router";
-import type { ProductDto } from "@storeseeker/shared";
+import type { ProductDto, SaleCheckDto } from "@storeseeker/shared";
 import { productImageLayoutId } from "@/shared/lib/motion";
 import { MOTION } from "@/shared/theme/motion";
 import { GlowCard } from "@/shared/ui/motion/GlowCard/GlowCard";
@@ -12,6 +12,7 @@ import { ProductImage } from "@/shared/ui/ProductImage/ProductImage";
 import { StoreBadge } from "@/shared/ui/StoreBadge/StoreBadge";
 import { productLinks } from "../../lib/product-links";
 import { PRODUCT_CARD_TEXT } from "../../model/constants";
+import { SaleCheckNote } from "../SaleCheckNote/SaleCheckNote";
 import classes from "./ProductCard.module.scss";
 
 type Props = {
@@ -22,10 +23,24 @@ type Props = {
   badge?: ReactNode;
   /** A control over the other corner of the image, e.g. the wishlist heart */
   action?: ReactNode;
+  /** Whether the sale is real; null or left out shows nothing */
+  saleCheck?: SaleCheckDto | null;
+  /**
+   * Room for the sale check line even when this card has none, so the prices of a row stay at
+   * one height; the grid sets it when any card of the page has a verdict
+   */
+  reserveSaleLine?: boolean;
 };
 
 /** A product in a grid: the whole card opens its page, the button opens the store in a new tab. */
-export function ProductCard({ product, headingOrder = 3, badge, action }: Props) {
+export function ProductCard({
+  product,
+  headingOrder = 3,
+  badge,
+  action,
+  saleCheck = null,
+  reserveSaleLine = false,
+}: Props) {
   const links = productLinks(product);
   const Heading = headingOrder === 2 ? "h2" : "h3";
 
@@ -55,6 +70,13 @@ export function ProductCard({ product, headingOrder = 3, badge, action }: Props)
             discountPercent={product.discountPercent}
             size="card"
           />
+          {reserveSaleLine ? (
+            <div className={classes.saleLine}>
+              <SaleCheckNote check={saleCheck} size="card" />
+            </div>
+          ) : (
+            <SaleCheckNote check={saleCheck} size="card" />
+          )}
           {!product.available && (
             <Text className={classes.unavailable}>{PRODUCT_CARD_TEXT.unavailable}</Text>
           )}
