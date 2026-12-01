@@ -1,9 +1,9 @@
 import type { AnyBulkWriteOperation, Types } from "mongoose";
 import { toSearchText, type CategorySlug, type StoreSlug } from "@storeseeker/shared";
 import type { ParsedProduct } from "../scraping/types";
-import { discountPercent } from "./discount";
 import { PricePoint, type PricePointFields } from "./models/price-point";
 import { Product, type ProductFields } from "./models/product";
+import { priceUpdate } from "./price-update";
 import { productIdentity } from "./product-identity";
 
 export type SaveCategoryCrawlInput = {
@@ -44,33 +44,18 @@ export async function saveCategoryCrawl({
   const pointsFor: { index: number; priceCents: number; regularPriceCents: number | null }[] = [];
 
   unique.forEach((product, index) => {
-    const before = existingById.get(product.externalId);
-    const priceChanged = before !== undefined && before.priceCents !== product.priceCents;
-    const pointChanged =
-      before === undefined ||
-      priceChanged ||
-      (before.regularPriceCents ?? null) !== product.regularPriceCents;
-
+    const update = priceUpdate(existingById.get(product.externalId), product, seenAt);
     const set: Partial<ProductFields> = {
       title: product.title,
       searchText: toSearchText(product.title),
       ...productIdentity(product.title),
       url: product.url,
-      priceCents: product.priceCents,
-      regularPriceCents: product.regularPriceCents,
-      discountPercent: discountPercent(product.priceCents, product.regularPriceCents),
-      available: product.available,
-      lastSeenAt: seenAt,
+      ...update.set,
     };
-    // A listing without an image or EAN says nothing about them, so the saved ones stay
+    // A listing without an image says nothing about it, so the saved one stays
     if (product.imageUrl !== null) set.imageUrl = product.imageUrl;
-    if (product.ean !== undefined) set.ean = product.ean;
-    if (priceChanged) {
-      priceChanges += 1;
-      set.previousPriceCents = before.priceCents;
-      set.priceChangedAt = seenAt;
-    }
-    if (pointChanged) {
+    if (update.priceChanged) priceChanges += 1;
+    if (update.pointChanged) {
       pointsFor.push({
         index,
         priceCents: product.priceCents,
