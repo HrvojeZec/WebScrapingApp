@@ -61,6 +61,13 @@ describe("priceDropDigestMessage", () => {
     expect(message.html).not.toContain("i još");
   });
 
+  // The text is dark, so a client with a dark default background must not show it on dark
+  test("the html sets its own white background", () => {
+    expect(priceDropDigestMessage(TO, [item()], ACCOUNT_LINK).html).toMatch(
+      /<body style="[^"]*background-color: #ffffff/,
+    );
+  });
+
   test("both parts link to the account page to turn the emails off", () => {
     const message = priceDropDigestMessage(TO, [item()], ACCOUNT_LINK);
     expect(message.text).toContain(ACCOUNT_LINK);

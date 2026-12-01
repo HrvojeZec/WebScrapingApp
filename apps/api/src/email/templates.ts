@@ -20,7 +20,8 @@ const hours = (ms: number) => plural(Math.round(ms / HOUR_MS), "sat", "sata", "s
 /** `103999` → `1.039,99 €`, as the web shows it */
 const formatPrice = (cents: number) => priceFormat.format(cents / CENTS_PER_EURO);
 
-const BODY_STYLE = "font-family: Arial, sans-serif; color: #1f2933; line-height: 1.5";
+const BODY_STYLE =
+  "font-family: Arial, sans-serif; color: #1f2933; background-color: #ffffff; line-height: 1.5";
 
 type Content = { subject: string; intro: string; action: string; validity: string; ignore: string };
 
