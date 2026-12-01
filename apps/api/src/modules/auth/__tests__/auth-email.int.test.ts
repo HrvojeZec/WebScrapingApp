@@ -6,6 +6,7 @@ import { AuthToken } from "../../../db/models/auth-token";
 import { CapturedEmail } from "../../../db/models/captured-email";
 import { User } from "../../../db/models/user";
 import type { Mailer } from "../../../email/types";
+import { testAgent } from "../../../test/agent";
 import { createTestApp } from "../../../test/app";
 import { insertUser, TEST_PASSWORD } from "../../../test/factories";
 import { clearDatabase, connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../../test/mongo";
@@ -91,7 +92,7 @@ describe("verification email on registration", () => {
 describe("POST /api/auth/verify", () => {
   async function registered() {
     const clock = clockedApp();
-    const agent = request.agent(clock.app);
+    const agent = testAgent(clock.app);
     await agent
       .post("/api/auth/register")
       .send({ email: EMAIL, password: TEST_PASSWORD })
@@ -150,7 +151,7 @@ describe("POST /api/auth/verify", () => {
 describe("POST /api/auth/verify/resend", () => {
   test("sends a new link and the old one stops working", async () => {
     const { app, advance } = clockedApp();
-    const agent = request.agent(app);
+    const agent = testAgent(app);
     await agent
       .post("/api/auth/register")
       .send({ email: EMAIL, password: TEST_PASSWORD })
@@ -169,7 +170,7 @@ describe("POST /api/auth/verify/resend", () => {
 
   test("within 2 minutes of the last link gets 429 with resetAt", async () => {
     const { app, at } = clockedApp();
-    const agent = request.agent(app);
+    const agent = testAgent(app);
     await agent
       .post("/api/auth/register")
       .send({ email: EMAIL, password: TEST_PASSWORD })
@@ -188,7 +189,7 @@ describe("POST /api/auth/verify/resend", () => {
 
   test("an address already verified gets 204 and no email", async () => {
     await insertUser({ email: EMAIL, verified: true });
-    const agent = request.agent(createTestApp());
+    const agent = testAgent(createTestApp());
     await agent.post("/api/auth/login").send({ email: EMAIL, password: TEST_PASSWORD }).expect(200);
 
     expect((await agent.post("/api/auth/verify/resend")).status).toBe(204);
@@ -262,7 +263,7 @@ describe("POST /api/auth/reset", () => {
 
   test("sets the password, verifies the address and signs in", async () => {
     const { app, token } = await resetRequested();
-    const agent = request.agent(app);
+    const agent = testAgent(app);
 
     const res = await agent.post("/api/auth/reset").send({ token, password: NEW_PASSWORD });
     expect(res.status).toBe(200);
@@ -273,7 +274,7 @@ describe("POST /api/auth/reset", () => {
 
   test("reset ends other sessions", async () => {
     const { app, token } = await resetRequested();
-    const before = request.agent(app);
+    const before = testAgent(app);
     await before
       .post("/api/auth/login")
       .send({ email: EMAIL, password: TEST_PASSWORD })
@@ -348,7 +349,7 @@ describe("POST /api/auth/reset", () => {
 describe("account deletion", () => {
   test("deletes the account's one-time links as well", async () => {
     const { app } = clockedApp();
-    const agent = request.agent(app);
+    const agent = testAgent(app);
     await agent
       .post("/api/auth/register")
       .send({ email: EMAIL, password: TEST_PASSWORD })

@@ -1,4 +1,10 @@
-import { API_ERROR_CODES, type ApiErrorBody, type ApiErrorCode } from "@storeseeker/shared";
+import {
+  API_ERROR_CODES,
+  CSRF_COOKIE,
+  CSRF_HEADER,
+  type ApiErrorBody,
+  type ApiErrorCode,
+} from "@storeseeker/shared";
 import { HTTP_STATUS } from "./http-status";
 
 /** `network`: no response at all; `unavailable`: a response that is not the API's JSON. */
@@ -32,6 +38,16 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
   return typeof message === "string" && (API_ERROR_CODES as readonly unknown[]).includes(code);
 }
 
+/** The CSRF cookie the API sets with the session, or null for a guest. */
+function csrfToken(): string | null {
+  const cookies = globalThis.document?.cookie ?? "";
+  for (const cookie of cookies.split(";")) {
+    const [name, ...value] = cookie.trim().split("=");
+    if (name === CSRF_COOKIE) return decodeURIComponent(value.join("="));
+  }
+  return null;
+}
+
 async function readJson(response: Response): Promise<unknown> {
   try {
     return JSON.parse(await response.text());
@@ -48,6 +64,8 @@ async function request<T>(
   const query = params?.toString();
   const headers = new Headers({ Accept: JSON_TYPE });
   if (body !== undefined) headers.set("Content-Type", JSON_TYPE);
+  const token = method === "GET" ? null : csrfToken();
+  if (token) headers.set(CSRF_HEADER, token);
 
   let response: Response;
   try {

@@ -11,6 +11,7 @@ import type { Logger } from "./http/logger";
 import { createRateLimiter, type RateLimit } from "./http/rate-limit";
 import { rateLimitedHandler, type ApiRateLimit } from "./http/rate-limit-api";
 import { checkOrigin, requireJson } from "./http/security";
+import { csrfProtection } from "./modules/auth/csrf";
 import { createSessions } from "./modules/auth/session";
 import { createApiRouter } from "./routes";
 
@@ -79,6 +80,7 @@ export function createApp({
   app.use(checkOrigin(clientUrl));
   app.use(requireJson);
   app.use(cookieParser());
+  app.use(csrfProtection);
   app.use(
     "/api",
     createApiRouter({

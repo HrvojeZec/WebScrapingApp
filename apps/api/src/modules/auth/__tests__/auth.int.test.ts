@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { User } from "../../../db/models/user";
+import { testAgent } from "../../../test/agent";
 import { createTestApp, TEST_CLIENT_URL } from "../../../test/app";
 import { insertUser, TEST_PASSWORD } from "../../../test/factories";
 import { clearDatabase, connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../../test/mongo";
@@ -161,7 +162,7 @@ describe("GET /api/auth/me and POST /api/auth/logout", () => {
 
   test("a signed-in user gets the account without the password hash, until signing out", async () => {
     await insertUser({ email: EMAIL, verified: true });
-    const agent = request.agent(createTestApp());
+    const agent = testAgent(createTestApp());
     await agent
       .post("/api/auth/login")
       .set("Origin", TEST_CLIENT_URL)
@@ -189,7 +190,7 @@ describe("GET /api/auth/me and POST /api/auth/logout", () => {
 describe("POST /api/auth/delete", () => {
   async function signedIn() {
     const user = await insertUser({ email: EMAIL });
-    const agent = request.agent(createTestApp());
+    const agent = testAgent(createTestApp());
     await agent.post("/api/auth/login").send({ email: EMAIL, password: TEST_PASSWORD }).expect(200);
     return { user, agent };
   }
@@ -235,5 +236,74 @@ describe("POST /api/auth/delete", () => {
     for (const model of USER_DATA_MODELS) {
       expect(await model.countDocuments({ userId: user._id })).toBe(0);
     }
+  });
+});
+
+describe("CSRF protection", () => {
+  const csrfCookie = (res: request.Response) =>
+    setCookies(res).find((cookie) => cookie.startsWith("storeseeker_csrf="));
+
+  async function signedInWithoutHeader() {
+    await insertUser({ email: EMAIL });
+    // A plain agent keeps the cookies but never sends the token header, like a forged form
+    const agent = request.agent(createTestApp());
+    const login = await agent
+      .post("/api/auth/login")
+      .send({ email: EMAIL, password: TEST_PASSWORD })
+      .expect(200);
+    const token = csrfCookie(login)?.match(/^storeseeker_csrf=([^;]*)/)?.[1] ?? "";
+    return { agent, token };
+  }
+
+  test("signing in sets a CSRF cookie the page can read", async () => {
+    await insertUser({ email: EMAIL });
+    const res = await request(createTestApp())
+      .post("/api/auth/login")
+      .send({ email: EMAIL, password: TEST_PASSWORD });
+    const cookie = csrfCookie(res);
+    expect(cookie).toMatch(/^storeseeker_csrf=[a-f0-9]{64};/);
+    expect(cookie).not.toMatch(/HttpOnly/);
+    expect(cookie).toMatch(/Path=\/(;|$)/);
+    expect(cookie).toMatch(/SameSite=Lax/);
+    expect(cookie).toMatch(/Max-Age=604800/);
+  });
+
+  test("a request with the session cookie but without the header gets 403 and changes nothing", async () => {
+    const { agent } = await signedInWithoutHeader();
+    const res = await agent.post("/api/auth/delete").send({ password: TEST_PASSWORD });
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe("invalid_csrf_token");
+    expect(await User.countDocuments()).toBe(1);
+  });
+
+  test("a wrong token gets 403", async () => {
+    const { agent } = await signedInWithoutHeader();
+    const res = await agent
+      .post("/api/auth/delete")
+      .set("X-CSRF-Token", "0".repeat(64))
+      .send({ password: TEST_PASSWORD });
+    expect(res.status).toBe(403);
+    expect(await User.countDocuments()).toBe(1);
+  });
+
+  test("the token from the cookie in the header lets the request through", async () => {
+    const { agent, token } = await signedInWithoutHeader();
+    const res = await agent
+      .post("/api/auth/delete")
+      .set("X-CSRF-Token", token)
+      .send({ password: TEST_PASSWORD });
+    expect(res.status).toBe(204);
+  });
+
+  test("GET needs no token", async () => {
+    const { agent } = await signedInWithoutHeader();
+    expect((await agent.get("/api/auth/me")).body.user.email).toBe(EMAIL);
+  });
+
+  test("signing out clears the CSRF cookie as well", async () => {
+    const { agent, token } = await signedInWithoutHeader();
+    const res = await agent.post("/api/auth/logout").set("X-CSRF-Token", token);
+    expect(res.status).toBe(204);
+    expect(isCleared(csrfCookie(res))).toBe(true);
   });
 });

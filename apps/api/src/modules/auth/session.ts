@@ -1,13 +1,15 @@
+import { randomBytes } from "node:crypto";
 import type { CookieOptions, Request, RequestHandler, Response } from "express";
 import jwt from "jsonwebtoken";
 import { isValidObjectId } from "mongoose";
-import { LIMITS } from "@storeseeker/shared";
+import { CSRF_COOKIE, LIMITS } from "@storeseeker/shared";
 import { User, type UserDocument } from "../../db/models/user";
 import { AppError } from "../../http/errors";
 
 export const SESSION_COOKIE = "storeseeker_session";
 const ALGORITHM = "HS256";
 const SECOND_MS = 1000;
+const CSRF_TOKEN_BYTES = 32;
 
 export type Sessions = {
   issue(res: Response, user: UserDocument): void;
@@ -39,6 +41,13 @@ export function createSessions(o: {
     path: "/api",
     secure: o.secureCookies,
   };
+  // Readable by the page (no httpOnly) on every path, because the web copies it into a header
+  const csrfCookieOptions: CookieOptions = {
+    httpOnly: false,
+    sameSite: "lax",
+    path: "/",
+    secure: o.secureCookies,
+  };
   const nowSeconds = () => Math.floor(o.now().getTime() / SECOND_MS);
 
   async function currentUser(req: Request): Promise<UserDocument | null> {
@@ -68,9 +77,14 @@ export function createSessions(o: {
         expiresIn: LIMITS.sessionTtlMs / SECOND_MS,
       });
       res.cookie(SESSION_COOKIE, token, { ...cookieOptions, maxAge: LIMITS.sessionTtlMs });
+      res.cookie(CSRF_COOKIE, randomBytes(CSRF_TOKEN_BYTES).toString("hex"), {
+        ...csrfCookieOptions,
+        maxAge: LIMITS.sessionTtlMs,
+      });
     },
     clear(res) {
       res.clearCookie(SESSION_COOKIE, cookieOptions);
+      res.clearCookie(CSRF_COOKIE, csrfCookieOptions);
     },
     currentUser,
     requireUser: async (req, res, next) => {
