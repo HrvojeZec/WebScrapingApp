@@ -1,0 +1,22 @@
+.section {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 3);
+  padding: calc(var(--ss-space-step) * 6);
+  border: 1px solid var(--ss-color-line);
+  border-radius: var(--ss-radius-card);
+  background-color: var(--ss-color-paper);
+}
+
+@media (max-width: 30em) {
+  .section {
+    padding: calc(var(--ss-space-step) * 4);
+  }
+}
+
+.danger {
+  border-color: color-mix(in srgb, var(--ss-color-rise) 45%, var(--ss-color-line));
+}
+
+.heading {
+  font-size: var(--ss-font-size-lg);
+}

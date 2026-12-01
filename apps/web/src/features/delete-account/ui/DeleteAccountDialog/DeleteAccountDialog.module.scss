@@ -1,0 +1,25 @@
+.form {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 4);
+}
+
+.warning {
+  color: var(--ss-color-ink);
+}
+
+.error {
+  color: var(--ss-color-rise);
+  font-size: var(--ss-font-size-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: calc(var(--ss-space-step) * 3);
+}
+
+.icon {
+  width: calc(var(--ss-space-step) * 4);
+  height: calc(var(--ss-space-step) * 4);
+}

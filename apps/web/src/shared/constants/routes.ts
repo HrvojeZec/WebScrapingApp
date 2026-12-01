@@ -1,3 +1,4 @@
+import { EMAIL_LINK_PATHS } from "@storeseeker/shared";
 import { toSearchParams, type SearchState } from "@/shared/lib/search-params";
 
 const SEARCH = "/pretraga";
@@ -31,6 +32,14 @@ export const ROUTES = {
   register: REGISTER,
   /** Registration that returns to `next` afterwards */
   registerWith: (next: string) => withNext(REGISTER, next),
+  forgotPassword: "/zaboravljena-lozinka",
+  /** The page the password reset email links to, with `?token=` */
+  resetPassword: EMAIL_LINK_PATHS.resetPassword,
+  /** The page the verification email links to, with `?token=` */
+  verifyEmail: EMAIL_LINK_PATHS.verifyEmail,
+  /** The signed-in account: address, verification, sign-out and deletion */
+  account: "/racun",
+  privacy: "/privatnost",
   /** Any path no other route matches */
   notFound: "*",
 } as const;

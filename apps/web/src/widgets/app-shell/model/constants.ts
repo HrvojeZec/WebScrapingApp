@@ -11,5 +11,6 @@ export const FOOTER_TEXT = {
   data: "Cijene prikuplja radnik koji po rasporedu obilazi kategorije trgovina, pa mogu kasniti za cijenama u trgovini. Prije kupnje provjeri cijenu u trgovini.",
   notAffiliated: "Nije povezano s trgovinama čije cijene prikazuje.",
   aboutLink: "Kako prikupljamo podatke",
+  privacyLink: "Privatnost",
   sourceCode: "Izvorni kod na GitHubu",
 } as const;
