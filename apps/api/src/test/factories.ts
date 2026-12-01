@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { toSearchText, type CategorySlug, type StoreSlug } from "@storeseeker/shared";
 import { discountPercent } from "../db/discount";
+import { Notification, type NotificationDocument } from "../db/models/notification";
 import { PricePoint } from "../db/models/price-point";
 import { Product, type ProductDocument } from "../db/models/product";
 import { productIdentity } from "../db/product-identity";
@@ -94,6 +95,31 @@ export async function insertWishlistItem(
     targetPriceCents: input.targetPriceCents ?? null,
     addedPriceCents: input.addedPriceCents ?? 10_000,
     ...(input.createdAt ? { createdAt: input.createdAt } : {}),
+  });
+}
+
+export type NotificationInput = {
+  priceCents?: number;
+  previousPriceCents?: number;
+  targetPriceCents?: number | null;
+  readAt?: Date | null;
+  createdAt?: Date;
+};
+
+/** createdAt defaults to now: a date older than the TTL would let Mongo delete it mid-test. */
+export async function insertNotification(
+  userId: Types.ObjectId,
+  productId: Types.ObjectId,
+  input: NotificationInput = {},
+): Promise<NotificationDocument> {
+  return Notification.create({
+    userId,
+    productId,
+    priceCents: input.priceCents ?? 90_000,
+    previousPriceCents: input.previousPriceCents ?? 100_000,
+    targetPriceCents: input.targetPriceCents ?? null,
+    readAt: input.readAt ?? null,
+    createdAt: input.createdAt ?? new Date(),
   });
 }
 

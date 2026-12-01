@@ -1,9 +1,11 @@
 import { Types } from "mongoose";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { ShopSlug } from "@storeseeker/shared";
+import { Notification } from "../../db/models/notification";
 import { Product, type ProductDocument } from "../../db/models/product";
 import { ScrapeJob } from "../../db/models/scrape-job";
 import { createLogger } from "../../http/logger";
+import { createPriceDropNotifications } from "../../modules/notifications/price-drops";
 import type { Clock } from "../../scraping/http/clock";
 import { systemClock } from "../../scraping/http/clock";
 import type { PageSource } from "../../scraping/page-source";
@@ -189,6 +191,26 @@ describe("runProductsJob", () => {
     expect(job.status).toBe("succeeded");
     expect(onPricesChecked).toHaveBeenCalledOnce();
     expect(onPricesChecked).toHaveBeenCalledWith(job.finishedAt);
+  });
+
+  test("with price-drop alerts, a wishlisted product 10 % cheaper gives exactly one notification", async () => {
+    const tv = await wishlisted("TV");
+
+    // The real clock: a fixed date older than the TTL would let Mongo delete the notification
+    await runJob(
+      { [tv.url]: page(9_000) },
+      {
+        clock: systemClock,
+        onPricesChecked: async (now) => {
+          await createPriceDropNotifications(now);
+        },
+      },
+    );
+
+    const notifications = await Notification.find().lean();
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0]).toMatchObject({ priceCents: 9_000, previousPriceCents: 10_000 });
+    expect(notifications[0]!.productId.equals(tv._id)).toBe(true);
   });
 
   test("an onPricesChecked that throws leaves the job succeeded", async () => {
