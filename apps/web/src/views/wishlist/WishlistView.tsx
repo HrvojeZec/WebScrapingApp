@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Container, Skeleton, Text, Title, VisuallyHidden } from "@mantine/core";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useWishlist } from "@/entities/wishlist/hooks/useWishlist";
@@ -21,6 +22,24 @@ export function WishlistView() {
   const toggle = useToggleWishlist();
   // MotionConfig turns off layout and transforms with reduced motion, but not opacity
   const reduced = useReducedMotion();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+
+  // The pressed "Makni" goes with its row, so the focus moves to the row that takes its place,
+  // the one above for the last row, or the heading when no row is left
+  const remove = (index: number) => {
+    if (!wishlist) return;
+    const removed = wishlist.items[index];
+    if (!removed) return;
+    const neighbour = wishlist.items[index + 1] ?? wishlist.items[index - 1];
+    const target = neighbour
+      ? list.current?.querySelector<HTMLElement>(
+          `[data-product-id="${CSS.escape(neighbour.product.id)}"]`,
+        )
+      : heading.current;
+    target?.focus();
+    toggle.mutate({ product: removed.product, add: false });
+  };
 
   let content;
   if (error) {
@@ -37,10 +56,10 @@ export function WishlistView() {
     content = <EmptyWishlist />;
   } else {
     content = (
-      <ul className={classes.list}>
+      <ul className={classes.list} ref={list}>
         {/* popLayout takes a removed row out of the list at once, so the rows below glide up */}
         <AnimatePresence mode="popLayout" initial={false}>
-          {wishlist.items.map((item) => (
+          {wishlist.items.map((item, index) => (
             <motion.li
               key={item.product.id}
               layout="position"
@@ -50,10 +69,7 @@ export function WishlistView() {
               transition={transition}
               className={classes.item}
             >
-              <WishlistRow
-                item={item}
-                onRemove={() => toggle.mutate({ product: item.product, add: false })}
-              />
+              <WishlistRow item={item} onRemove={() => remove(index)} />
             </motion.li>
           ))}
         </AnimatePresence>
@@ -67,7 +83,7 @@ export function WishlistView() {
     <Container className={classes.page}>
       <header className={classes.header}>
         <div className={classes.heading}>
-          <Title order={1} className={classes.title}>
+          <Title order={1} className={classes.title} ref={heading} tabIndex={-1}>
             {TEXT.title}
           </Title>
           {wishlist && (

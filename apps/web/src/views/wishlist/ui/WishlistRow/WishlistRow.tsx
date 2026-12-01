@@ -35,7 +35,7 @@ export function WishlistRow({ item, onRemove }: Props) {
       <div className={classes.body}>
         <StoreBadge name={product.storeName} />
         <Title order={2} className={classes.title}>
-          <Link to={productPath} className={classes.link}>
+          <Link to={productPath} className={classes.link} data-product-id={product.id}>
             {product.title}
           </Link>
         </Title>

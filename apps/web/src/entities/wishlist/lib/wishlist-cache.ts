@@ -23,3 +23,10 @@ export function newItem(product: ProductDto, now: Date): WishlistItemDto {
     addedAt: now.toISOString(),
   };
 }
+
+/** The list with this item in place of the product's old one; a product no longer on it stays off. */
+export function replaceItem(list: WishlistDto, item: WishlistItemDto): WishlistDto {
+  const id = item.product.id;
+  if (!list.items.some((entry) => entry.product.id === id)) return list;
+  return { ...list, items: list.items.map((entry) => (entry.product.id === id ? item : entry)) };
+}

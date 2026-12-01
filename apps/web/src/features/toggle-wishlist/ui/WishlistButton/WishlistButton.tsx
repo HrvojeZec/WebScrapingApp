@@ -54,7 +54,7 @@ export function WishlistButton({ product, size = "card" }: Props) {
         // Until the session is known, a click could not tell an account from a guest
         disabled={isPending}
         aria-pressed={saved}
-        aria-label={saved ? WISHLIST_BUTTON_TEXT.remove : WISHLIST_BUTTON_TEXT.add}
+        aria-label={WISHLIST_BUTTON_TEXT.label(product.title)}
         className={`${classes.button} ${classes[size]}`}
         data-saved={saved || undefined}
       >

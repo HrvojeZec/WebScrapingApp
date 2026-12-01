@@ -6,3 +6,6 @@ export const TARGET_PRICE_TEXT = {
   currency: "€",
   clear: "Makni ciljnu cijenu",
 } as const;
+
+/** Under `WISHLIST_WRITE_KEY`, so a refetch waits for the last write to the list. */
+export const TARGET_PRICE_KEY = ["wishlist", "target"] as const;

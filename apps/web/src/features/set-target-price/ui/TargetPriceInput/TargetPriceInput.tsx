@@ -85,8 +85,9 @@ export function TargetPriceInput({ item }: Props) {
           variant="subtle"
           color="gray"
           size="compact-sm"
+          // Not disabled while saving: the blur of an edited field saves first and would
+          // disable the button between its mousedown and its click
           onClick={clear}
-          disabled={save.isPending}
           leftSection={<IconX aria-hidden className={classes.icon} />}
           className={classes.clear}
         >
