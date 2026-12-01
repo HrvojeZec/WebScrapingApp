@@ -1,6 +1,7 @@
 import type { Model, Types } from "mongoose";
 import { AuthToken } from "../../db/models/auth-token";
 import { User, type UserDocument } from "../../db/models/user";
+import { WishlistItem } from "../../db/models/wishlist-item";
 import { AppError } from "../../http/errors";
 import { consumeAuthToken } from "./auth-tokens";
 import { hashPassword, verifyPassword } from "./passwords";
@@ -19,7 +20,7 @@ const invalidToken = () =>
 
 /** Every model holding a user's data (a userId path); deleteAccount empties each of them. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the models have different shapes
-export const USER_DATA_MODELS: Model<any>[] = [AuthToken];
+export const USER_DATA_MODELS: Model<any>[] = [AuthToken, WishlistItem];
 
 export async function registerUser(email: string, password: string): Promise<UserDocument> {
   if (await User.exists({ email })) throw emailTaken();
@@ -68,7 +69,8 @@ export async function resetPassword(
 }
 
 export async function deleteAccount(userId: Types.ObjectId): Promise<void> {
-  // The data first: if that fails, the account is still there and can be deleted again
-  await Promise.all(USER_DATA_MODELS.map((model) => model.deleteMany({ userId })));
+  // The account first, so its sessions end before the data goes: a wishlist write from a session
+  // still valid between the two steps would otherwise leave an item without an owner
   await User.deleteOne({ _id: userId });
+  await Promise.all(USER_DATA_MODELS.map((model) => model.deleteMany({ userId })));
 }

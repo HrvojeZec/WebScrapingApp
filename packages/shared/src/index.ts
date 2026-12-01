@@ -6,3 +6,4 @@ export * from "./limits.js";
 export * from "./search.js";
 export * from "./statuses.js";
 export * from "./stores.js";
+export * from "./wishlist.js";
