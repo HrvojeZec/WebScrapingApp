@@ -2,6 +2,7 @@ import type {
   DeleteAccountBody,
   ForgotPasswordBody,
   LoginBody,
+  PreferencesBody,
   RegisterBody,
   ResetPasswordBody,
   SessionDto,
@@ -43,3 +44,7 @@ export const resetPassword = async (body: ResetPasswordBody): Promise<UserDto> =
 /** Deletes the signed-in account and all its data at once. */
 export const deleteAccount = (body: DeleteAccountBody): Promise<void> =>
   baseApi.post<void>(API_ROUTES.auth.delete, body);
+
+/** Saves the account's settings; the answer is the account as stored. */
+export const updatePreferences = async (body: PreferencesBody): Promise<UserDto> =>
+  (await baseApi.patch<UserResponse>(API_ROUTES.auth.preferences, body)).user;

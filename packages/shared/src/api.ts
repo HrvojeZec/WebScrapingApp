@@ -153,13 +153,26 @@ export type ProductsPageDto = {
   page: number;
   pageSize: number;
   facets: { stores: FacetCount<StoreSlug>[]; categories: FacetCount<CategorySlug>[] };
+  /** By product id, only for products of this page whose sale has a verdict */
+  saleChecks: Record<string, SaleCheckDto>;
 };
 
-/** inflatedDiscount: null when the price is not a sale, or there is no price from before it. */
+/**
+ * A sale judged against the lowest price of the 30 days before it (the EU Omnibus rule).
+ * inflated: the shop's regular price is above that lowest price.
+ * realDiscountPercent: the price against that lowest price, rounded down, 0 when not lower.
+ */
+export type SaleCheckDto = {
+  inflated: boolean;
+  referencePriceCents: number;
+  realDiscountPercent: number;
+};
+
+/** saleCheck: null when the price is not a sale, or the history before it is under 30 days. */
 export type PriceInsightDto = {
   lowest30dCents: number;
   historySince: string;
-  inflatedDiscount: boolean | null;
+  saleCheck: SaleCheckDto | null;
 };
 
 export type ProductDetailDto = {
@@ -178,7 +191,7 @@ export type PricePointDto = {
 /** Ascending; the first point may be older than the window: the price valid at its start. */
 export type PriceHistoryDto = { points: PricePointDto[] };
 
-export type DealDto = { product: ProductDto; inflatedDiscount: boolean | null };
+export type DealDto = { product: ProductDto; saleCheck: SaleCheckDto | null };
 export type DealsDto = { items: DealDto[] };
 
 export type SuggestionsDto = { suggestions: string[] };

@@ -1,3 +1,5 @@
+import { pluralHr, type PluralForms } from "@/shared/lib/plural";
+
 export const SHELL_TEXT = {
   skipToContent: "Preskoči na sadržaj",
   homeLink: "StoreSeeker, početna stranica",
@@ -19,3 +21,22 @@ export const FOOTER_TEXT = {
   privacyLink: "Privatnost",
   sourceCode: "Izvorni kod na GitHubu",
 } as const;
+
+const UNREAD_FORMS: PluralForms = { one: "nepročitana", few: "nepročitane", other: "nepročitanih" };
+
+export const NOTIFICATION_BELL_TEXT = {
+  /** The exact count, though the badge stops at "9+" */
+  label: (unread: number) =>
+    unread > 0 ? `Obavijesti, ${unread} ${pluralHr(unread, UNREAD_FORMS)}` : "Obavijesti",
+  title: "Obavijesti",
+  markAll: "Označi sve kao pročitano",
+  empty: "Još nema obavijesti. Javit ćemo ti kad padne cijena proizvoda s liste želja.",
+  failed: "Obavijesti se trenutno ne mogu učitati.",
+  loading: "Učitavam obavijesti",
+  unread: "Nepročitano",
+} as const;
+
+/** Space the open list keeps from the edges of a phone screen, in px */
+export const BELL_POPOVER_EDGE_PX = 8;
+/** Placeholder rows while the list loads */
+export const BELL_SKELETON_ROWS = 2;

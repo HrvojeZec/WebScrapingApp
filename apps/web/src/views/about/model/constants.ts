@@ -1,4 +1,4 @@
-import { REPOSITORY_URL } from "@storeseeker/shared";
+import { LIMITS, REPOSITORY_URL } from "@storeseeker/shared";
 
 /** The issue form a shop fills in to have its data removed (.github/ISSUE_TEMPLATE) */
 export const REMOVAL_REQUEST_URL = `${REPOSITORY_URL}/issues/new?template=data-removal.yml`;
@@ -9,7 +9,7 @@ export const ABOUT_TEXT = {
   title: "Kako prikupljamo podatke",
   lead: "StoreSeeker čita javne popise proizvoda u hrvatskim web trgovinama kako bi uspoređivao cijene i pamtio njihovu povijest. Prije nego što dodamo trgovinu, pročitamo njezine uvjete korištenja i robots.txt. Trgovinu čiji uvjeti to zabranjuju ili nisu jasni ne dodajemo.",
   sourcesHeading: "Odakle su podaci",
-  sourcesText: "Cijene dolaze s javnih stranica kategorija ovih trgovina:",
+  sourcesText: "Cijene dolaze s javnih stranica kategorija i proizvoda ovih trgovina:",
   newTab: "(otvara se u novoj kartici)",
   botHeading: "Tko ih prikuplja",
   botText:
@@ -18,7 +18,7 @@ export const ABOUT_TEXT = {
   rulesRobots:
     "Prije svake stranice provjerava smije li je otvoriti po robots.txt trgovine, koji ponovo čita jednom dnevno.",
   rulesSearch: "Nikad ne otvara stranice pretrage trgovina. Pretraga radi nad našom bazom.",
-  rulesSchedule: "Kategorije obilazi dvaput dnevno, ujutro i navečer, s jednog kućnog računala.",
+  rulesSchedule: `Kategorije obilazi dvaput dnevno, ujutro i navečer, s jednog kućnog računala. Sat kasnije otvara stranice proizvoda s lista želja, najviše ${LIMITS.priceCheckProductsMax} po provjeri, a prvo one koje najdulje nije provjerio. Proizvod s više lista otvara samo jednom.`,
   rulesInterval: "Učitava",
   rulesBrowser:
     "Trgovinu koja cijene prikazuje tek preko JavaScripta otvara u pregledniku bez prozora. On učitava i skripte same stranice, ali ne i slike, fontove ni tuđe servise (analitiku, oglase, chat).",
@@ -29,7 +29,7 @@ export const ABOUT_TEXT = {
     "Kad trgovina javi da je preopterećena, bot pričeka. Kad blokira zahtjev, ne pokušava je zaobići.",
   storedHeading: "Što spremamo, a što ne",
   storedText:
-    "Spremamo samo naziv proizvoda, cijenu, prekriženu cijenu, poveznicu na proizvod, poveznicu na sliku, dostupnost i EAN kad ga popis prikazuje.",
+    "Spremamo samo naziv proizvoda, cijenu, prekriženu cijenu, poveznicu na proizvod, poveznicu na sliku, dostupnost i EAN kad ga prikazuje popis ili stranica proizvoda.",
   notStoredImages: "Slike ne kopiramo: prikazujemo ih s poslužitelja trgovine.",
   notStoredDescriptions: "Opise proizvoda ne spremamo.",
   notStoredPrices:

@@ -7,6 +7,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-01
+
+### Added
+
+- Product page parsers for Harvey Norman, Links and Emmezeta: the current price, the regular price
+  during a sale, availability and the EAN (Harvey Norman and Links; only with a valid check digit).
+  Product pages are plain requests in every shop, Emmezeta included, and a page that is not a
+  product page gives nothing. `scrape:live-check -- <shop> --product=<url>` checks one page by
+  hand (#33)
+- A wishlist check in the worker at 8:00 and 20:00: every wishlisted product of an enabled shop is
+  read once from its own page, the longest unchecked first and at most 200 per job. It saves the
+  price, availability and EAN by the same rule as a category crawl. A page robots.txt forbids is
+  skipped, 404 and 410 make the product unavailable, and a page that is not a product page
+  changes nothing (#34)
+- Price drop notifications: after each wishlist check, an available product at least 1 % below
+  the last notified price (or the price when it was added), and at or below the target price when
+  there is one, gives its owner one notification. A rise does not move that baseline. The API
+  lists the newest 30 with the unread count (`GET /api/notifications`) and marks them read
+  (`POST /api/notifications/read` and `/read-all`). Notifications are kept for 90 days and go with
+  the account (#34, #35)
+- A notification bell in the header for signed-in users: the unread count (above 9 it shows
+  "9+") pops when it grows, and the list shows each drop with the product, the old and the new
+  price, "Ciljna cijena dosegnuta" when a target was set, and how long ago. A row opens the
+  product and marks it read at once; "Označi sve kao pročitano" marks them all. The list is asked
+  for again every 5 minutes and when the tab comes back. It spans the screen on a phone, Esc
+  returns the focus to the bell, and rows come in without motion when animations are reduced.
+  The target price hint and the privacy page now mention notifications (#35)
+- A price drop email: after each wishlist check the worker sends every user with new
+  notifications one digest, only to a verified address and only while email alerts are on. It
+  lists up to 10 products with the shop, the old and the new price and a link to the product,
+  counts the rest, and links to the account page to turn it off. `PATCH /api/auth/preferences`
+  sets `emailAlerts` (on by default), and the "Obavijesti e-mailom" switch on the account page
+  changes it at once (it moves back with a message if saving fails; an unverified address is told
+  the emails wait for confirmation). The privacy page describes the digest and the setting. The
+  worker now reads the email variables too, and every email has a white background (#36)
+
+### Changed
+
+- Sales are judged against the lowest price of the 30 days before they started, and only when
+  the price history reaches that far back. Cards in search and in the deals row show "Stvarno
+  −12 % prema najnižoj u 30 dana" or "Napuhana stara cijena" under the price, and the product page
+  adds that lowest price. A product on sale since it was first seen, or with a shorter history,
+  gets no verdict. The API returns `saleCheck` (`inflated`, `referencePriceCents`,
+  `realDiscountPercent`) instead of `inflatedDiscount` on deals and the product page, and search
+  pages add `saleChecks` by product id, read with one query (#46)
+
+### Fixed
+
+- The product page failed with "MantineProvider was not found" when the web app was built or
+  started from a working directory with a lowercase drive letter (`c:\`, as in VS Code terminals
+  on Windows). Vite resolved its root to `C:\` while the `@/` alias kept `c:\`, so the same files
+  became two modules and Mantine was bundled twice. The alias now uses the path as it is on disk
+
 ## [0.4.0] - 2026-12-01
 
 ### Added
@@ -306,7 +359,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Baseline tag before the refactor, on the code as of August 2025: the original thesis project with
 Mall and Sancta Domenica scrapers, an Express and MongoDB API and a React client.
 
-[Unreleased]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.1.0...v0.2.0

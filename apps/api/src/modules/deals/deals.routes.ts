@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { dealsQuerySchema, type DealsDto, type DealsQuery } from "@storeseeker/shared";
 import { Product } from "../../db/models/product";
-import { priceInsight } from "../../db/price-insight";
+import { saleCheck } from "../../db/price-insight";
 import { validate } from "../../http/validate";
 import { pointsByProduct, samplesOf } from "../products/products.service";
 import { toProductDto, type LeanProduct } from "../products/to-dto";
@@ -17,7 +17,7 @@ const VERDICT_ORDER = new Map<boolean | null, number>([
   [true, 2],
 ]);
 
-export function createDealsRouter({ now }: { now: () => Date }): Router {
+export function createDealsRouter(): Router {
   const router = Router();
 
   router.get("/deals", validate({ query: dealsQuerySchema }), async (_req, res) => {
@@ -33,17 +33,13 @@ export function createDealsRouter({ now }: { now: () => Date }): Router {
       .lean<LeanProduct[]>();
 
     const points = await pointsByProduct(candidates.map((product) => product._id));
-    const time = now();
-    const ranked = candidates.map((product) => ({
-      product,
-      inflatedDiscount: priceInsight(
-        samplesOf(product, points.get(product._id.toHexString())),
-        time,
-      ).inflatedDiscount,
-    }));
+    const ranked = candidates.map((product) => {
+      const check = saleCheck(samplesOf(product, points.get(product._id.toHexString())));
+      return { product, saleCheck: check, verdict: VERDICT_ORDER.get(check?.inflated ?? null)! };
+    });
     ranked.sort(
       (a, b) =>
-        VERDICT_ORDER.get(a.inflatedDiscount)! - VERDICT_ORDER.get(b.inflatedDiscount)! ||
+        a.verdict - b.verdict ||
         b.product.discountPercent - a.product.discountPercent ||
         a.product._id.toHexString().localeCompare(b.product._id.toHexString()),
     );
@@ -51,7 +47,7 @@ export function createDealsRouter({ now }: { now: () => Date }): Router {
     const body: DealsDto = {
       items: ranked.slice(0, limit).map((deal) => ({
         product: toProductDto(deal.product, stores),
-        inflatedDiscount: deal.inflatedDiscount,
+        saleCheck: deal.saleCheck,
       })),
     };
     res.json(body);

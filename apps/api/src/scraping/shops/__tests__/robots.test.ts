@@ -38,6 +38,27 @@ describe("robots.txt of each shop", () => {
     },
   );
 
+  // One product of each shop's listing fixture, which is where the wishlist's URLs come from
+  test.each([
+    ["harveynorman", "https://www.harveynorman.hr/mobitel-samsung-galaxy-a25-6gb-128gb-crni"],
+    [
+      "links",
+      "https://www.links.hr/hr/mobitel-honor-90-5g-67-8gb-256gb-android-13-zeleni-010301527",
+    ],
+    [
+      "emmezeta",
+      "https://www.emmezeta.hr/tcl-75c6k-75-189cm-4k-uhd-qd-mini-led-144hz-google-tv-smart-tv-696831.html",
+    ],
+  ] as const)("%s allows its product pages", (slug, url) => {
+    expect(rulesOf(slug).isAllowed(url)).toBe(true);
+  });
+
+  test("harveynorman forbids the old /catalog/product/view/ product URLs", () => {
+    expect(
+      rulesOf("harveynorman").isAllowed("https://www.harveynorman.hr/catalog/product/view/id/1"),
+    ).toBe(false);
+  });
+
   test("emmezeta allows everything", () => {
     expect(
       rulesOf("emmezeta").isAllowed("https://www.emmezeta.hr/catalogsearch/result/?q=tv"),

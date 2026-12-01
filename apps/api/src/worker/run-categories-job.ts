@@ -9,6 +9,7 @@ import { CrawlRun } from "../db/models/crawl-run";
 import type { ScrapeJobDocument } from "../db/models/scrape-job";
 import { Store } from "../db/models/store";
 import { saveCategoryCrawl } from "../db/save-category-crawl";
+import type { Logger } from "../http/logger";
 import type { Clock } from "../scraping/http/clock";
 import type { PageSource } from "../scraping/page-source";
 import type { ShopAdapter } from "../scraping/shops/types";
@@ -21,6 +22,11 @@ export type JobDeps = {
   clock: Clock;
   maxPages?: number;
   categoryTimeoutMs?: number;
+  logger?: Logger;
+  /** Called after a wishlist job; a throw is logged, not fatal */
+  onPricesChecked?: (now: Date) => Promise<void>;
+  /** LIMITS.priceCheckProductsMax without it */
+  priceCheckMax?: number;
 };
 
 const TIMED_OUT: CategoryCrawl = {

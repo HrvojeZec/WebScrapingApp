@@ -80,6 +80,27 @@ export function formatTime(value: string | Date): string {
   return timeFormat.format(new Date(value));
 }
 
+const MS_PER_MINUTE = 60_000;
+const MINUTES_PER_HOUR = 60;
+const HOURS_PER_DAY = 24;
+const MS_PER_HOUR = MINUTES_PER_HOUR * MS_PER_MINUTE;
+const MS_PER_DAY = HOURS_PER_DAY * MS_PER_HOUR;
+
+/**
+ * How long ago, as the bell says it: `upravo`, `prije 5 min`, `prije 2 h`, `jučer`, then the date.
+ * "Jučer" is the Zagreb calendar day before `now`, so 40 hours back may already be a date.
+ */
+export function formatRelativeTime(value: string | Date, now: Date): string {
+  const date = new Date(value);
+  const elapsed = now.getTime() - date.getTime();
+  // A clock a little ahead of the API's would otherwise give "prije −1 min"
+  if (elapsed < MS_PER_MINUTE) return "upravo";
+  if (elapsed < MS_PER_HOUR) return `prije ${Math.floor(elapsed / MS_PER_MINUTE)} min`;
+  if (elapsed < MS_PER_DAY) return `prije ${Math.floor(elapsed / MS_PER_HOUR)} h`;
+  const day = zagrebDate(date);
+  return day === zagrebDate(new Date(now.getTime() - MS_PER_DAY)) ? "jučer" : day;
+}
+
 /** `1021` → `1.021` */
 export function formatCount(count: number): string {
   return countFormat.format(count);

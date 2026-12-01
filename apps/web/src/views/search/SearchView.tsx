@@ -90,6 +90,7 @@ export function SearchView() {
     content = (
       <ProductGrid
         items={data.items}
+        saleChecks={data.saleChecks}
         total={data.total}
         page={data.page}
         pageSize={data.pageSize}

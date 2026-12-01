@@ -1,7 +1,9 @@
 import type { FilterQuery } from "mongoose";
-import { SHOP_SLUGS, type CategorySlug, type JobSource } from "@storeseeker/shared";
+import { SHOP_SLUGS, type CategorySlug, type JobKind, type JobSource } from "@storeseeker/shared";
+import { Product } from "../db/models/product";
 import { ScrapeJob, type ScrapeJobDocument, type ScrapeJobFields } from "../db/models/scrape-job";
 import { Store } from "../db/models/store";
+import { WishlistItem } from "../db/models/wishlist-item";
 
 // Lower runs first: a user waiting on "Osvježi cijene" goes ahead of the schedule
 const PRIORITY: Record<JobSource, number> = { request: 0, schedule: 1 };
@@ -29,13 +31,46 @@ export async function enqueueCategoriesJob(input: {
   });
 }
 
-/** A queued or running job that crawls every one of `categories`. */
+/** One job over the enabled shops that have a wishlisted product; null when there is none. */
+export async function enqueueProductsJob(input: {
+  source: JobSource;
+  now: Date;
+}): Promise<ScrapeJobDocument | null> {
+  const productIds = await WishlistItem.distinct("productId");
+  const shops = await Product.distinct("storeSlug", { _id: { $in: productIds } });
+  const stores = await Store.find(
+    { enabled: true, slug: { $in: SHOP_SLUGS.filter((slug) => shops.includes(slug)) } },
+    { slug: 1 },
+  )
+    .sort({ slug: 1 })
+    .lean();
+  if (stores.length === 0) return null;
+  return ScrapeJob.create({
+    kind: "products",
+    source: input.source,
+    priority: PRIORITY[input.source],
+    categories: [],
+    status: "queued",
+    perStore: stores.map((store) => ({ storeSlug: store.slug, status: "pending" })),
+    createdAt: input.now,
+  });
+}
+
+/** A queued or running crawl of every one of `categories`; a wishlist job crawls none. */
 export function findActiveJobCovering(
   categories: CategorySlug[],
 ): Promise<ScrapeJobDocument | null> {
-  return ScrapeJob.findOne({ status: { $in: ACTIVE }, categories: { $all: categories } })
+  return ScrapeJob.findOne({
+    kind: "categories",
+    status: { $in: ACTIVE },
+    categories: { $all: categories },
+  })
     .sort({ createdAt: 1 })
     .exec();
+}
+
+export async function hasActiveJob(kind: JobKind): Promise<boolean> {
+  return (await ScrapeJob.exists({ kind, status: { $in: ACTIVE } })) !== null;
 }
 
 /** Atomic, so two workers can never take the same job. */

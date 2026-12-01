@@ -28,4 +28,14 @@ describe("trimHtml", () => {
     expect(trimmed).toContain("window.__NUXT__=(function(a)");
     expect(trimmed).not.toContain("/app.js");
   });
+
+  test("lets the caller keep an empty script by its attributes", () => {
+    const page = `<html><body><script src="/loader.js" data-flix-ean="8806095152554"></script>
+<script src="/app.js"></script></body></html>`;
+
+    const trimmed = trimHtml(page, (_, attributes) => "data-flix-ean" in attributes);
+
+    expect(trimmed).toContain('data-flix-ean="8806095152554"');
+    expect(trimmed).not.toContain("/app.js");
+  });
 });

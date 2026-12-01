@@ -7,6 +7,8 @@ const wishlistItemSchema = new Schema(
     targetPriceCents: { type: Number, default: null },
     // The price when the product was added: price alerts (v0.5) compare against it
     addedPriceCents: { type: Number, required: true },
+    // The price of the last alert; the next one needs a drop below it (null: compare with added)
+    notifiedPriceCents: { type: Number, default: null },
   },
   { timestamps: true },
 );

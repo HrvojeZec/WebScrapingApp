@@ -10,10 +10,13 @@ import { createPoliteFetch, type FetchOutcome } from "../scraping/http/polite-fe
 import { botUserAgent } from "../scraping/http/user-agent";
 import { SHOP_ADAPTERS } from "../scraping/shops/registry";
 
-// One real page load (plus robots.txt) of one listing, run by hand, never from tests or CI. A
-// browser shop opens headless Chrome, which is closed again before the script ends
-const USAGE =
-  "Usage: npm run scrape:live-check -w @storeseeker/api -- <shop> <category> [--list=N] [--page=N] [--save[=name]]";
+// One real page load (plus robots.txt) of one listing or one product page, run by hand, never from
+// tests or CI. A browser shop's listing opens headless Chrome, which is closed again before the
+// script ends; product pages always go over HTTP, as in the worker
+const USAGE = [
+  "Usage: npm run scrape:live-check -w @storeseeker/api -- <shop> <category> [--list=N] [--page=N] [--save[=name]]",
+  "       npm run scrape:live-check -w @storeseeker/api -- <shop> --product=<url> [--save[=name]]",
+].join("\n");
 
 // Page parts the parser never reads; without them a fixture is about 80 kB instead of 400 kB
 const FIXTURE_DROP: Record<ShopSlug, string[]> = {
@@ -45,10 +48,74 @@ const FIXTURE_DROP: Record<ShopSlug, string[]> = {
   ],
 };
 
-function fixtureHtml(html: string, shop: ShopSlug): string {
+// Product pages: header, menus, footer, galleries and carousels of other products
+const PRODUCT_FIXTURE_DROP: Record<ShopSlug, string[]> = {
+  harveynorman: [
+    "header",
+    ".nav-sections",
+    "footer",
+    ".product.media",
+    ".block.related",
+    ".block.upsell",
+    ".block.crosssell",
+  ],
+  links: ["header", "#side-menu", ".footer-overlap", "footer", ".gallery", ".swiper"],
+  emmezeta: ["header", ".menu-navbar", "footer", ".product-gallery", ".pagebuilder"],
+};
+
+// JSON-LD has Harvey Norman's price and availability; its EAN is on an empty loader script
+function keepProductScript(_text: string, attributes: Record<string, string>): boolean {
+  return attributes.type === "application/ld+json" || "data-flix-ean" in attributes;
+}
+
+function fixtureHtml(html: string, shop: ShopSlug, kind: "listing" | "product"): string {
   const $ = cheerio.load(html);
-  for (const selector of FIXTURE_DROP[shop]) $(selector).remove();
-  return trimHtml($.html());
+  const drop = kind === "listing" ? FIXTURE_DROP[shop] : PRODUCT_FIXTURE_DROP[shop];
+  for (const selector of drop) $(selector).remove();
+  return kind === "listing" ? trimHtml($.html()) : trimHtml($.html(), keepProductScript);
+}
+
+function saveFixture(shop: ShopSlug, name: string, html: string, kind: "listing" | "product") {
+  const dir = path.resolve(__dirname, "../scraping/shops", shop, "__fixtures__");
+  mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, `${name}.html`);
+  const trimmed = fixtureHtml(html, shop, kind);
+  writeFileSync(file, trimmed);
+  console.log(`saved ${file} (${Buffer.byteLength(trimmed)} bytes)`);
+}
+
+// Only a page of the shop itself, so the script cannot be pointed at another site
+function shopUrl(value: string | true | undefined, origin: string): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value);
+    return url.origin === origin ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+async function productCheck(shop: ShopSlug, flags: string[]) {
+  const adapter = SHOP_ADAPTERS[shop];
+  const url = shopUrl(flagValue(flags, "product"), adapter.origin);
+  const saveFlag = flagValue(flags, "save");
+  const saveName = saveFlag === undefined ? null : fixtureName(saveFlag, "product");
+  if (url === null || (saveFlag !== undefined && saveName === null)) {
+    console.error(USAGE);
+    process.exitCode = 1;
+    return;
+  }
+
+  const outcome = await createPoliteFetch({ userAgent: botUserAgent() }).get(url);
+  console.log(`GET ${url} (http)`);
+  if (outcome.kind !== "ok") {
+    console.log(JSON.stringify(outcome));
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`200 ${outcome.url} (${Buffer.byteLength(outcome.html)} bytes)`);
+  if (saveName !== null) saveFixture(shop, saveName, outcome.html, "product");
+  console.log(JSON.stringify(adapter.parseProduct(outcome.html, outcome.url)));
 }
 
 function flagValue(flags: string[], name: string): string | true | undefined {
@@ -69,6 +136,10 @@ async function main() {
   const flags = args.filter((arg) => arg.startsWith("--"));
   const [shopArg, categoryArg] = args.filter((arg) => !arg.startsWith("--"));
   const shop = shopSlugSchema.safeParse(shopArg);
+  if (shop.success && flagValue(flags, "product") !== undefined && categoryArg === undefined) {
+    await productCheck(shop.data, flags);
+    return;
+  }
   const category = categorySlugSchema.safeParse(categoryArg);
   const page = positiveInt(flagValue(flags, "page"));
   const list = positiveInt(flagValue(flags, "list"));
@@ -113,14 +184,7 @@ async function main() {
   }
   console.log(`200 ${outcome.url} (${Buffer.byteLength(outcome.html)} bytes)`);
 
-  if (saveName !== null) {
-    const dir = path.resolve(__dirname, "../scraping/shops", shop.data, "__fixtures__");
-    mkdirSync(dir, { recursive: true });
-    const file = path.join(dir, `${saveName}.html`);
-    const trimmed = fixtureHtml(outcome.html, shop.data);
-    writeFileSync(file, trimmed);
-    console.log(`saved ${file} (${Buffer.byteLength(trimmed)} bytes)`);
-  }
+  if (saveName !== null) saveFixture(shop.data, saveName, outcome.html, "listing");
 
   const { items, nextPageUrl } = adapter.parseListing(outcome.html, outcome.url);
   console.log(`items: ${items.length}, next: ${nextPageUrl ?? "none"}`);

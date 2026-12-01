@@ -1,5 +1,6 @@
 import type { Model, Types } from "mongoose";
 import { AuthToken } from "../../db/models/auth-token";
+import { Notification } from "../../db/models/notification";
 import { User, type UserDocument } from "../../db/models/user";
 import { WishlistItem } from "../../db/models/wishlist-item";
 import { AppError } from "../../http/errors";
@@ -20,7 +21,7 @@ const invalidToken = () =>
 
 /** Every model holding a user's data (a userId path); deleteAccount empties each of them. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the models have different shapes
-export const USER_DATA_MODELS: Model<any>[] = [AuthToken, WishlistItem];
+export const USER_DATA_MODELS: Model<any>[] = [AuthToken, WishlistItem, Notification];
 
 export async function registerUser(email: string, password: string): Promise<UserDocument> {
   if (await User.exists({ email })) throw emailTaken();

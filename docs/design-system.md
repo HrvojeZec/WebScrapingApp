@@ -89,6 +89,13 @@ shades with the token itself at shade 6.
   25 px on a card, 39 px on the product page. On sale (a regular price above the current one) the
   label turns `tag` yellow, shows the discount (`−12 %`) and the regular price struck through below
   it. Without a sale it shows the price alone, with no dangling separator.
+- **`SaleCheckNote`** (`entities/product/ui/SaleCheckNote`): one line under a sale's price on a card
+  (12 px) and on the product page (16 px), only when the history before the sale covers 30 days.
+  A real sale reads "Stvarno −12 % prema najnižoj u 30 dana" in `dropText` with a check icon; an
+  inflated old price reads "Napuhana stara cijena" in `rise` with a warning icon. Each icon has a
+  label for screen readers ("Provjereno", "Upozorenje"). A grid whose page has any verdict keeps
+  room for two lines on every card, so the prices of a row stay at one height. The product page
+  adds the lowest price of the 30 days before the sale under it.
 - **`StoreBadge`** (`shared/ui/StoreBadge`): the store name as text on `shelf`. The app shows no
   store logos.
 - **`ProductImage`** (`shared/ui/ProductImage`): the store's photo in a 4:3 frame, so cards in a row
@@ -136,6 +143,8 @@ Tokens live in `shared/theme/motion.ts` (`MOTION`), in seconds:
 | `pageOffset`     | 8 px                         | How far a page rises while it fades in                  |
 | `cardScale`      | 0.96                         | A result card grows from it and shrinks to it           |
 | `heartPop`       | 1.3                          | The wishlist heart pops from it back to its size        |
+| `badgePop`       | 1.4                          | The bell's badge pops from it when the count grows      |
+| `stagger`        | 0.04                         | Seconds between rows of a short list coming in          |
 
 - A product card's image flies to the product page and back (a shared `layoutId`), and the price
   history line draws itself once when the page opens.

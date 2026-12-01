@@ -31,7 +31,18 @@ export type RegisterBody = z.infer<typeof registerBodySchema>;
 export type LoginBody = z.infer<typeof loginBodySchema>;
 export type DeleteAccountBody = z.infer<typeof deleteAccountBodySchema>;
 
-export type UserDto = { id: string; email: string; emailVerified: boolean; createdAt: string };
+/** `PATCH /api/auth/preferences`. */
+export const preferencesBodySchema = z.strictObject({ emailAlerts: z.boolean() });
+export type PreferencesBody = z.infer<typeof preferencesBodySchema>;
+
+/** `emailAlerts`: whether price drops on the wishlist also arrive as an email digest. */
+export type UserDto = {
+  id: string;
+  email: string;
+  emailVerified: boolean;
+  emailAlerts: boolean;
+  createdAt: string;
+};
 /** `GET /api/auth/me`: `user` is null for a guest. */
 export type SessionDto = { user: UserDto | null };
 export type UserResponse = { user: UserDto };
@@ -52,10 +63,15 @@ export type TokenBody = z.infer<typeof tokenBodySchema>;
 export type ForgotPasswordBody = z.infer<typeof forgotPasswordBodySchema>;
 export type ResetPasswordBody = z.infer<typeof resetPasswordBodySchema>;
 
-/** Web pages the email links open; each page sends the token to the API with a POST. */
+/**
+ * Web pages the emails link to. The token pages send the token to the API with a POST; a product
+ * is `product/<id>`, and the account page turns the price-drop digest off.
+ */
 export const EMAIL_LINK_PATHS = {
   verifyEmail: "/potvrda-emaila",
   resetPassword: "/nova-lozinka",
+  product: "/proizvod",
+  account: "/racun",
 } as const;
 
 /**
