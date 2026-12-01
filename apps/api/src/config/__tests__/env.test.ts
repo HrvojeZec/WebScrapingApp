@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { loadApiEnv, loadEnv } from "../env";
+import { loadApiEnv, loadEnv, loadWorkerEnv } from "../env";
 
 const VALID_URI = "mongodb+srv://user:p%40ss@cluster0.abc.mongodb.net/storeseeker";
 
@@ -87,5 +87,38 @@ describe("loadApiEnv", () => {
     const secret = "x".repeat(32);
     expect(loadApiEnv({ MONGODB_URI: VALID_URI, JWT_SECRET: secret }).JWT_SECRET).toBe(secret);
     expect(() => loadEnv({ MONGODB_URI: VALID_URI })).not.toThrow();
+  });
+});
+
+describe("loadWorkerEnv", () => {
+  test("needs no JWT_SECRET and returns the email fields", () => {
+    const env = loadWorkerEnv({
+      MONGODB_URI: VALID_URI,
+      EMAIL_TRANSPORT: "log",
+      EMAIL_FROM_NAME: "Demo",
+    });
+    expect(env).toMatchObject({ EMAIL_TRANSPORT: "log", EMAIL_FROM_NAME: "Demo" });
+    expect(env).not.toHaveProperty("JWT_SECRET");
+  });
+
+  test("EMAIL_FROM_NAME defaults to StoreSeeker", () => {
+    expect(loadWorkerEnv({ MONGODB_URI: VALID_URI }).EMAIL_FROM_NAME).toBe("StoreSeeker");
+  });
+
+  test("drops the spaces Google shows in an app password, as the API does", () => {
+    const source = {
+      MONGODB_URI: VALID_URI,
+      JWT_SECRET: "x".repeat(32),
+      SMTP_USER: "storeseeker.demo@gmail.com",
+      SMTP_APP_PASSWORD: "abcd efgh ijkl mnop",
+    };
+    expect(loadWorkerEnv(source).SMTP_APP_PASSWORD).toBe("abcdefghijklmnop");
+    expect(loadApiEnv(source).SMTP_APP_PASSWORD).toBe("abcdefghijklmnop");
+  });
+
+  test("EMAIL_TRANSPORT=smtp without the SMTP variables fails and names them", () => {
+    expect(() => loadWorkerEnv({ MONGODB_URI: VALID_URI, EMAIL_TRANSPORT: "smtp" })).toThrow(
+      /SMTP_USER[\s\S]*SMTP_APP_PASSWORD/,
+    );
   });
 });

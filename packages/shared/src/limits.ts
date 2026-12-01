@@ -17,6 +17,8 @@ export const LIMITS = {
   // Mongo deletes older notifications (TTL); the bell shows the newest of them
   notificationTtlDays: 90,
   notificationsListMax: 30,
+  // Products one price-drop email lists by name; the rest are counted ("i još N")
+  digestItemsMax: 10,
   passwordMinLength: 8,
   // bcrypt reads only the first 72 bytes
   passwordMaxBytes: 72,

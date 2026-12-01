@@ -43,6 +43,7 @@ describe("POST /api/auth/register", () => {
         id: expect.any(String),
         email: EMAIL,
         emailVerified: false,
+        emailAlerts: true,
         createdAt: expect.any(String),
       },
     });
@@ -175,6 +176,7 @@ describe("GET /api/auth/me and POST /api/auth/logout", () => {
         id: expect.any(String),
         email: EMAIL,
         emailVerified: true,
+        emailAlerts: true,
         createdAt: expect.any(String),
       },
     });
@@ -184,6 +186,45 @@ describe("GET /api/auth/me and POST /api/auth/logout", () => {
     expect(logout.status).toBe(204);
     expect(isCleared(sessionCookie(logout))).toBe(true);
     expect((await agent.get("/api/auth/me")).body).toEqual({ user: null });
+  });
+});
+
+describe("PATCH /api/auth/preferences", () => {
+  async function signedIn() {
+    await insertUser({ email: EMAIL, verified: true });
+    const agent = testAgent(createTestApp());
+    await agent.post("/api/auth/login").send({ email: EMAIL, password: TEST_PASSWORD }).expect(200);
+    return agent;
+  }
+
+  test("turns email alerts off, and me returns the new value", async () => {
+    const agent = await signedIn();
+    const res = await agent.patch("/api/auth/preferences").send({ emailAlerts: false });
+    expect(res.status).toBe(200);
+    expect(res.body.user).toMatchObject({ email: EMAIL, emailAlerts: false });
+    expect((await agent.get("/api/auth/me")).body.user.emailAlerts).toBe(false);
+    expect((await User.findOne({ email: EMAIL }).lean())?.emailAlerts).toBe(false);
+
+    const back = await agent.patch("/api/auth/preferences").send({ emailAlerts: true });
+    expect(back.body.user.emailAlerts).toBe(true);
+  });
+
+  test("a guest gets 401", async () => {
+    const res = await request(createTestApp())
+      .patch("/api/auth/preferences")
+      .send({ emailAlerts: false });
+    expect(res.status).toBe(401);
+  });
+
+  test("a non-boolean value and an extra field get 400 and change nothing", async () => {
+    const agent = await signedIn();
+    const wrongType = await agent.patch("/api/auth/preferences").send({ emailAlerts: "no" });
+    expect(wrongType.status).toBe(400);
+    const extra = await agent
+      .patch("/api/auth/preferences")
+      .send({ emailAlerts: false, emailVerifiedAt: null });
+    expect(extra.status).toBe(400);
+    expect((await User.findOne({ email: EMAIL }).lean())?.emailAlerts).toBe(true);
   });
 });
 
