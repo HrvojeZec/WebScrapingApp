@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the session is a signed token in an httpOnly, `SameSite=Lax` cookie that lasts 7 days.
   Sign-in and registration are limited per IP, a wrong password and an unknown address get the
   same answer, and the API server now needs `JWT_SECRET` (#28)
+- E-mail verification and password reset with one-time links: registration sends a verification
+  link, `POST /api/auth/verify/resend` sends a new one, `POST /api/auth/forgot` sends a reset link
+  (the same answer whether the account exists or not), and `POST /api/auth/verify` and
+  `POST /api/auth/reset` take the token. Links work once, expire after 24 hours (verification) or
+  1 hour (reset) and are stored only as a SHA-256 hash. A new password ends every other session.
+  Email goes through Gmail SMTP with an app password, or to the API log when SMTP is not set up
+  (`EMAIL_TRANSPORT`, `SMTP_USER`, `SMTP_APP_PASSWORD`); a failed send never fails the request
+  (#28, #29)
 
 ## [0.3.0] - 2026-11-30
 

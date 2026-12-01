@@ -10,6 +10,7 @@ export const API_ERROR_CODES = [
   "unauthorized",
   "invalid_credentials",
   "email_taken",
+  "invalid_token",
   "internal_error",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

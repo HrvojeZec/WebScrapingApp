@@ -35,3 +35,25 @@ export type UserDto = { id: string; email: string; emailVerified: boolean; creat
 /** `GET /api/auth/me`: `user` is null for a guest. */
 export type SessionDto = { user: UserDto | null };
 export type UserResponse = { user: UserDto };
+
+// A one-time link's token: 32 random bytes as hex
+export const authTokenSchema = z
+  .string()
+  .regex(/^[a-f0-9]{64}$/, "Poveznica nije ispravna ili je istekla.");
+
+export const tokenBodySchema = z.object({ token: authTokenSchema });
+export const forgotPasswordBodySchema = z.object({ email: emailSchema });
+export const resetPasswordBodySchema = z.object({
+  token: authTokenSchema,
+  password: newPasswordSchema,
+});
+
+export type TokenBody = z.infer<typeof tokenBodySchema>;
+export type ForgotPasswordBody = z.infer<typeof forgotPasswordBodySchema>;
+export type ResetPasswordBody = z.infer<typeof resetPasswordBodySchema>;
+
+/** Web pages the email links open; each page sends the token to the API with a POST. */
+export const EMAIL_LINK_PATHS = {
+  verifyEmail: "/potvrda-emaila",
+  resetPassword: "/nova-lozinka",
+} as const;

@@ -5,6 +5,7 @@ import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 import { LIMITS } from "@storeseeker/shared";
+import type { Mailer } from "./email/types";
 import { errorHandler, notFoundHandler } from "./http/error-handler";
 import type { Logger } from "./http/logger";
 import { createRateLimiter, type RateLimit } from "./http/rate-limit";
@@ -27,6 +28,9 @@ export type AppOptions = {
   secureCookies?: boolean;
   /** Sign-in and registration attempts per IP; default LIMITS.loginAttempts. */
   loginLimit?: RateLimit;
+  mailer: Mailer;
+  /** Requests that send email per IP; default LIMITS.authEmailsPerIpPerHour in one hour. */
+  emailLimit?: RateLimit;
 };
 
 // Takes its settings as arguments instead of reading env, so tests can build it without a database
@@ -39,6 +43,8 @@ export function createApp({
   jwtSecret,
   secureCookies = false,
   loginLimit = LIMITS.loginAttempts,
+  mailer,
+  emailLimit = { max: LIMITS.authEmailsPerIpPerHour, windowMs: HOUR_MS },
 }: AppOptions): Express {
   const app = express();
   app.disable("x-powered-by");
@@ -80,6 +86,9 @@ export function createApp({
       refreshLimiter: createRateLimiter(refreshLimit),
       sessions: createSessions({ jwtSecret, secureCookies, now }),
       loginLimiter: createRateLimiter(loginLimit),
+      emailLimiter: createRateLimiter(emailLimit),
+      mailer,
+      clientUrl,
     }),
   );
   app.use(notFoundHandler);
