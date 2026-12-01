@@ -1,6 +1,6 @@
 {
   "name": "@storeseeker/shared",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Schemas, DTO types, statuses and limits shared by the StoreSeeker API and web app",
   "license": "MIT",
