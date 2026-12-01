@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Product pages are plain requests in every shop, Emmezeta included, and a page that is not a
   product page gives nothing. `scrape:live-check -- <shop> --product=<url>` checks one page by
   hand (#33)
+- A wishlist check in the worker at 8:00 and 20:00: every wishlisted product of an enabled shop is
+  read once from its own page, the longest unchecked first and at most 200 per job. It saves the
+  price, availability and EAN by the same rule as a category crawl. A page robots.txt forbids is
+  skipped, 404 and 410 make the product unavailable, and a page that is not a product page
+  changes nothing (#34)
 
 ## [0.4.0] - 2026-12-01
 
