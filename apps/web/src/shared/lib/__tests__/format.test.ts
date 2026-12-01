@@ -7,6 +7,7 @@ import {
   formatPercentChange,
   formatPrice,
   formatPriceChange,
+  formatRelativeTime,
   formatTime,
 } from "../format";
 
@@ -96,5 +97,41 @@ describe("formatPercentChange", () => {
 
   it("shows no change without a sign", () => {
     expect(formatPercentChange(0)).toBe(`0${NBSP}%`);
+  });
+});
+
+describe("formatRelativeTime", () => {
+  const now = new Date("2026-12-01T12:00:00Z");
+  const ago = (ms: number) => new Date(now.getTime() - ms);
+  const MINUTE = 60_000;
+  const HOUR = 60 * MINUTE;
+
+  it("says 'upravo' under a minute, and for a time a little ahead of this clock", () => {
+    expect(formatRelativeTime(ago(30_000), now)).toBe("upravo");
+    expect(formatRelativeTime(ago(-5_000), now)).toBe("upravo");
+  });
+
+  it("counts minutes under an hour", () => {
+    expect(formatRelativeTime(ago(5 * MINUTE), now)).toBe("prije 5 min");
+    expect(formatRelativeTime(ago(59 * MINUTE), now)).toBe("prije 59 min");
+  });
+
+  it("counts hours under a day", () => {
+    expect(formatRelativeTime(ago(2 * HOUR), now)).toBe("prije 2 h");
+    expect(formatRelativeTime(ago(23 * HOUR), now)).toBe("prije 23 h");
+  });
+
+  it("says 'jučer' for the day before in Zagreb", () => {
+    expect(formatRelativeTime(ago(26 * HOUR), now)).toBe("jučer");
+  });
+
+  // 2026-11-29T22:30Z is 29. 11. 23:30 in Zagreb: under 48 hours ago, but two days before 1. 12.
+  it("gives the date for anything older", () => {
+    expect(formatRelativeTime(ago(3 * 24 * HOUR), now)).toBe("28. 11. 2026.");
+    expect(formatRelativeTime("2026-11-29T22:30:00Z", now)).toBe("29. 11. 2026.");
+  });
+
+  it("takes a string as well", () => {
+    expect(formatRelativeTime("2026-12-01T11:55:00Z", now)).toBe("prije 5 min");
   });
 });
