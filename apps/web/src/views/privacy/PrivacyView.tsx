@@ -4,7 +4,12 @@ import { LIMITS } from "@storeseeker/shared";
 import { Link } from "react-router";
 import { ROUTES } from "@/shared/constants/routes";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
-import { linkLifetimeText, sessionCookieText, wishlistLimitText } from "./lib/privacy-facts";
+import {
+  linkLifetimeText,
+  notificationsKeptText,
+  sessionCookieText,
+  wishlistLimitText,
+} from "./lib/privacy-facts";
 import { PRIVACY_CONTACT_URL, PRIVACY_TEXT as TEXT } from "./model/constants";
 import { PrivacySection } from "./ui/PrivacySection/PrivacySection";
 import classes from "./PrivacyView.module.scss";
@@ -36,6 +41,7 @@ export function PrivacyView() {
           <List.Item>
             {TEXT.storedWishlist} {wishlistLimitText(LIMITS.wishlistMax)}
           </List.Item>
+          <List.Item>{notificationsKeptText(LIMITS.notificationTtlDays)}</List.Item>
           <List.Item>{TEXT.storedLinks}</List.Item>
         </List>
         <Text>{TEXT.storedNothingElse}</Text>

@@ -15,6 +15,11 @@ export const API_ROUTES = {
   scrape: (id: string) => `${API}/scrapes/${encodeURIComponent(id)}`,
   wishlist: `${API}/wishlist`,
   wishlistItem: (productId: string) => `${API}/wishlist/${encodeURIComponent(productId)}`,
+  notifications: {
+    list: `${API}/notifications`,
+    read: `${API}/notifications/read`,
+    readAll: `${API}/notifications/read-all`,
+  },
   auth: {
     me: `${API}/auth/me`,
     login: `${API}/auth/login`,
