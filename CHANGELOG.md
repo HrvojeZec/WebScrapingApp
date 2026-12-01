@@ -41,6 +41,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the emails wait for confirmation). The privacy page describes the digest and the setting. The
   worker now reads the email variables too, and every email has a white background (#36)
 
+### Changed
+
+- Sales are judged against the lowest price of the 30 days before they started, and only when
+  the price history reaches that far back. Cards in search and in the deals row show "Stvarno
+  −12 % prema najnižoj u 30 dana" or "Napuhana stara cijena" under the price, and the product page
+  adds that lowest price. A product on sale since it was first seen, or with a shorter history,
+  gets no verdict. The API returns `saleCheck` (`inflated`, `referencePriceCents`,
+  `realDiscountPercent`) instead of `inflatedDiscount` on deals and the product page, and search
+  pages add `saleChecks` by product id, read with one query (#46)
+
 ## [0.4.0] - 2026-12-01
 
 ### Added

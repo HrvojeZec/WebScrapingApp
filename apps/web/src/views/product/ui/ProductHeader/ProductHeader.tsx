@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
 import { Button, Skeleton, Text, Title, VisuallyHidden } from "@mantine/core";
-import { IconAlertTriangle, IconCircleCheck, IconExternalLink } from "@tabler/icons-react";
+import { IconExternalLink } from "@tabler/icons-react";
 import { motion } from "motion/react";
-import type { ProductDto } from "@storeseeker/shared";
+import { LIMITS, type ProductDto, type SaleCheckDto } from "@storeseeker/shared";
 import { productLinks } from "@/entities/product/lib/product-links";
-import { PRODUCT_CARD_TEXT } from "@/entities/product/model/constants";
+import { PRODUCT_CARD_TEXT, SALE_CHECK_TEXT } from "@/entities/product/model/constants";
+import { SaleCheckNote } from "@/entities/product/ui/SaleCheckNote/SaleCheckNote";
 import { WishlistButton } from "@/features/toggle-wishlist/ui/WishlistButton/WishlistButton";
+import { formatPrice } from "@/shared/lib/format";
 import { productImageLayoutId } from "@/shared/lib/motion";
 import { MOTION } from "@/shared/theme/motion";
 import { PriceTag } from "@/shared/ui/PriceTag/PriceTag";
@@ -21,9 +22,8 @@ type Props = {
   /** Null while it loads or when it could not be loaded */
   insight: {
     note: string;
-    /** From `inflatedLabel`; null when the price is not a sale */
-    saleLabel: string | null;
-    inflated: boolean | null;
+    /** Null when the price is not a sale or the history before it is too short */
+    saleCheck: SaleCheckDto | null;
     cheapest: boolean;
   } | null;
 };
@@ -31,17 +31,6 @@ type Props = {
 /** The product's image, name, store, price, what the sale is worth and the way to the store. */
 export function ProductHeader({ product, pending, insight }: Props) {
   const links = productLinks(product);
-
-  let saleNote: ReactNode = null;
-  if (insight?.saleLabel) {
-    const Icon = insight.inflated ? IconAlertTriangle : IconCircleCheck;
-    saleNote = (
-      <Text className={insight.inflated ? classes.inflated : classes.realSale}>
-        <Icon aria-hidden className={classes.icon} />
-        {insight.saleLabel}
-      </Text>
-    );
-  }
 
   return (
     <div className={classes.root}>
@@ -73,7 +62,15 @@ export function ProductHeader({ product, pending, insight }: Props) {
         {insight && (
           <div className={classes.notes}>
             <Text className={classes.note}>{insight.note}</Text>
-            {saleNote}
+            <SaleCheckNote check={insight.saleCheck} size="page" />
+            {insight.saleCheck && (
+              <Text className={classes.reference}>
+                {SALE_CHECK_TEXT.reference(
+                  formatPrice(insight.saleCheck.referencePriceCents),
+                  LIMITS.lowestPriceWindowDays,
+                )}
+              </Text>
+            )}
           </div>
         )}
         {pending && <Skeleton className={classes.noteSkeleton} />}

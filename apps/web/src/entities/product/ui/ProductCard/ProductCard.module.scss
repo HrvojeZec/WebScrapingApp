@@ -131,6 +131,17 @@
   );
 }
 
+// Room for the sale check under the price, so the prices of a row stay at one height: the
+// longer label wraps once on a card narrower than about 260 px, and twice on a phone under
+// 400 px (two cards of 132 px at 360 px)
+.saleLine {
+  min-height: calc(var(--ss-font-size-xs) * 1.35 * 2);
+
+  @media (max-width: 24.99em) {
+    min-height: calc(var(--ss-font-size-xs) * 1.35 * 3);
+  }
+}
+
 .unavailable {
   color: var(--ss-color-muted);
   font-size: var(--ss-font-size-sm);

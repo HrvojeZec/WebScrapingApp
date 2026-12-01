@@ -16,7 +16,7 @@ export function createApiRouter(deps: ScrapesDeps & AuthDeps): Router {
   router.use(metaRoutes);
   router.use(storesRoutes);
   router.use(createProductsRouter(deps));
-  router.use(createDealsRouter(deps));
+  router.use(createDealsRouter());
   router.use(suggestionsRoutes);
   router.use(createScrapesRouter(deps));
   router.use(createAuthRouter(deps));

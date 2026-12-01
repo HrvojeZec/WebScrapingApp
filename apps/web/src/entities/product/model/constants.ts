@@ -22,3 +22,13 @@ export const PRODUCT_CARD_TEXT = {
   newTab: "(otvara se u novoj kartici)",
   unavailable: "Trenutno nije dostupno",
 } as const;
+
+export const SALE_CHECK_TEXT = {
+  real: (discount: string, days: number) => `Stvarno ${discount} prema najnižoj u ${days} dana`,
+  inflated: "Napuhana stara cijena",
+  /** Read by screen readers for the icon before the label */
+  inflatedIcon: "Upozorenje",
+  realIcon: "Provjereno",
+  reference: (price: string, days: number) =>
+    `Najniža cijena u ${days} dana prije akcije: ${price}`,
+} as const;
