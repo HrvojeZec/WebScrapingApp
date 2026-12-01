@@ -18,7 +18,7 @@ function absolute(href: string | undefined, pageUrl: string): string | null {
 type PriceWrapper = { length: number; attr(name: string): string | undefined; text(): string };
 
 // Magento puts the amount in data-price-amount ("169.98"); the visible text is the fallback
-function priceOf(wrapper: PriceWrapper): number | null {
+export function priceOf(wrapper: PriceWrapper): number | null {
   if (wrapper.length === 0) return null;
   const amount = Number(wrapper.attr("data-price-amount"));
   if (Number.isFinite(amount) && amount > 0) return Math.round(amount * 100);

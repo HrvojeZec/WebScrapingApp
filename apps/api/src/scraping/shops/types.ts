@@ -1,5 +1,5 @@
 import type { CategorySlug, ShopSlug } from "@storeseeker/shared";
-import type { ParsedProduct } from "../types";
+import type { ParsedProduct, ProductPage } from "../types";
 
 /** One page of a category listing; `nextPageUrl` is absolute, or null on the last page. */
 export type ListingPage = { items: ParsedProduct[]; nextPageUrl: string | null };
@@ -23,6 +23,11 @@ type ShopAdapterBase = {
   categories: Partial<Record<CategorySlug, readonly string[]>>;
   /** A pure function over saved HTML, so it is tested on fixtures without the network. */
   parseListing(html: string, pageUrl: string): ListingPage;
+  /**
+   * Pure, over saved HTML; null when the page is not a product page (e.g. a redirect to a
+   * category). Product pages always go over HTTP: every shop has the price in the initial HTML.
+   */
+  parseProduct(html: string, pageUrl: string): ProductPage | null;
   /** URL of page `page` (from 2) of a listing; live-check uses it, the crawl follows nextPageUrl. */
   pageUrl(listingUrl: string, page: number): string;
   /** Pages read per listing; LIMITS.pagesPerCategory without it (1 for a shop without page URLs). */
