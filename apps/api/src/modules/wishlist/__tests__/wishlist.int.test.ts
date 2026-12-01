@@ -1,6 +1,6 @@
 import type { Types } from "mongoose";
 import request from "supertest";
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { LIMITS, type WishlistDto, type WishlistItemResponse } from "@storeseeker/shared";
 import { WishlistItem } from "../../../db/models/wishlist-item";
 import { testAgent } from "../../../test/agent";
@@ -14,8 +14,10 @@ import {
 } from "../../../test/factories";
 import { clearDatabase, connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../../test/mongo";
 import { USER_DATA_MODELS } from "../../auth/auth.service";
+import { saveWishlistItem } from "../wishlist.service";
 
 const MISSING_ID = "64b000000000000000000000";
+const HOLD_BACK_MS = 300;
 const WISHLIST_FULL = {
   code: "wishlist_full",
   message: "Lista želja je puna: najviše 20 proizvoda. Makni nešto pa dodaj ovaj.",
@@ -207,6 +209,31 @@ describe("PUT /api/wishlist/:productId", () => {
     );
 
     expect(responses.map((res) => res.status).sort()).toEqual([201, 409]);
+    expect(await WishlistItem.countDocuments({ userId: user._id })).toBe(LIMITS.wishlistMax);
+  });
+
+  test("two adds whose writes land in the other order still leave 20 items", async () => {
+    const user = await insertUser();
+    await fill(user._id, await insertProducts(LIMITS.wishlistMax - 1));
+    const first = await insertProduct({ title: "Prvi", storeSlug: "demo-a" });
+    const second = await insertProduct({ title: "Drugi", storeSlug: "demo-a" });
+    const collection = WishlistItem.collection;
+    const write = collection.findOneAndUpdate.bind(collection);
+    let writes = 0;
+    // Mongoose stamps createdAt before the write is sent; holding back the first write makes the
+    // item stamped earlier land later
+    const spy = vi
+      .spyOn(collection, "findOneAndUpdate")
+      .mockImplementation(async (...args: Parameters<typeof write>) => {
+        if (writes++ === 0) await new Promise((resolve) => setTimeout(resolve, HOLD_BACK_MS));
+        return write(...args);
+      });
+
+    const results = await Promise.allSettled(
+      [first, second].map((product) => saveWishlistItem(user._id, product._id, {})),
+    ).finally(() => spy.mockRestore());
+
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
     expect(await WishlistItem.countDocuments({ userId: user._id })).toBe(LIMITS.wishlistMax);
   });
 

@@ -14,26 +14,27 @@ const wishlistFull = () =>
     `Lista želja je puna: najviše ${LIMITS.wishlistMax} proizvoda. Makni nešto pa dodaj ovaj.`,
   );
 
-type Position = { createdAt: Date; _id: Types.ObjectId };
+// Counting and writing are two steps, so one account's saves run one at a time. The API is a
+// single process; the second count in saveWishlistItem covers a second one.
+const pendingSaves = new Map<string, Promise<unknown>>();
 
-/**
- * Items whose product still exists in an enabled store. With `upTo`, only the items added up to
- * that one, so of two items added at once only the later one finds itself over the limit.
- */
-async function countVisible(
-  userId: Types.ObjectId,
-  storeSlugs: string[],
-  upTo?: Position,
-): Promise<number> {
-  const addedUpTo = upTo
-    ? {
-        $or: [
-          { createdAt: { $lt: upTo.createdAt } },
-          { createdAt: upTo.createdAt, _id: { $lte: upTo._id } },
-        ],
-      }
-    : {};
-  const items = await WishlistItem.find({ userId, ...addedUpTo }, { productId: 1 }).lean();
+function oneAtATimePerUser<T>(userId: Types.ObjectId, work: () => Promise<T>): Promise<T> {
+  const key = userId.toHexString();
+  const result = (pendingSaves.get(key) ?? Promise.resolve()).then(work, work);
+  const settled = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  pendingSaves.set(key, settled);
+  void settled.then(() => {
+    if (pendingSaves.get(key) === settled) pendingSaves.delete(key);
+  });
+  return result;
+}
+
+/** Items whose product still exists in an enabled store. */
+async function countVisible(userId: Types.ObjectId, storeSlugs: string[]): Promise<number> {
+  const items = await WishlistItem.find({ userId }, { productId: 1 }).lean();
   return Product.countDocuments({
     _id: { $in: items.map((item) => item.productId) },
     storeSlug: { $in: storeSlugs },
@@ -62,7 +63,15 @@ export async function listWishlist(userId: Types.ObjectId): Promise<WishlistItem
  * Adds the product or updates its item. Without `targetPriceCents` the target price stays, and
  * null clears it. 404 for a product that is not shown, 409 when the visible items are full.
  */
-export async function saveWishlistItem(
+export function saveWishlistItem(
+  userId: Types.ObjectId,
+  productId: Types.ObjectId,
+  body: WishlistItemBody,
+): Promise<{ item: WishlistItemDto; created: boolean }> {
+  return oneAtATimePerUser(userId, () => saveItem(userId, productId, body));
+}
+
+async function saveItem(
   userId: Types.ObjectId,
   productId: Types.ObjectId,
   body: WishlistItemBody,
@@ -96,8 +105,9 @@ export async function saveWishlistItem(
   const item = result.value;
   const created = result.lastErrorObject?.updatedExisting !== true;
 
-  // The check above races with a concurrent add, so a new item counts again once it is written
-  if (created && (await countVisible(userId, storeSlugs, item)) > LIMITS.wishlistMax) {
+  // Another process may have added an item since the check above. Both may then back out, but
+  // the list never goes over the limit.
+  if (created && (await countVisible(userId, storeSlugs)) > LIMITS.wishlistMax) {
     await WishlistItem.deleteOne({ _id: item._id });
     throw wishlistFull();
   }
