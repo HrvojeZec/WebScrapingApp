@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
@@ -13,7 +14,9 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     resolve: {
-      alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+      // Vite resolves the root to the on-disk C:\ even when started from a c:\ terminal; an alias
+      // with the other drive case makes each @/ file a second module and Mantine is bundled twice
+      alias: { "@": realpathSync.native(fileURLToPath(new URL("./src", import.meta.url))) },
       // Mantine sits in apps/web/node_modules and React in the root; without this the dep
       // optimizer bundles React twice and hooks from @mantine/hooks fail with "Invalid hook call"
       dedupe: ["react", "react-dom"],
