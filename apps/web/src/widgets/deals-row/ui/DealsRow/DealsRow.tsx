@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { useDeals } from "@/entities/product/hooks/useDeals";
 import { DEALS_HOME_LIMIT } from "@/entities/product/model/constants";
 import { ProductCard } from "@/entities/product/ui/ProductCard/ProductCard";
+import { WishlistButton } from "@/features/toggle-wishlist/ui/WishlistButton/WishlistButton";
 import { ROUTES } from "@/shared/constants/routes";
 import { UI } from "@/shared/constants/ui";
 import { formatDiscount } from "@/shared/lib/format";
@@ -46,6 +47,7 @@ export function DealsRow() {
                     <ProductCard
                       key={product.id}
                       product={product}
+                      action={<WishlistButton product={product} />}
                       badge={
                         discount !== null && (
                           // The price tag says the discount to screen readers already

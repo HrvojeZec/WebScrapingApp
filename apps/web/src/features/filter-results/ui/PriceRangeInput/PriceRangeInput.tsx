@@ -1,12 +1,9 @@
 import { useState, type FocusEvent, type KeyboardEvent } from "react";
 import { NumberInput } from "@mantine/core";
-import {
-  eurosFromInput,
-  followUrl,
-  priceRangeError,
-  type PriceDrafts,
-} from "../../lib/price-input";
-import { FILTER_TEXT, PRICE_INPUT, PRICE_TEXT } from "../../model/constants";
+import { EUROS_INPUT_FORMAT } from "@/shared/constants/ui";
+import { eurosFromInput } from "@/shared/lib/euros-input";
+import { followUrl, priceRangeError, type PriceDrafts } from "../../lib/price-input";
+import { FILTER_TEXT, PRICE_TEXT } from "../../model/constants";
 import classes from "./PriceRangeInput.module.scss";
 
 type Props = {
@@ -69,8 +66,8 @@ export function PriceRangeInput({ min, max, issue, onChange }: Props) {
     // Cents are typed and refused with a sentence; a swallowed comma would make 10,5 into 105
     allowDecimal: true,
     allowNegative: false,
-    thousandSeparator: PRICE_INPUT.thousandSeparator,
-    decimalSeparator: PRICE_INPUT.decimalSeparator,
+    thousandSeparator: EUROS_INPUT_FORMAT.thousandSeparator,
+    decimalSeparator: EUROS_INPUT_FORMAT.decimalSeparator,
     clampBehavior: "none",
     hideControls: true,
     inputMode: "numeric",

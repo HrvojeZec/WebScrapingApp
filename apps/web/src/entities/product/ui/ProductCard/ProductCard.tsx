@@ -20,10 +20,12 @@ type Props = {
   headingOrder?: 2 | 3;
   /** Shown over the corner of the image, e.g. the discount of a deal */
   badge?: ReactNode;
+  /** A control over the other corner of the image, e.g. the wishlist heart */
+  action?: ReactNode;
 };
 
 /** A product in a grid: the whole card opens its page, the button opens the store in a new tab. */
-export function ProductCard({ product, headingOrder = 3, badge }: Props) {
+export function ProductCard({ product, headingOrder = 3, badge, action }: Props) {
   const links = productLinks(product);
   const Heading = headingOrder === 2 ? "h2" : "h3";
 
@@ -38,6 +40,7 @@ export function ProductCard({ product, headingOrder = 3, badge }: Props) {
         <ProductImage src={product.imageUrl} alt="" />
       </motion.div>
       {badge && <div className={classes.badge}>{badge}</div>}
+      {action && <div className={classes.action}>{action}</div>}
       <div className={classes.body}>
         <StoreBadge name={product.storeName} />
         <Heading className={classes.title}>

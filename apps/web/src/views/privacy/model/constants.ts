@@ -12,7 +12,8 @@ export const PRIVACY_TEXT = {
   storedHeading: "Što spremamo",
   storedEmail: "E-mail adresu računa i vrijeme kad je potvrđena.",
   storedPassword: "Lozinku samo kao bcrypt hash. Samu lozinku nigdje ne spremamo ni ne zapisujemo.",
-  storedWishlist: "Listu želja: proizvode, ciljnu cijenu i cijenu u trenutku spremanja.",
+  storedWishlist:
+    "Listu želja: proizvode, datum dodavanja, ciljnu cijenu i cijenu u trenutku spremanja.",
   storedLinks:
     "Jednokratne poveznice iz e-maila samo kao hash, dok ne isteknu ili se ne iskoriste.",
   storedNothingElse: "Ime, adresu stanovanja ni broj telefona ne tražimo.",

@@ -1,0 +1,19 @@
+.root {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--ss-space-step) * 1.5);
+}
+
+.field {
+  width: 100%;
+  max-width: 14rem;
+}
+
+.clear {
+  color: var(--ss-color-muted);
+}
+
+.icon {
+  width: calc(var(--ss-space-step) * 3.5);
+  height: calc(var(--ss-space-step) * 3.5);
+}

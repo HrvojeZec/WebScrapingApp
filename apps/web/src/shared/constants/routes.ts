@@ -40,6 +40,8 @@ export const ROUTES = {
   /** The signed-in account: address, verification, sign-out and deletion */
   account: "/racun",
   privacy: "/privatnost",
+  /** The signed-in account's saved products and their target prices */
+  wishlist: "/lista-zelja",
   /** Any path no other route matches */
   notFound: "*",
 } as const;
