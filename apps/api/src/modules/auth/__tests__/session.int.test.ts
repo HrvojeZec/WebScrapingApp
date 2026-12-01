@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { LIMITS } from "@storeseeker/shared";
+import { CSRF_COOKIE, LIMITS } from "@storeseeker/shared";
 import { User, type UserDocument } from "../../../db/models/user";
 import { TEST_JWT_SECRET } from "../../../test/app";
 import { insertUser } from "../../../test/factories";
@@ -18,8 +18,8 @@ function issueToken(sessions: Sessions, user: UserDocument): string {
   let token = "";
   const res = {
     cookie: (name: string, value: string) => {
-      expect(name).toBe(SESSION_COOKIE);
-      token = value;
+      expect([SESSION_COOKIE, CSRF_COOKIE]).toContain(name);
+      if (name === SESSION_COOKIE) token = value;
     },
   } as unknown as Response;
   sessions.issue(res, user);
