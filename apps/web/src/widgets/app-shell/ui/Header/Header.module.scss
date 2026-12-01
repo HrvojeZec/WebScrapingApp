@@ -10,22 +10,33 @@
 
 .inner {
   display: grid;
-  grid-template-columns: auto minmax(0, 40rem);
+  grid-template-areas: "logo search account";
+  grid-template-columns: auto minmax(0, 40rem) auto;
   align-items: center;
   gap: calc(var(--ss-space-step) * 6);
   padding-block: calc(var(--ss-space-step) * 3);
 }
 
-// On phones the search goes below the logo, full width (48em is Mantine's sm breakpoint; Sass
-// compiles before PostCSS, so $mantine-breakpoint-sm is not defined here)
+// On phones the search goes below the logo and the account corner, full width (48em is
+// Mantine's sm breakpoint; Sass compiles before PostCSS, so $mantine-breakpoint-sm is not
+// defined here)
 @media (max-width: 48em) {
   .inner {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "logo account"
+      "search search";
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: calc(var(--ss-space-step) * 3);
   }
 }
 
+.account {
+  grid-area: account;
+  justify-self: end;
+}
+
 .logo {
+  grid-area: logo;
   display: inline-flex;
   align-items: center;
   justify-self: start;
@@ -72,5 +83,6 @@
 }
 
 .search {
+  grid-area: search;
   min-width: 0;
 }
