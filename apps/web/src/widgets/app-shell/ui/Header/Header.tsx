@@ -5,6 +5,7 @@ import { UserMenu } from "@/features/auth/ui/UserMenu/UserMenu";
 import { SearchBox } from "@/features/search-products/ui/SearchBox/SearchBox";
 import { ROUTES } from "@/shared/constants/routes";
 import { SHELL_TEXT } from "../../model/constants";
+import { NotificationBell } from "../NotificationBell/NotificationBell";
 import { WishlistLink } from "../WishlistLink/WishlistLink";
 import classes from "./Header.module.scss";
 
@@ -22,6 +23,7 @@ export function Header() {
           <SearchBox size="header" />
         </div>
         <div className={classes.account}>
+          <NotificationBell />
           <WishlistLink />
           <UserMenu />
         </div>

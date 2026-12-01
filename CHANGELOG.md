@@ -25,6 +25,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lists the newest 30 with the unread count (`GET /api/notifications`) and marks them read
   (`POST /api/notifications/read` and `/read-all`). Notifications are kept for 90 days and go with
   the account (#34, #35)
+- A notification bell in the header for signed-in users: the unread count (above 9 it shows
+  "9+") pops when it grows, and the list shows each drop with the product, the old and the new
+  price, "Ciljna cijena dosegnuta" when a target was set, and how long ago. A row opens the
+  product and marks it read at once; "Označi sve kao pročitano" marks them all. The list is asked
+  for again every 5 minutes and when the tab comes back. It spans the screen on a phone, Esc
+  returns the focus to the bell, and rows come in without motion when animations are reduced.
+  The target price hint and the privacy page now mention notifications (#35)
 
 ## [0.4.0] - 2026-12-01
 

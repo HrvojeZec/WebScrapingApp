@@ -30,3 +30,8 @@ export function linkLifetimeText(verifyMs: number, resetMs: number): string {
 export function wishlistLimitText(max: number): string {
   return `Na listi želja može biti najviše ${countText(max, PRODUCT_FORMS)}.`;
 }
+
+/** `LIMITS.notificationTtlDays` → what a notification holds and when the database deletes it */
+export function notificationsKeptText(ttlDays: number): string {
+  return `Obavijesti o padu cijene: proizvod, staru i novu cijenu, ciljnu cijenu u tom trenutku i je li pročitana. Brišu se nakon ${ttlDays} ${pluralHr(ttlDays, DAY_FORMS)}.`;
+}

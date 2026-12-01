@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { LIMITS } from "@storeseeker/shared";
-import { linkLifetimeText, sessionCookieText, wishlistLimitText } from "../privacy-facts";
+import {
+  linkLifetimeText,
+  notificationsKeptText,
+  sessionCookieText,
+  wishlistLimitText,
+} from "../privacy-facts";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -39,5 +44,14 @@ describe("wishlistLimitText", () => {
       "Na listi želja može biti najviše 20 proizvoda.",
     );
     expect(wishlistLimitText(1)).toBe("Na listi želja može biti najviše 1 proizvod.");
+  });
+});
+
+describe("notificationsKeptText", () => {
+  it("says what a price drop notification holds and how long it is kept", () => {
+    expect(notificationsKeptText(LIMITS.notificationTtlDays)).toBe(
+      "Obavijesti o padu cijene: proizvod, staru i novu cijenu, ciljnu cijenu u tom trenutku i je li pročitana. Brišu se nakon 90 dana.",
+    );
+    expect(notificationsKeptText(1)).toContain("nakon 1 dan.");
   });
 });

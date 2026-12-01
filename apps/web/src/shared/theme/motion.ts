@@ -21,6 +21,10 @@ export const MOTION = {
   cardScale: 0.96,
   /** The size the heart pops from when a product goes on the wishlist */
   heartPop: 1.3,
+  /** The size the bell's badge pops from when the unread count grows */
+  badgePop: 1.4,
+  /** Delay between rows of a short list coming in one after another, in seconds */
+  stagger: 0.04,
 } as const;
 
 export type MotionEase = typeof MOTION.ease;

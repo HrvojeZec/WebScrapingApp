@@ -136,6 +136,8 @@ Tokens live in `shared/theme/motion.ts` (`MOTION`), in seconds:
 | `pageOffset`     | 8 px                         | How far a page rises while it fades in                  |
 | `cardScale`      | 0.96                         | A result card grows from it and shrinks to it           |
 | `heartPop`       | 1.3                          | The wishlist heart pops from it back to its size        |
+| `badgePop`       | 1.4                          | The bell's badge pops from it when the count grows      |
+| `stagger`        | 0.04                         | Seconds between rows of a short list coming in          |
 
 - A product card's image flies to the product page and back (a shared `layoutId`), and the price
   history line draws itself once when the page opens.
