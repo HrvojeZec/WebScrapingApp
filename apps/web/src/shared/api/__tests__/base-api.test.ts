@@ -145,3 +145,34 @@ describe("baseApi", () => {
     expect(error.status).toBe(200);
   });
 });
+
+describe("baseApi CSRF header", () => {
+  const TOKEN = "ab".repeat(32);
+
+  it("echoes the CSRF cookie in X-CSRF-Token on a POST", async () => {
+    vi.stubGlobal("document", { cookie: `theme=dark; storeseeker_csrf=${TOKEN}` });
+    const fetchMock = respondWith(new Response(null, { status: 204 }));
+
+    await baseApi.post(API_ROUTES.scrapes);
+
+    expect(sentRequest(fetchMock).headers.get("X-CSRF-Token")).toBe(TOKEN);
+  });
+
+  it("sends no CSRF header on a GET", async () => {
+    vi.stubGlobal("document", { cookie: `storeseeker_csrf=${TOKEN}` });
+    const fetchMock = respondWith(json({ items: [] }));
+
+    await baseApi.get(API_ROUTES.products);
+
+    expect(sentRequest(fetchMock).headers.has("X-CSRF-Token")).toBe(false);
+  });
+
+  it("sends no CSRF header without the cookie, e.g. for a guest", async () => {
+    vi.stubGlobal("document", { cookie: "theme=dark" });
+    const fetchMock = respondWith(new Response(null, { status: 204 }));
+
+    await baseApi.post(API_ROUTES.scrapes);
+
+    expect(sentRequest(fetchMock).headers.has("X-CSRF-Token")).toBe(false);
+  });
+});

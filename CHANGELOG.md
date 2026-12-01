@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the session is a signed token in an httpOnly, `SameSite=Lax` cookie that lasts 7 days.
   Sign-in and registration are limited per IP, a wrong password and an unknown address get the
   same answer, and the API server now needs `JWT_SECRET` (#28)
+- CSRF protection for signed-in requests: signing in also sets a `storeseeker_csrf` cookie, and
+  every POST, PUT, PATCH and DELETE that carries the session must send its value in the
+  `X-CSRF-Token` header (403 `invalid_csrf_token` otherwise). The web client sends it on its own.
+  This adds to `SameSite=Lax` and the origin check (#28)
 - E-mail verification and password reset with one-time links: registration sends a verification
   link, `POST /api/auth/verify/resend` sends a new one, `POST /api/auth/forgot` sends a reset link
   (the same answer whether the account exists or not), and `POST /api/auth/verify` and

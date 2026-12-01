@@ -57,3 +57,11 @@ export const EMAIL_LINK_PATHS = {
   verifyEmail: "/potvrda-emaila",
   resetPassword: "/nova-lozinka",
 } as const;
+
+/**
+ * Double-submit CSRF token: the API sets the cookie with the session, and the web sends its value
+ * back in the header on every POST, PUT, PATCH and DELETE. Another site can neither read the
+ * cookie nor set the header.
+ */
+export const CSRF_COOKIE = "storeseeker_csrf";
+export const CSRF_HEADER = "X-CSRF-Token";
