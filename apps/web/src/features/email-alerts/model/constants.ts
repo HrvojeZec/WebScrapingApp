@@ -8,5 +8,5 @@ export const EMAIL_ALERTS_NOTICES = {
   failed: "Postavka nije spremljena.",
 } as const;
 
-/** One queue: a quick off and on reach the API in the order they were clicked. */
-export const EMAIL_ALERTS_WRITE_SCOPE = { id: "email-alerts" } as const;
+/** The key of the setting's write; while one is pending, the switch takes no new change. */
+export const EMAIL_ALERTS_WRITE_KEY = ["user", "preferences"] as const;

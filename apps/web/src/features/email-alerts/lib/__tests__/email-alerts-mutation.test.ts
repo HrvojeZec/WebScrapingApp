@@ -4,7 +4,7 @@ import { MutationObserver, QueryClient } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { userKeys } from "@/entities/user/api/query-keys";
 import { QUERY_DEFAULTS } from "@/shared/api/query-client";
-import { emailAlertsMutation } from "../email-alerts-mutation";
+import { emailAlertsMutation, setEmailAlertsUnlessSaving } from "../email-alerts-mutation";
 
 // The writes are held open, so the test decides when each one settles
 const api = vi.hoisted(() => ({
@@ -75,6 +75,26 @@ describe("emailAlertsMutation", () => {
     api.pending[0]!.reject(new Error("401"));
     await flush();
     expect(session()).toBeNull();
+  });
+
+  // Off then on before the API answers: had both been sent and both failed, the second would go
+  // back to the first one's optimistic value and show off while the server keeps on
+  it("ignores a change while one is saving, so a failure goes back to the saved value", async () => {
+    const mutate = (emailAlerts: boolean) => run(emailAlerts);
+    const set = setEmailAlertsUnlessSaving(client, mutate);
+    set(false);
+    await flush();
+    set(true);
+    await flush();
+    expect(api.pending).toHaveLength(1);
+
+    api.pending[0]!.reject(new Error("offline"));
+    await flush();
+    expect(session()?.emailAlerts).toBe(true);
+
+    set(false);
+    await flush();
+    expect(api.pending).toHaveLength(2);
   });
 
   it("an answer that arrives after sign-out does not sign the account back in", async () => {

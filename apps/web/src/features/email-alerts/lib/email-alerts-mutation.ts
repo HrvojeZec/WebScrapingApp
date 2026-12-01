@@ -4,7 +4,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { updatePreferences } from "@/entities/user/api/auth.api";
 import { userKeys } from "@/entities/user/api/query-keys";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
-import { EMAIL_ALERTS_NOTICES, EMAIL_ALERTS_WRITE_SCOPE } from "../model/constants";
+import { EMAIL_ALERTS_NOTICES, EMAIL_ALERTS_WRITE_KEY } from "../model/constants";
 
 type Snapshot = { previous: UserDto | null | undefined };
 
@@ -17,7 +17,7 @@ const sameAccount = (current: UserDto | null | undefined, id: string) =>
  * and a failure moves it back and says why.
  */
 export const emailAlertsMutation = (queryClient: QueryClient) => ({
-  scope: EMAIL_ALERTS_WRITE_SCOPE,
+  mutationKey: EMAIL_ALERTS_WRITE_KEY,
   mutationFn: (emailAlerts: boolean) => updatePreferences({ emailAlerts }),
   onMutate: async (emailAlerts: boolean): Promise<Snapshot> => {
     await queryClient.cancelQueries({ queryKey: userKeys.session });
@@ -49,3 +49,15 @@ export const emailAlertsMutation = (queryClient: QueryClient) => ({
     });
   },
 });
+
+/**
+ * Sends a change only when none is pending. Each write's snapshot is then the saved value, not the
+ * previous click's optimistic one, so a failure never leaves the switch showing what the server
+ * does not hold. The switch is controlled, so an ignored click does not move it.
+ */
+export const setEmailAlertsUnlessSaving =
+  (queryClient: QueryClient, mutate: (emailAlerts: boolean) => void) =>
+  (emailAlerts: boolean): void => {
+    if (queryClient.isMutating({ mutationKey: EMAIL_ALERTS_WRITE_KEY }) > 0) return;
+    mutate(emailAlerts);
+  };
