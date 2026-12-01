@@ -13,4 +13,10 @@ export const API_ROUTES = {
   suggestions: `${API}/suggestions`,
   scrapes: `${API}/scrapes`,
   scrape: (id: string) => `${API}/scrapes/${encodeURIComponent(id)}`,
+  auth: {
+    me: `${API}/auth/me`,
+    login: `${API}/auth/login`,
+    register: `${API}/auth/register`,
+    logout: `${API}/auth/logout`,
+  },
 } as const;

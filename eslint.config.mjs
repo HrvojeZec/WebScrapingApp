@@ -16,6 +16,7 @@ const ENTITY_DEPS = {
   product: [],
   "scrape-job": ["store"],
   store: [],
+  user: [],
 };
 
 const WEB_SRC = "apps/web/src";
