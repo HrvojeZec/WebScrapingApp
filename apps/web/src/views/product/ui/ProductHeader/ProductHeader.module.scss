@@ -56,20 +56,9 @@
   font-weight: 600;
 }
 
-.realSale,
-.inflated {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--ss-space-step) * 1.5);
-  font-weight: 600;
-}
-
-.realSale {
-  color: var(--ss-color-drop-text);
-}
-
-.inflated {
-  color: var(--ss-color-rise);
+.reference {
+  color: var(--ss-color-muted);
+  font-size: var(--ss-font-size-sm);
 }
 
 .unavailable {

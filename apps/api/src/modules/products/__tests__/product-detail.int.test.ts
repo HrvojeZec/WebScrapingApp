@@ -61,7 +61,7 @@ describe("GET /api/products/:id", () => {
     expect(body.insight).toEqual({
       lowest30dCents: 8_000,
       historySince: daysAgo(40),
-      inflatedDiscount: true,
+      saleCheck: { inflated: true, referencePriceCents: 8_000, realDiscountPercent: 0 },
     });
   });
 
@@ -181,7 +181,7 @@ describe("GET /api/products/:id", () => {
     await insertPoints(old._id, NOW, [{ daysAgo: 60, priceCents: 9_000 }]);
     const body = await detail(old.id as string);
     expect(body.product.available).toBe(false);
-    expect(body.insight).toMatchObject({ lowest30dCents: 9_000, inflatedDiscount: null });
+    expect(body.insight).toMatchObject({ lowest30dCents: 9_000, saleCheck: null });
   });
 
   test("a product of a disabled store and an unknown id give 404", async () => {

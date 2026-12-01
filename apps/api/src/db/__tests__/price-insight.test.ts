@@ -12,28 +12,70 @@ function point(days: number, priceCents: number, regularPriceCents: number | nul
   return { priceCents, regularPriceCents, observedAt: daysAgo(days) } satisfies PriceSample;
 }
 
-describe("priceInsight", () => {
-  test("a sale from a price that held for 60 days is not inflated", () => {
-    const points = [point(60, 10_000), point(0, 8_000, 10_000)];
-    expect(priceInsight(points, NOW).inflatedDiscount).toBe(false);
+describe("priceInsight saleCheck", () => {
+  test("a sale from a price that held for 60 days is real", () => {
+    const points = [point(60, 100_000), point(0, 89_900, 100_000)];
+    expect(priceInsight(points, NOW).saleCheck).toEqual({
+      inflated: false,
+      referencePriceCents: 100_000,
+      realDiscountPercent: 10,
+    });
   });
 
   test("a sale from a price raised shortly before it is inflated", () => {
-    const points = [point(50, 8_000), point(10, 10_000), point(0, 8_000, 10_000)];
-    expect(priceInsight(points, NOW).inflatedDiscount).toBe(true);
+    const points = [point(70, 89_900), point(10, 110_000), point(0, 89_900, 110_000)];
+    expect(priceInsight(points, NOW).saleCheck).toEqual({
+      inflated: true,
+      referencePriceCents: 89_900,
+      realDiscountPercent: 0,
+    });
   });
 
-  test("a sale with no price before it gives no verdict", () => {
-    const points = [point(20, 8_000, 10_000), point(5, 7_500, 10_000)];
-    expect(priceInsight(points, NOW).inflatedDiscount).toBeNull();
+  test("a sale below the raised price's low still says inflated and gives the real discount", () => {
+    const points = [point(70, 89_900), point(10, 110_000), point(0, 80_000, 110_000)];
+    expect(priceInsight(points, NOW).saleCheck).toEqual({
+      inflated: true,
+      referencePriceCents: 89_900,
+      realDiscountPercent: 11,
+    });
+  });
+
+  test("the reference is the lowest price of the 30 days before the sale, not of the whole history", () => {
+    const points = [point(90, 50_000), point(45, 100_000), point(5, 90_000, 100_000)];
+    expect(priceInsight(points, NOW).saleCheck).toEqual({
+      inflated: false,
+      referencePriceCents: 100_000,
+      realDiscountPercent: 10,
+    });
+  });
+
+  test("only 10 days of history before the sale give no verdict", () => {
+    const points = [point(20, 100_000), point(10, 89_900, 100_000)];
+    expect(priceInsight(points, NOW).saleCheck).toBeNull();
+  });
+
+  test("exactly 30 days of history before the sale give a verdict", () => {
+    const points = [point(40, 100_000), point(10, 89_900, 100_000)];
+    expect(priceInsight(points, NOW).saleCheck).toEqual({
+      inflated: false,
+      referencePriceCents: 100_000,
+      realDiscountPercent: 10,
+    });
+  });
+
+  test("a product on sale since its first point gives no verdict", () => {
+    const points = [point(60, 80_000, 100_000), point(5, 75_000, 100_000)];
+    expect(priceInsight(points, NOW).saleCheck).toBeNull();
   });
 
   test("a current price that is not a sale gives no verdict", () => {
-    const points = [point(20, 8_000, 10_000), point(5, 9_000)];
-    expect(priceInsight(points, NOW).inflatedDiscount).toBeNull();
-    expect(priceInsight([point(5, 9_000, 9_000)], NOW).inflatedDiscount).toBeNull();
+    const points = [point(60, 80_000, 100_000), point(5, 90_000)];
+    expect(priceInsight(points, NOW).saleCheck).toBeNull();
+    expect(priceInsight([point(60, 90_000, 90_000)], NOW).saleCheck).toBeNull();
   });
+});
 
+describe("priceInsight lowest30dCents", () => {
   test("the lowest price counts the price still valid at the start of the window", () => {
     const points = [point(40, 7_000), point(10, 9_000)];
     expect(priceInsight(points, NOW).lowest30dCents).toBe(7_000);
@@ -49,7 +91,7 @@ describe("priceInsight", () => {
     expect(priceInsight(points, NOW)).toEqual({
       lowest30dCents: 8_500,
       historySince: daysAgo(10),
-      inflatedDiscount: null,
+      saleCheck: null,
     });
   });
 

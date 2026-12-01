@@ -20,6 +20,7 @@ const ALL_DEALS = ROUTES.searchWith({ discounted: true, sort: "discount" });
 /** Today's biggest discounts on the home page, real sales first. */
 export function DealsRow() {
   const deals = useDeals();
+  const reserveSaleLine = deals.data?.items.some((deal) => deal.saleCheck !== null) ?? false;
 
   return (
     <section className={classes.section} aria-labelledby="deals-heading">
@@ -41,13 +42,15 @@ export function DealsRow() {
         ) : (
           <SimpleGrid cols={UI.productGridColumns} className={classes.grid}>
             {deals.data
-              ? deals.data.items.map(({ product }) => {
+              ? deals.data.items.map(({ product, saleCheck }) => {
                   const discount = shownDiscount(product.discountPercent);
                   return (
                     <ProductCard
                       key={product.id}
                       product={product}
                       action={<WishlistButton product={product} />}
+                      saleCheck={saleCheck}
+                      reserveSaleLine={reserveSaleLine}
                       badge={
                         discount !== null && (
                           // The price tag says the discount to screen readers already

@@ -12,7 +12,7 @@ const daysAgo = (days: number) => new Date(now.getTime() - days * DAY_MS).toISOS
 const insight = (historySince: string): PriceInsightDto => ({
   lowest30dCents: 99900,
   historySince,
-  inflatedDiscount: null,
+  saleCheck: null,
 });
 
 describe("priceHistoryNote", () => {

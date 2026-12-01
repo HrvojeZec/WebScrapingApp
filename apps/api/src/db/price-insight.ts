@@ -1,4 +1,5 @@
 import { LIMITS } from "@storeseeker/shared";
+import { discountPercent } from "./discount";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WINDOW_MS = LIMITS.lowestPriceWindowDays * DAY_MS;
@@ -9,11 +10,18 @@ export type PriceSample = {
   observedAt: Date;
 };
 
+/** A sale judged against the lowest price of the 30 days before it (the EU Omnibus rule). */
+export type SaleCheck = {
+  /** The shop's regular price is above the lowest price of the 30 days before the sale */
+  inflated: boolean;
+  referencePriceCents: number;
+  realDiscountPercent: number;
+};
+
 export type PriceInsight = {
   lowest30dCents: number;
   historySince: Date;
-  /** null when the price is not a sale, or when there is no price from before the sale. */
-  inflatedDiscount: boolean | null;
+  saleCheck: SaleCheck | null;
 };
 
 function isSale(point: PriceSample): boolean {
@@ -33,28 +41,36 @@ function lowestInWindow(points: PriceSample[], end: Date): number {
   return lowest;
 }
 
+/**
+ * points: ascending by observedAt; the last one is the current price. Null unless the current
+ * price is a sale and the history starts at least 30 days before the sale did: with less, the
+ * lowest price before it is not known, and no verdict beats a wrong one.
+ */
+export function saleCheck(points: PriceSample[]): SaleCheck | null {
+  const current = points.at(-1);
+  if (current === undefined || !isSale(current)) return null;
+
+  let saleStart = points.length - 1;
+  while (saleStart > 0 && isSale(points[saleStart - 1]!)) saleStart -= 1;
+  const startedAt = points[saleStart]!.observedAt;
+  if (startedAt.getTime() - points[0]!.observedAt.getTime() < WINDOW_MS) return null;
+
+  const referencePriceCents = lowestInWindow(points.slice(0, saleStart), startedAt);
+  return {
+    inflated: current.regularPriceCents! > referencePriceCents,
+    referencePriceCents,
+    realDiscountPercent: discountPercent(current.priceCents, referencePriceCents),
+  };
+}
+
 /** points: ascending by observedAt, at least one; the last one is the current price. */
 export function priceInsight(points: PriceSample[], now: Date): PriceInsight {
   const first = points[0];
-  const current = points.at(-1);
-  if (first === undefined || current === undefined) {
-    throw new Error("priceInsight needs at least one price point");
-  }
-
-  let inflatedDiscount: boolean | null = null;
-  if (isSale(current)) {
-    let saleStart = points.length - 1;
-    while (saleStart > 0 && isSale(points[saleStart - 1]!)) saleStart -= 1;
-    const beforeSale = points.slice(0, saleStart);
-    if (beforeSale.length > 0) {
-      const lowestBefore = lowestInWindow(beforeSale, points[saleStart]!.observedAt);
-      inflatedDiscount = current.regularPriceCents! > lowestBefore;
-    }
-  }
+  if (first === undefined) throw new Error("priceInsight needs at least one price point");
 
   return {
     lowest30dCents: lowestInWindow(points, now),
     historySince: first.observedAt,
-    inflatedDiscount,
+    saleCheck: saleCheck(points),
   };
 }

@@ -24,15 +24,16 @@ const page = (...items: ProductDto[]): ProductsPageDto => ({
   page: 1,
   pageSize: 24,
   facets: { stores: [], categories: [] },
+  saleChecks: {},
 });
 
 const deals = (...items: ProductDto[]): DealsDto => ({
-  items: items.map((item) => ({ product: item, inflatedDiscount: null })),
+  items: items.map((item) => ({ product: item, saleCheck: null })),
 });
 
 const detail = (main: ProductDto, same: ProductDto[] = []): ProductDetailDto => ({
   product: main,
-  insight: { lowest30dCents: 99900, historySince: "2026-11-01T00:00:00Z", inflatedDiscount: null },
+  insight: { lowest30dCents: 99900, historySince: "2026-11-01T00:00:00Z", saleCheck: null },
   sameProducts: same,
   similarProducts: [],
 });

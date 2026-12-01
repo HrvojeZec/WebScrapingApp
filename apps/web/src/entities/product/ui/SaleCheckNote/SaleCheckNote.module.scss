@@ -1,0 +1,30 @@
+// The icon sits in the line of text, so a wrapped label uses the card's whole width
+.note {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.card {
+  font-size: var(--ss-font-size-xs);
+}
+
+.page {
+  font-size: var(--ss-font-size-md);
+}
+
+.real {
+  color: var(--ss-color-drop-text);
+}
+
+.inflated {
+  color: var(--ss-color-rise);
+}
+
+.icon {
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: 0.3em;
+  vertical-align: -0.25em;
+}
