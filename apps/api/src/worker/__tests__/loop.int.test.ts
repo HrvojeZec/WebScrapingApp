@@ -1,14 +1,17 @@
+import { Types } from "mongoose";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { ScheduleState } from "../../db/models/schedule-state";
 import { WorkerStatus } from "../../db/models/worker-status";
+import { Product } from "../../db/models/product";
 import { ScrapeJob } from "../../db/models/scrape-job";
 import { Store } from "../../db/models/store";
 import { createLogger } from "../../http/logger";
 import { systemClock } from "../../scraping/http/clock";
+import { insertProduct, insertWishlistItem } from "../../test/factories";
 import { connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../test/mongo";
 import { startWorker } from "../loop";
-import { enqueueCategoriesJob } from "../queue";
-import { CRAWL_HOURS, latestSlot } from "../schedule";
+import { enqueueCategoriesJob, enqueueProductsJob } from "../queue";
+import { SCHEDULE_HOURS, latestSlot } from "../schedule";
 import { fakeAdapter, fakeSource, pageUrl } from "./fakes";
 
 async function waitFor(check: () => Promise<boolean>, timeoutMs = 5_000) {
@@ -32,7 +35,7 @@ describe("startWorker", () => {
     // The current slot is taken, so the loop adds no scheduled job of its own
     await ScheduleState.create({
       _id: "categories",
-      lastSlotAt: latestSlot(new Date(), CRAWL_HOURS),
+      lastSlotAt: latestSlot(new Date(), SCHEDULE_HOURS.categories),
     });
     const job = await enqueueCategoriesJob({
       source: "request",
@@ -90,5 +93,37 @@ describe("startWorker", () => {
       spy.mockRestore();
     }
     expect(writes).toBeGreaterThanOrEqual(4);
+  });
+
+  test("stop() in the middle of a wishlist job puts it back in the queue", async () => {
+    await ScrapeJob.deleteMany({});
+    // Both current slots are taken, so the loop adds no scheduled job of its own
+    await ScheduleState.updateOne(
+      { _id: "products" },
+      { $set: { lastSlotAt: latestSlot(new Date(), SCHEDULE_HOURS.products) } },
+      { upsert: true },
+    );
+    const product = await insertProduct({ title: "TV", storeSlug: "harveynorman" });
+    await insertWishlistItem(new Types.ObjectId(), product._id);
+    const job = await enqueueProductsJob({ source: "schedule", now: new Date() });
+
+    const { source } = fakeSource({ [product.url]: "hang" });
+    const worker = startWorker({
+      sources: { http: source },
+      adapters: { harveynorman: fakeAdapter({}) },
+      clock: systemClock,
+      pollMs: 10,
+      logger: createLogger("silent"),
+    });
+
+    await waitFor(async () => (await ScrapeJob.findById(job!._id).lean())?.status === "running");
+    await worker.stop();
+
+    const requeued = await ScrapeJob.findById(job!._id).lean();
+    expect(requeued?.status).toBe("queued");
+    expect(requeued?.perStore[0]).toMatchObject({ status: "pending", pages: 0 });
+    expect(await Product.findById(product._id, { priceCheckedAt: 1 }).lean()).not.toHaveProperty(
+      "priceCheckedAt",
+    );
   });
 });

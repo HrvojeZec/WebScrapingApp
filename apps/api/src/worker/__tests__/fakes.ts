@@ -20,8 +20,12 @@ export function product(externalId: string, priceCents = 10_000): ParsedProduct 
 
 /** A listing page as the fake adapter reads it: the "HTML" is this object as JSON. */
 export type FakeListing = { items: ParsedProduct[]; next: string | null };
-/** What the fake source answers for a URL: a page, a failed outcome, or a request that never ends. */
-export type FakeAnswer = FakeListing | Exclude<FetchOutcome, { kind: "ok" }> | "hang";
+/**
+ * What the fake source answers for a URL: a listing or product page (null is a page that is not
+ * a product page), a failed outcome, or a request that never ends.
+ */
+export type FakeAnswer =
+  FakeListing | ProductPage | null | Exclude<FetchOutcome, { kind: "ok" }> | "hang";
 
 /** Fields that differ between the http and the browser adapter, plus the page limit. */
 export type FakeAdapterExtra =
@@ -69,7 +73,7 @@ export function fakeSource(answers: Record<string, FakeAnswer>) {
           signal?.addEventListener("abort", () => reject(signal.reason), { once: true });
         });
       }
-      if ("kind" in answer) return Promise.resolve(answer);
+      if (answer !== null && "kind" in answer) return Promise.resolve(answer);
       return Promise.resolve({ kind: "ok", status: 200, url, html: JSON.stringify(answer) });
     },
   };

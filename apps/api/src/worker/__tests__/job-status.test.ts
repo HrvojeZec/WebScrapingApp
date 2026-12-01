@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { CrawlStatus, StoreJobStatus } from "@storeseeker/shared";
-import { jobStatusFrom, storeStatusFrom } from "../job-status";
+import type { CrawlStatus, ProductCheckStatus, StoreJobStatus } from "@storeseeker/shared";
+import { jobStatusFrom, storeStatusFrom, storeStatusFromChecks } from "../job-status";
 
 describe("storeStatusFrom", () => {
   test.each<[CrawlStatus[], CrawlStatus]>([
@@ -27,5 +27,21 @@ describe("jobStatusFrom", () => {
     [[], "failed"],
   ])("%j gives %s", (perStore, expected) => {
     expect(jobStatusFrom(perStore)).toBe(expected);
+  });
+});
+
+describe("storeStatusFromChecks", () => {
+  test.each<[ProductCheckStatus[], CrawlStatus]>([
+    // A shop whose wishlisted products were all left for the next job has nothing to fail
+    [[], "ok"],
+    [["ok", "gone", "skipped"], "ok"],
+    [["skipped"], "ok"],
+    [["ok", "error"], "partial"],
+    [["gone", "blocked"], "partial"],
+    [["skipped", "blocked"], "blocked"],
+    [["error", "blocked"], "blocked"],
+    [["error"], "error"],
+  ])("%j gives %s", (checks, expected) => {
+    expect(storeStatusFromChecks(checks)).toBe(expected);
   });
 });

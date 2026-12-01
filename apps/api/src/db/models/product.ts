@@ -26,6 +26,8 @@ const productSchema = new Schema({
   priceChangedAt: { type: Date },
   firstSeenAt: { type: Date, required: true },
   lastSeenAt: { type: Date, required: true },
+  // The wishlist job checks the longest unchecked products first
+  priceCheckedAt: { type: Date },
 });
 
 productSchema.index({ storeSlug: 1, externalId: 1 }, { unique: true });

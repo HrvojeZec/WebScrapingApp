@@ -142,6 +142,22 @@ describe("scrape jobs API", () => {
       expect(all.body.job.queuePosition).toBe(1);
     });
 
+    test("a queued wishlist job does not cover a request, which goes ahead of it", async () => {
+      await addShop();
+      const wishlistJob = await ScrapeJob.create({
+        kind: "products",
+        source: "schedule",
+        priority: 1,
+        status: "queued",
+        perStore: [{ storeSlug: "harveynorman", status: "pending" }],
+        createdAt: minutesAgo(5),
+      });
+      const res = await request(buildApp()).post("/api/scrapes").send({});
+      expect(res.status).toBe(202);
+      expect(res.body.job).toMatchObject({ kind: "categories", queuePosition: 0 });
+      expect(res.body.job.id).not.toBe(wishlistJob.id);
+    });
+
     test("categories crawled 10 minutes ago are fresh and queue nothing", async () => {
       await addShop();
       await addRuns(minutesAgo(10));

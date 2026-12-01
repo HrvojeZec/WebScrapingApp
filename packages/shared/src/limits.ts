@@ -12,6 +12,8 @@ export const LIMITS = {
   refreshesPerIpPerHour: 3,
   wishlistMax: 20,
   priceChecksPerDay: 2,
+  // Product pages one wishlist job may request; the longest unchecked go first
+  priceCheckProductsMax: 200,
   passwordMinLength: 8,
   // bcrypt reads only the first 72 bytes
   passwordMaxBytes: 72,
