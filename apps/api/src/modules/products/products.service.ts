@@ -8,11 +8,12 @@ import {
   type ProductSort,
   type ProductsPageDto,
   type ProductsQuery,
+  type SaleCheckDto,
   type StoreSlug,
 } from "@storeseeker/shared";
 import { PricePoint } from "../../db/models/price-point";
 import { Product, type ProductFields } from "../../db/models/product";
-import { priceInsight, type PriceSample } from "../../db/price-insight";
+import { priceInsight, saleCheck, type PriceSample } from "../../db/price-insight";
 import { SIMILAR_CANDIDATES_MAX, SIMILARITY_MIN, titleSimilarity } from "../../db/product-identity";
 import { notFound } from "../../http/errors";
 import { enabledStores } from "../stores/stores.service";
@@ -95,8 +96,9 @@ export async function searchProducts(query: ProductsQuery): Promise<ProductsPage
     },
   ]);
 
+  const items = result?.items ?? [];
   return {
-    items: (result?.items ?? []).map((product) => toProductDto(product, stores)),
+    items: items.map((product) => toProductDto(product, stores)),
     total: result?.total[0]?.count ?? 0,
     page: query.page,
     pageSize: query.pageSize,
@@ -104,7 +106,25 @@ export async function searchProducts(query: ProductsQuery): Promise<ProductsPage
       stores: toFacets(result?.stores ?? []),
       categories: toFacets(result?.categories ?? []),
     },
+    saleChecks: await saleChecksOf(items),
   };
+}
+
+/** Verdicts of the products on sale, from one query of their price points. */
+async function saleChecksOf(products: LeanProduct[]): Promise<Record<string, SaleCheckDto>> {
+  const onSale = products.filter(
+    (product) =>
+      product.regularPriceCents != null && product.regularPriceCents > product.priceCents,
+  );
+  if (onSale.length === 0) return {};
+  const points = await pointsByProduct(onSale.map((product) => product._id));
+  const checks: Record<string, SaleCheckDto> = {};
+  for (const product of onSale) {
+    const id = product._id.toHexString();
+    const check = saleCheck(samplesOf(product, points.get(id)));
+    if (check) checks[id] = check;
+  }
+  return checks;
 }
 
 /** Ascending price points of each product, as priceInsight takes them. */
@@ -205,7 +225,7 @@ export async function productDetail(id: string, now: Date): Promise<ProductDetai
     insight: {
       lowest30dCents: insight.lowest30dCents,
       historySince: insight.historySince.toISOString(),
-      inflatedDiscount: insight.inflatedDiscount,
+      saleCheck: insight.saleCheck,
     },
     sameProducts: same.map((item) => toProductDto(item, stores)),
     similarProducts: similar.map((item) => toProductDto(item, stores)),

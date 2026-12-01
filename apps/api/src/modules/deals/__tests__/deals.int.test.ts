@@ -25,7 +25,8 @@ async function deals(query = ""): Promise<string[]> {
   const res = await request(app).get(`/api/deals${query}`);
   expect(res.status).toBe(200);
   return (res.body as DealsDto).items.map(
-    (deal) => `${deal.product.title} ${deal.product.discountPercent}% ${deal.inflatedDiscount}`,
+    (deal) =>
+      `${deal.product.title} ${deal.product.discountPercent}% ${deal.saleCheck?.inflated ?? null}`,
   );
 }
 
@@ -90,6 +91,23 @@ describe("GET /api/deals", () => {
       priceCents: 7_500,
       regularPriceCents: 10_000,
     });
+  });
+
+  test("each deal carries its sale check", async () => {
+    const res = await request(app).get("/api/deals?limit=1");
+    expect((res.body as DealsDto).items[0]?.saleCheck).toEqual({
+      inflated: false,
+      referencePriceCents: 10_000,
+      realDiscountPercent: 25,
+    });
+  });
+
+  test("a sale with only 10 days of history before it has no verdict", async () => {
+    await insertWithHistory({ title: "Short", priceCents: 9_000, regularPriceCents: 10_000 }, [
+      { daysAgo: 20, priceCents: 10_000 },
+      { daysAgo: 10, priceCents: 9_000, regularPriceCents: 10_000 },
+    ]);
+    expect(await deals()).toContain("Short 10% null");
   });
 
   test("limit=25 gives 400", async () => {

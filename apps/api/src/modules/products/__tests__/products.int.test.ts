@@ -1,8 +1,10 @@
 import request from "supertest";
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { ProductDto, ProductsPageDto } from "@storeseeker/shared";
+import { PricePoint } from "../../../db/models/price-point";
+import { Product } from "../../../db/models/product";
 import { createTestApp } from "../../../test/app";
-import { insertProduct, insertStore } from "../../../test/factories";
+import { insertPoints, insertProduct, insertStore } from "../../../test/factories";
 import { clearDatabase, connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../../test/mongo";
 
 const app = createTestApp();
@@ -224,4 +226,52 @@ describe("GET /api/products", () => {
       expect(res.body.error.message).toMatch(/[A-ZČĆŠŽĐ]/);
     },
   );
+});
+
+describe("GET /api/products saleChecks", () => {
+  const NOW = new Date("2026-11-25T12:00:00Z");
+
+  beforeAll(connectMemoryMongoDB);
+  afterAll(disconnectMemoryMongoDB);
+  beforeEach(async () => {
+    await clearDatabase();
+    await insertCatalog();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test("discounted=true gives a verdict only to sales with 30 days of history before them", async () => {
+    const galaxa = await Product.findOne({
+      title: "Nordtek Galaxa 5",
+      storeSlug: "demo-a",
+    }).orFail();
+    await insertPoints(galaxa._id, NOW, [
+      { daysAgo: 60, priceCents: 40_000 },
+      { daysAgo: 0, priceCents: 30_000, regularPriceCents: 40_000 },
+    ]);
+    // Book 5 has no history before its sale, so it gets no verdict and no key
+    const page = await search("discounted=true");
+    expect(titles(page)).toEqual(["Nordtek Book 5", "Nordtek Galaxa 5"]);
+    expect(page.saleChecks).toEqual({
+      [galaxa.id as string]: {
+        inflated: false,
+        referencePriceCents: 40_000,
+        realDiscountPercent: 25,
+      },
+    });
+  });
+
+  test("reads the price points of a page in one query", async () => {
+    const find = vi.spyOn(PricePoint, "find");
+    await search("discounted=true");
+    expect(find).toHaveBeenCalledTimes(1);
+  });
+
+  test("a page with no sale has no verdicts and reads no price points", async () => {
+    const find = vi.spyOn(PricePoint, "find");
+    const page = await search("q=slusalice");
+    expect(page.saleChecks).toEqual({});
+    expect(find).not.toHaveBeenCalled();
+  });
 });
