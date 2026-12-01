@@ -30,5 +30,6 @@ export const API_ROUTES = {
     forgot: `${API}/auth/forgot`,
     reset: `${API}/auth/reset`,
     delete: `${API}/auth/delete`,
+    preferences: `${API}/auth/preferences`,
   },
 } as const;

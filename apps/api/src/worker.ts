@@ -1,9 +1,12 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import { env } from "./config";
+import { loadWorkerEnv } from "./config/env";
+import { loadOrExit } from "./config/load-or-exit";
 import { Meta } from "./db/models/meta";
 import { ensureStores } from "./db/stores";
+import { createMailer } from "./email/create-mailer";
 import { createLogger } from "./http/logger";
+import { sendPriceDropDigests } from "./modules/notifications/digest";
 import { createPriceDropNotifications } from "./modules/notifications/price-drops";
 import { systemClock } from "./scraping/http/clock";
 import { createBrowserSource } from "./scraping/browser/browser-source";
@@ -14,6 +17,8 @@ import { SHOP_ADAPTERS } from "./scraping/shops/registry";
 import { startWorker } from "./worker/loop";
 import { requeueRunningJobs } from "./worker/queue";
 
+// The worker emails the price-drop digest, so it reads the email variables too (no JWT_SECRET)
+const env = loadOrExit(() => loadWorkerEnv());
 const logger = createLogger(env.LOG_LEVEL);
 
 // The only process that requests shop pages; it runs on one home machine (design 4b)
@@ -27,6 +32,9 @@ async function main() {
     process.exitCode = 1;
     return;
   }
+
+  const mailer = createMailer(env, logger);
+  logger.info({ transport: mailer.transport }, "email transport");
 
   await ensureStores();
   const requeued = await requeueRunningJobs();
@@ -45,6 +53,12 @@ async function main() {
       const created = await createPriceDropNotifications(now);
       // A count only: whose wishlist it was stays out of the log
       logger.info({ notifications: created.length }, "price drop notifications created");
+      const emails = await sendPriceDropDigests(created, {
+        mailer,
+        clientUrl: env.CLIENT_URL,
+        logger,
+      });
+      if (created.length > 0) logger.info({ emails }, "price drop digests sent");
     },
   });
   logger.info("worker started");

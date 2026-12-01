@@ -10,7 +10,8 @@ export const PRIVACY_TEXT = {
   demoNote:
     "StoreSeeker je lokalni demo projekt otvorenog koda, a ne javna usluga. Podatke drži onaj tko ga pokrene, u svojoj bazi; autor projekta ih ne vidi.",
   storedHeading: "Što spremamo",
-  storedEmail: "E-mail adresu računa i vrijeme kad je potvrđena.",
+  storedEmail:
+    "E-mail adresu računa, vrijeme kad je potvrđena i jesu li uključene obavijesti e-mailom.",
   storedPassword: "Lozinku samo kao bcrypt hash. Samu lozinku nigdje ne spremamo ni ne zapisujemo.",
   storedWishlist:
     "Listu želja: proizvode, datum dodavanja, ciljnu cijenu, cijenu u trenutku spremanja i cijenu iz zadnje obavijesti.",
@@ -30,9 +31,10 @@ export const PRIVACY_TEXT = {
   cookiesRecent:
     "Nedavne pretrage pamti samo tvoj preglednik (localStorage) i one nikad ne odlaze na poslužitelj.",
   emailHeading: "E-mail",
-  emailWhat: "Šaljemo samo poruke o računu: potvrdu adrese i poveznicu za novu lozinku.",
+  emailWhat:
+    "Šaljemo poruke o računu (potvrdu adrese i poveznicu za novu lozinku) i, dok su na stranici računa uključene obavijesti e-mailom, jedan sažetak nakon provjere liste želja kad padne cijena. Sažetak ide samo na potvrđenu adresu.",
   emailHow:
-    "Kad je na poslužitelju postavljen Gmail, poruke idu preko Googlea. Inače se poveznica samo ispiše u log poslužitelja i e-mail se ne šalje.",
+    "Kad je na poslužitelju postavljen Gmail, poruke idu preko Googlea. Inače se poruka ispiše u log poslužitelja, bez adrese, i e-mail se ne šalje.",
   deleteHeading: "Brisanje",
   deleteText:
     "Račun brišeš na stranici računa, uz lozinku. Brisanje je odmah i obuhvaća sve: račun, listu želja, obavijesti i poveznice iz e-maila. Nakon toga si odjavljen.",

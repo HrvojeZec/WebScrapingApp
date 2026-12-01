@@ -5,12 +5,14 @@ import {
   forgotPasswordBodySchema,
   LIMITS,
   loginBodySchema,
+  preferencesBodySchema,
   registerBodySchema,
   resetPasswordBodySchema,
   tokenBodySchema,
   type DeleteAccountBody,
   type ForgotPasswordBody,
   type LoginBody,
+  type PreferencesBody,
   type RegisterBody,
   type ResetPasswordBody,
   type SessionDto,
@@ -185,6 +187,20 @@ export function createAuthRouter({
     const body: UserResponse = { user: toUserDto(user) };
     res.json(body);
   });
+
+  router.patch(
+    "/auth/preferences",
+    sessions.requireUser,
+    validate({ body: preferencesBodySchema }),
+    async (_req, res) => {
+      const user = sessionUser(res);
+      const { emailAlerts } = res.locals.body as PreferencesBody;
+      user.emailAlerts = emailAlerts;
+      await user.save();
+      const body: UserResponse = { user: toUserDto(user) };
+      res.json(body);
+    },
+  );
 
   router.post(
     "/auth/delete",
