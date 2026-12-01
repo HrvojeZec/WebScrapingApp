@@ -1,4 +1,4 @@
-import { REPOSITORY_URL } from "@storeseeker/shared";
+import { LIMITS, REPOSITORY_URL } from "@storeseeker/shared";
 
 /** The issue form a shop fills in to have its data removed (.github/ISSUE_TEMPLATE) */
 export const REMOVAL_REQUEST_URL = `${REPOSITORY_URL}/issues/new?template=data-removal.yml`;
@@ -18,8 +18,7 @@ export const ABOUT_TEXT = {
   rulesRobots:
     "Prije svake stranice provjerava smije li je otvoriti po robots.txt trgovine, koji ponovo čita jednom dnevno.",
   rulesSearch: "Nikad ne otvara stranice pretrage trgovina. Pretraga radi nad našom bazom.",
-  rulesSchedule:
-    "Kategorije obilazi dvaput dnevno, ujutro i navečer, s jednog kućnog računala. Sat kasnije otvara stranicu svakog proizvoda koji je netko stavio na listu želja, jednom bez obzira na to na koliko je lista.",
+  rulesSchedule: `Kategorije obilazi dvaput dnevno, ujutro i navečer, s jednog kućnog računala. Sat kasnije otvara stranice proizvoda s lista želja, najviše ${LIMITS.priceCheckProductsMax} po provjeri, a prvo one koje najdulje nije provjerio. Proizvod s više lista otvara samo jednom.`,
   rulesInterval: "Učitava",
   rulesBrowser:
     "Trgovinu koja cijene prikazuje tek preko JavaScripta otvara u pregledniku bez prozora. On učitava i skripte same stranice, ali ne i slike, fontove ni tuđe servise (analitiku, oglase, chat).",
