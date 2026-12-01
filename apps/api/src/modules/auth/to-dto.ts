@@ -6,6 +6,8 @@ export function toUserDto(user: UserDocument): UserDto {
     id: user.id,
     email: user.email,
     emailVerified: user.emailVerifiedAt != null,
+    // Mongoose fills the default in for accounts made before the field existed
+    emailAlerts: user.emailAlerts,
     createdAt: user.createdAt.toISOString(),
   };
 }

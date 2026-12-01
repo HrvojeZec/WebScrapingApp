@@ -32,6 +32,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for again every 5 minutes and when the tab comes back. It spans the screen on a phone, Esc
   returns the focus to the bell, and rows come in without motion when animations are reduced.
   The target price hint and the privacy page now mention notifications (#35)
+- A price drop email: after each wishlist check the worker sends every user with new
+  notifications one digest, only to a verified address and only while email alerts are on. It
+  lists up to 10 products with the shop, the old and the new price and a link to the product,
+  counts the rest, and links to the account page to turn it off. `PATCH /api/auth/preferences`
+  sets `emailAlerts` (on by default), and the "Obavijesti e-mailom" switch on the account page
+  changes it at once (it moves back with a message if saving fails; an unverified address is told
+  the emails wait for confirmation). The privacy page describes the digest and the setting. The
+  worker now reads the email variables too, and every email has a white background (#36)
 
 ## [0.4.0] - 2026-12-01
 

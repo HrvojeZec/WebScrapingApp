@@ -21,34 +21,47 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(LOG_LEVELS).default("info"),
 });
 
-// Only the API server signs sessions and sends email, so the worker and the scripts need neither
+// The API sends account emails and the worker the price-drop digest; the scripts send none
+const emailFields = {
+  // Unset: smtp when both SMTP variables are set, otherwise log
+  EMAIL_TRANSPORT: z.enum(EMAIL_TRANSPORTS).optional(),
+  SMTP_USER: z.email("must be an email address").optional(),
+  // Google shows app passwords in groups of four; the spaces are not part of it
+  SMTP_APP_PASSWORD: z
+    .string()
+    .transform((value) => value.replace(/\s+/g, ""))
+    .optional(),
+  EMAIL_FROM_NAME: z.string().max(64).default("StoreSeeker"),
+};
+
+function requireSmtpVariables(
+  env: { EMAIL_TRANSPORT?: string; SMTP_USER?: string; SMTP_APP_PASSWORD?: string },
+  ctx: z.RefinementCtx,
+) {
+  if (env.EMAIL_TRANSPORT !== "smtp") return;
+  for (const key of ["SMTP_USER", "SMTP_APP_PASSWORD"] as const) {
+    if (!env[key])
+      ctx.addIssue({ code: "custom", path: [key], message: "is required by EMAIL_TRANSPORT=smtp" });
+  }
+}
+
+// Only the API server signs sessions, so the worker and the scripts need no secret
 export const apiEnvSchema = envSchema
   .extend({
     JWT_SECRET: z.string({ error: "is required" }).min(32, "must be at least 32 characters"),
-    // Unset: smtp when both SMTP variables are set, otherwise log
-    EMAIL_TRANSPORT: z.enum(EMAIL_TRANSPORTS).optional(),
-    SMTP_USER: z.email("must be an email address").optional(),
-    // Google shows app passwords in groups of four; the spaces are not part of it
-    SMTP_APP_PASSWORD: z
-      .string()
-      .transform((value) => value.replace(/\s+/g, ""))
-      .optional(),
-    EMAIL_FROM_NAME: z.string().max(64).default("StoreSeeker"),
+    ...emailFields,
   })
-  .superRefine((env, ctx) => {
-    if (env.EMAIL_TRANSPORT !== "smtp") return;
-    for (const key of ["SMTP_USER", "SMTP_APP_PASSWORD"] as const) {
-      if (!env[key])
-        ctx.addIssue({
-          code: "custom",
-          path: [key],
-          message: "is required by EMAIL_TRANSPORT=smtp",
-        });
-    }
-  });
+  .superRefine(requireSmtpVariables);
+
+export const workerEnvSchema = envSchema.extend(emailFields).superRefine(requireSmtpVariables);
 
 export type Env = z.infer<typeof envSchema>;
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
+export type EmailEnv = Pick<
+  ApiEnv,
+  "EMAIL_TRANSPORT" | "SMTP_USER" | "SMTP_APP_PASSWORD" | "EMAIL_FROM_NAME"
+>;
+export type WorkerEnv = Env & EmailEnv;
 
 function parseEnv<T>(schema: z.ZodType<T>, source: NodeJS.ProcessEnv): T {
   // Empty values (e.g. "MONGODB_URI=" in .env) count as missing, so defaults and "is required" apply
@@ -67,4 +80,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
 
 export function loadApiEnv(source: NodeJS.ProcessEnv = process.env): ApiEnv {
   return parseEnv(apiEnvSchema, source);
+}
+
+export function loadWorkerEnv(source: NodeJS.ProcessEnv = process.env): WorkerEnv {
+  return parseEnv(workerEnvSchema, source);
 }
