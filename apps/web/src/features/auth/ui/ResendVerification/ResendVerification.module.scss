@@ -1,0 +1,15 @@
+.root {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 3);
+  justify-items: start;
+}
+
+.sent {
+  color: var(--ss-color-drop-text);
+  font-weight: 600;
+}
+
+.icon {
+  width: calc(var(--ss-space-step) * 4);
+  height: calc(var(--ss-space-step) * 4);
+}

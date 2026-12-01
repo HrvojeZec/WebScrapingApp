@@ -32,6 +32,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   field. After signing in the page returns to where it started (`?next=`, same-site paths only).
   The header shows "Prijava" for a guest and the address with "Odjava" for an account; signing out
   drops the account's cached data (#30)
+- Account, email verification, password reset and privacy pages on the web: `/racun` (address,
+  account date, verification with "Pošalji novu poveznicu", sign-out and deletion behind a
+  password dialog) sends a guest to sign-in and back, `/potvrda-emaila` confirms the link once,
+  `/zaboravljena-lozinka` always gives the same answer, `/nova-lozinka` signs in with the new
+  password, and a used or broken link offers a new one. `/privatnost` (linked in the footer) says
+  what is stored, what is not, which cookies are set and how to delete everything; its numbers
+  come from the shared limits. The header menu gets "Račun" and sign-in gets "Zaboravljena
+  lozinka?" (#30)
 
 ### Security
 

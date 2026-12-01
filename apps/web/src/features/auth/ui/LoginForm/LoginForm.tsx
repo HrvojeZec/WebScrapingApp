@@ -58,6 +58,9 @@ export function LoginForm({ next }: Props) {
           autoComplete="current-password"
           required
         />
+        <Anchor component={Link} to={ROUTES.forgotPassword} className={classes.forgot}>
+          {AUTH_TEXT.forgotLink}
+        </Anchor>
         <AuthError message={login.isError ? apiErrorMessage(login.error) : null} />
         <Button type="submit" loading={login.isPending} fullWidth>
           {AUTH_TEXT.loginSubmit}
