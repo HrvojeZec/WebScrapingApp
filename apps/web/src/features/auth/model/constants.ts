@@ -17,11 +17,29 @@ export const AUTH_TEXT = {
   showPassword: "Prikaži lozinku",
   login: "Prijava",
   accountMenu: "Račun",
+  account: "Račun",
   logout: "Odjava",
+  forgotLink: "Zaboravljena lozinka?",
+  forgotTitle: "Zaboravljena lozinka",
+  forgotLead: "Upiši adresu računa i poslat ćemo ti poveznicu za novu lozinku.",
+  forgotSubmit: "Pošalji poveznicu",
+  forgotSent:
+    "Ako račun s tom adresom postoji, poslali smo poveznicu za novu lozinku. Vrijedi 1 sat.",
+  backToLogin: "Natrag na prijavu",
+  resetTitle: "Nova lozinka",
+  resetLead: "Nakon spremanja si prijavljen, a ostali preglednici su odjavljeni.",
+  resetSubmit: "Spremi lozinku",
+  newPassword: "Nova lozinka",
+  invalidLink: "Poveznica nije ispravna ili je istekla.",
+  invalidResetLead: "Poveznica za novu lozinku radi jednom i vrijedi 1 sat. Zatraži novu.",
+  requestNewLink: "Zatraži novu poveznicu",
+  resend: "Pošalji novu poveznicu",
+  resendSent: "Poslali smo novu poveznicu. Provjeri e-mail.",
 } as const;
 
 export const AUTH_NOTICES = {
   registered: "Račun je otvoren. Poslali smo ti e-mail za potvrdu adrese.",
   loggedOut: "Odjavljen si.",
   logoutFailed: "Odjava nije uspjela.",
+  passwordReset: "Lozinka je promijenjena. Prijavljen si.",
 } as const;

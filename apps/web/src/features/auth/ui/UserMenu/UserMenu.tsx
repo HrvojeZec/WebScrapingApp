@@ -1,5 +1,5 @@
 import { Button, Menu } from "@mantine/core";
-import { IconChevronDown, IconLogout, IconUserCircle } from "@tabler/icons-react";
+import { IconChevronDown, IconLogout, IconSettings, IconUserCircle } from "@tabler/icons-react";
 import { Link, useLocation } from "react-router";
 import { useCurrentUser } from "@/entities/user/hooks/useCurrentUser";
 import { ROUTES } from "@/shared/constants/routes";
@@ -47,6 +47,13 @@ export function UserMenu() {
       </Menu.Target>
       <Menu.Dropdown>
         <Menu.Label className={classes.menuEmail}>{user.email}</Menu.Label>
+        <Menu.Item
+          component={Link}
+          to={ROUTES.account}
+          leftSection={<IconSettings aria-hidden className={classes.icon} />}
+        >
+          {AUTH_TEXT.account}
+        </Menu.Item>
         <Menu.Item
           leftSection={<IconLogout aria-hidden className={classes.icon} />}
           onClick={() => logout.mutate()}

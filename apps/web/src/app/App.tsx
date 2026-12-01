@@ -1,4 +1,5 @@
-import { RouterProvider } from "react-router";
+// The DOM build passes ReactDOM.flushSync, so `navigate(to, { flushSync: true })` commits at once
+import { RouterProvider } from "react-router/dom";
 import { Providers } from "./providers";
 import { router } from "./router/router";
 

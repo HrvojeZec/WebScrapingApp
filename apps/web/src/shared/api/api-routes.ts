@@ -18,5 +18,10 @@ export const API_ROUTES = {
     login: `${API}/auth/login`,
     register: `${API}/auth/register`,
     logout: `${API}/auth/logout`,
+    verify: `${API}/auth/verify`,
+    verifyResend: `${API}/auth/verify/resend`,
+    forgot: `${API}/auth/forgot`,
+    reset: `${API}/auth/reset`,
+    delete: `${API}/auth/delete`,
   },
 } as const;

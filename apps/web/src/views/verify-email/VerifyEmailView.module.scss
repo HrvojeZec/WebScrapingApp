@@ -1,0 +1,9 @@
+.page {
+  padding-block: calc(var(--ss-space-step) * 10) calc(var(--ss-space-step) * 16);
+}
+
+@media (max-width: 30em) {
+  .page {
+    padding-block: calc(var(--ss-space-step) * 6) calc(var(--ss-space-step) * 10);
+  }
+}

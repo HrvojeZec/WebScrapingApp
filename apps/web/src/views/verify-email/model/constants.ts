@@ -1,0 +1,17 @@
+export const VERIFY_EMAIL_VIEW_TEXT = {
+  documentTitle: "Potvrda adrese",
+  pendingTitle: "Potvrda adrese",
+  pendingLead: "Potvrđujem…",
+  verifiedTitle: "Adresa je potvrđena.",
+  verifiedLead: "Hvala! Račun je spreman za listu želja.",
+  toSearch: "Pretraži proizvode",
+  invalidTitle: "Poveznica nije ispravna ili je istekla.",
+  invalidLeadUnverified: "Poveznica radi jednom i vrijedi 24 sata. Pošalji si novu.",
+  invalidLeadVerified: "Tvoja adresa je već potvrđena, pa ti nova poveznica ne treba.",
+  invalidLeadGuest: "Prijavi se i zatraži novu poveznicu na stranici računa.",
+  toLogin: "Prijavi se",
+  toAccount: "Na račun",
+  failedTitle: "Potvrda nije uspjela",
+  retry: "Pokušaj ponovo",
+  home: "Na početnu",
+} as const;
