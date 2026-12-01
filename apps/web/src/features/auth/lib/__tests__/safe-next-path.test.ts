@@ -21,6 +21,10 @@ describe("safeNextPath", () => {
     "pretraga",
     // Browsers drop tabs and newlines from URLs, which would turn this into //evil.example
     "/\t/evil.example",
+    // Dot segments pass the raw checks, and the parser then turns them into //evil.example
+    "/.//evil.example",
+    "/a/..//evil.example",
+    "/%2e//evil.example",
   ])("goes home instead of leaving the site for %j", (next) => {
     expect(safeNextPath(next)).toBe(ROUTES.home);
   });
@@ -28,6 +32,11 @@ describe("safeNextPath", () => {
   it("goes home instead of back to the sign-in pages", () => {
     expect(safeNextPath("/prijava?next=/x")).toBe(ROUTES.home);
     expect(safeNextPath("/registracija")).toBe(ROUTES.home);
+  });
+
+  it("knows the sign-in pages however the router matches them", () => {
+    expect(safeNextPath("/prijava/")).toBe(ROUTES.home);
+    expect(safeNextPath("/Registracija")).toBe(ROUTES.home);
   });
 });
 
@@ -43,5 +52,8 @@ describe("returnPathFrom", () => {
       returnPathFrom({ pathname: "/registracija", search: "?next=%2Fproizvod%2Fa", hash: "" }),
     ).toBe("/proizvod/a");
     expect(returnPathFrom({ pathname: "/prijava", search: "", hash: "" })).toBe(ROUTES.home);
+    expect(returnPathFrom({ pathname: "/Prijava/", search: "?next=%2Fpretraga", hash: "" })).toBe(
+      "/pretraga",
+    );
   });
 });
