@@ -26,6 +26,7 @@ const DERIVED = [
   "priceChangedAt",
   "firstSeenAt",
   "lastSeenAt",
+  "priceCheckedAt", // when the wishlist job last read the product's own page
 ];
 
 describe("Product schema", () => {

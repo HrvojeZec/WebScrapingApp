@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { CRAWL_HOURS, latestSlot } from "../schedule";
+import { LIMITS } from "@storeseeker/shared";
+import { SCHEDULE_HOURS, latestSlot } from "../schedule";
 
 describe("latestSlot", () => {
   test.each([
@@ -9,6 +10,12 @@ describe("latestSlot", () => {
     // The day clocks move forward: the slot is still 7:00 local time
     [new Date(2026, 2, 29, 8, 0), new Date(2026, 2, 29, 7, 0)],
   ])("%s gives %s", (now, expected) => {
-    expect(latestSlot(now, CRAWL_HOURS)).toEqual(expected);
+    expect(latestSlot(now, SCHEDULE_HOURS.categories)).toEqual(expected);
+  });
+});
+
+describe("SCHEDULE_HOURS", () => {
+  test("checks the wishlist as often a day as the limit says", () => {
+    expect(SCHEDULE_HOURS.products).toHaveLength(LIMITS.priceChecksPerDay);
   });
 });
