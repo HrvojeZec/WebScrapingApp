@@ -2,7 +2,7 @@ import { EMAIL_LINK_PATHS } from "@storeseeker/shared";
 import { toSearchParams, type SearchState } from "@/shared/lib/search-params";
 
 const SEARCH = "/pretraga";
-const PRODUCT = "/proizvod";
+const PRODUCT = EMAIL_LINK_PATHS.product;
 const LOGIN = "/prijava";
 const REGISTER = "/registracija";
 /** The query parameter that carries the page to return to after signing in */
@@ -37,8 +37,8 @@ export const ROUTES = {
   resetPassword: EMAIL_LINK_PATHS.resetPassword,
   /** The page the verification email links to, with `?token=` */
   verifyEmail: EMAIL_LINK_PATHS.verifyEmail,
-  /** The signed-in account: address, verification, sign-out and deletion */
-  account: "/racun",
+  /** The signed-in account: address, verification, email alerts, sign-out and deletion */
+  account: EMAIL_LINK_PATHS.account,
   privacy: "/privatnost",
   /** The signed-in account's saved products and their target prices */
   wishlist: "/lista-zelja",
