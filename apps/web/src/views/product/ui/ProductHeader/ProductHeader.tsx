@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import type { ProductDto } from "@storeseeker/shared";
 import { productLinks } from "@/entities/product/lib/product-links";
 import { PRODUCT_CARD_TEXT } from "@/entities/product/model/constants";
+import { WishlistButton } from "@/features/toggle-wishlist/ui/WishlistButton/WishlistButton";
 import { productImageLayoutId } from "@/shared/lib/motion";
 import { MOTION } from "@/shared/theme/motion";
 import { PriceTag } from "@/shared/ui/PriceTag/PriceTag";
@@ -81,18 +82,20 @@ export function ProductHeader({ product, pending, insight }: Props) {
           <Text className={classes.unavailable}>{PRODUCT_CARD_TEXT.unavailable}</Text>
         )}
 
-        <Button
-          component="a"
-          href={links.external}
-          target="_blank"
-          rel="noopener noreferrer"
-          size="md"
-          rightSection={<IconExternalLink aria-hidden className={classes.icon} />}
-          className={classes.toStore}
-        >
-          {PRODUCT_CARD_TEXT.toStore}
-          <VisuallyHidden>{PRODUCT_CARD_TEXT.newTab}</VisuallyHidden>
-        </Button>
+        <div className={classes.actions}>
+          <Button
+            component="a"
+            href={links.external}
+            target="_blank"
+            rel="noopener noreferrer"
+            size="md"
+            rightSection={<IconExternalLink aria-hidden className={classes.icon} />}
+          >
+            {PRODUCT_CARD_TEXT.toStore}
+            <VisuallyHidden>{PRODUCT_CARD_TEXT.newTab}</VisuallyHidden>
+          </Button>
+          <WishlistButton product={product} size="page" />
+        </div>
       </div>
     </div>
   );

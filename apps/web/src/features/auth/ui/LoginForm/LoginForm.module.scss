@@ -1,0 +1,11 @@
+.form {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 4);
+}
+
+// Right under the password it belongs to, pulled closer than the form's gap
+.forgot {
+  justify-self: end;
+  margin-top: calc(var(--ss-space-step) * -2);
+  font-size: var(--ss-font-size-sm);
+}

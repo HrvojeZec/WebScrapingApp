@@ -1,17 +1,14 @@
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import type { PriceHistoryDto, ProductDetailDto, ProductDto } from "@storeseeker/shared";
-import { createApp } from "../../../app";
 import { Product } from "../../../db/models/product";
-import { createLogger } from "../../../http/logger";
+import { createTestApp } from "../../../test/app";
 import { DAY_MS, insertPoints, insertProduct, insertStore } from "../../../test/factories";
 import { clearDatabase, connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../../test/mongo";
 
 const NOW = new Date("2026-11-25T12:00:00Z");
 const EAN = "3850000000017";
-const app = createApp({
-  clientUrl: "http://localhost:5173",
-  logger: createLogger("silent"),
+const app = createTestApp({
   now: () => NOW,
 });
 

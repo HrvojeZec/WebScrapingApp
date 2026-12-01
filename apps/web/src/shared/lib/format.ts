@@ -12,6 +12,16 @@ const discountFormat = new Intl.NumberFormat(LOCALE, {
   signDisplay: "exceptZero",
   maximumFractionDigits: 0,
 });
+const priceChangeFormat = new Intl.NumberFormat(LOCALE, {
+  style: "currency",
+  currency: "EUR",
+  signDisplay: "exceptZero",
+});
+const percentChangeFormat = new Intl.NumberFormat(LOCALE, {
+  style: "percent",
+  signDisplay: "exceptZero",
+  maximumFractionDigits: 1,
+});
 const countFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 const dateFormat = new Intl.DateTimeFormat(LOCALE, {
   day: "numeric",
@@ -53,6 +63,16 @@ export function formatDateTime(value: string | Date): string {
 /** A discount of `12` percent → `−12 %` */
 export function formatDiscount(percent: number): string {
   return discountFormat.format(-Math.abs(percent) / PERCENT);
+}
+
+/** `-10100` → `−101,00 €`, `4000` → `+40,00 €`: how far a price moved */
+export function formatPriceChange(cents: number): string {
+  return priceChangeFormat.format(cents / CENTS_PER_EURO);
+}
+
+/** `-10.1` → `−10,1 %`, `5` → `+5 %` */
+export function formatPercentChange(percent: number): string {
+  return percentChangeFormat.format(percent / PERCENT);
 }
 
 /** `2026-11-25T16:40:00Z` → `17:40` */

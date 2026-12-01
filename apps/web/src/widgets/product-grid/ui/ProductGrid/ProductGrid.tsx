@@ -2,6 +2,7 @@ import { Pagination, SimpleGrid, Skeleton } from "@mantine/core";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ProductDto } from "@storeseeker/shared";
 import { ProductCard } from "@/entities/product/ui/ProductCard/ProductCard";
+import { WishlistButton } from "@/features/toggle-wishlist/ui/WishlistButton/WishlistButton";
 import { UI } from "@/shared/constants/ui";
 import { MOTION } from "@/shared/theme/motion";
 import { pageCount } from "../../lib/page-count";
@@ -58,7 +59,11 @@ export function ProductGrid({ items, total, page, pageSize, onPageChange, loadin
                 transition={transition}
                 className={classes.cell}
               >
-                <ProductCard product={product} headingOrder={2} />
+                <ProductCard
+                  product={product}
+                  headingOrder={2}
+                  action={<WishlistButton product={product} />}
+                />
               </motion.div>
             ))}
           </AnimatePresence>

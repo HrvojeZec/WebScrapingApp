@@ -7,6 +7,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-01
+
+### Added
+
+- Accounts with an e-mail address and a password: `POST /api/auth/register`, `login`, `logout` and
+  `delete` (asks for the password again) and `GET /api/auth/me`. Passwords are hashed with bcrypt,
+  and the session is a signed token in an httpOnly, `SameSite=Lax` cookie that lasts 7 days.
+  Sign-in and registration are limited per IP, a wrong password and an unknown address get the
+  same answer, and the API server now needs `JWT_SECRET` (#28)
+- CSRF protection for signed-in requests: signing in also sets a `storeseeker_csrf` cookie, and
+  every POST, PUT, PATCH and DELETE that carries the session must send its value in the
+  `X-CSRF-Token` header (403 `invalid_csrf_token` otherwise). The web client sends it on its own.
+  This adds to `SameSite=Lax` and the origin check (#28)
+- E-mail verification and password reset with one-time links: registration sends a verification
+  link, `POST /api/auth/verify/resend` sends a new one, `POST /api/auth/forgot` sends a reset link
+  (the same answer whether the account exists or not), and `POST /api/auth/verify` and
+  `POST /api/auth/reset` take the token. Links work once, expire after 24 hours (verification) or
+  1 hour (reset) and are stored only as a SHA-256 hash. A new password ends every other session.
+  Email goes through Gmail SMTP with an app password, or to the API log when SMTP is not set up
+  (`EMAIL_TRANSPORT`, `SMTP_USER`, `SMTP_APP_PASSWORD`); a failed send never fails the request
+  (#28, #29)
+- Sign-in, registration and sign-out on the web: `/prijava` and `/registracija` pages checked by
+  the API's own schemas as you type, with the API's answer (wrong password, address taken, too
+  many attempts) above the button, a "Prikaži lozinku" toggle and focus on the first invalid
+  field. After signing in the page returns to where it started (`?next=`, same-site paths only).
+  The header shows "Prijava" for a guest and the address with "Odjava" for an account; signing out
+  drops the account's cached data (#30)
+- Account, email verification, password reset and privacy pages on the web: `/racun` (address,
+  account date, verification with "Pošalji novu poveznicu", sign-out and deletion behind a
+  password dialog) sends a guest to sign-in and back, `/potvrda-emaila` confirms the link once,
+  `/zaboravljena-lozinka` always gives the same answer, `/nova-lozinka` signs in with the new
+  password, and a used or broken link offers a new one. `/privatnost` (linked in the footer) says
+  what is stored, what is not, which cookies are set and how to delete everything; its numbers
+  come from the shared limits. The header menu gets "Račun" and sign-in gets "Zaboravljena
+  lozinka?" (#30)
+- Wishlist API for signed-in accounts: `GET /api/wishlist` (newest first),
+  `PUT /api/wishlist/:productId` (adds the product with its current price, or sets or clears a
+  target price) and `DELETE /api/wishlist/:productId`. A list holds up to 20 products, even when two are
+  added at once (409 `wishlist_full`). Products of a disabled store are hidden and do not count,
+  an unavailable product stays on the list, and deleting the account deletes the list (#32)
+- Wishlist on the web: a heart on every product card and on the product page adds or removes the
+  product at once (a guest goes to sign-in and comes back), with a pop and a few sparks that
+  reduced motion turns off. The `/lista-zelja` page lists the saved products with their price
+  now, the price they were added at and the change since, marks a reached target price and an
+  unavailable product, and sets or clears a target price in whole euros. The header shows
+  "Lista želja" with the number of saved products (#32)
+
+### Security
+
+- `cross-spawn` 7.0.6 → 7.1.2, a development dependency of ESLint and the git hooks, fixing a
+  critical command injection on Windows when spawning batch files
+  ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)). The fix is newer
+  than the 7 day `min-release-age`, so it was installed on purpose after reviewing its diff
+
 ## [0.3.0] - 2026-11-30
 
 ### Added
@@ -252,7 +306,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Baseline tag before the refactor, on the code as of August 2025: the original thesis project with
 Mall and Sancta Domenica scrapers, an Express and MongoDB API and a React client.
 
-[Unreleased]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/HrvojeZec/WebScrapingApp/releases/tag/v0.1.0

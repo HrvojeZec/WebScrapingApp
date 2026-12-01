@@ -135,11 +135,14 @@ Tokens live in `shared/theme/motion.ts` (`MOTION`), in seconds:
 | `ease`           | `cubic-bezier(0.2, 0, 0, 1)` | Everything: a fast start and a soft landing             |
 | `pageOffset`     | 8 px                         | How far a page rises while it fades in                  |
 | `cardScale`      | 0.96                         | A result card grows from it and shrinks to it           |
+| `heartPop`       | 1.3                          | The wishlist heart pops from it back to its size        |
 
 - A product card's image flies to the product page and back (a shared `layoutId`), and the price
   history line draws itself once when the page opens.
 - Search results rearrange when a filter or the sort changes: cards that stay glide to their new
   place, cards that leave fade and shrink out of the grid at once, and new cards fade and grow in.
+- Adding a product to the wishlist pops the heart and throws a few sparks; taking it off is quiet.
+  A removed wishlist row fades and shrinks out while the rows below glide up.
 
 - Our own transitions move only `transform` and `opacity`. The React Bits effects also animate
   `filter`, a background gradient or the width of a digit, and the price chart draws its line
@@ -152,7 +155,8 @@ Tokens live in `shared/theme/motion.ts` (`MOTION`), in seconds:
   published (license in `THIRD_PARTY_NOTICES.md`). Features use only the wrappers in
   `shared/ui/motion/`: `AnimatedHeading` (words come into focus), `ShimmerText` (a light sweeps
   across a sale heading), `GlowCard` (a soft light follows the pointer), `AnimatedNumber` (digits
-  roll up to a price or a discount from `format.ts`) and `PageTransition`.
+  roll up to a price or a discount from `format.ts`), `ClickSpark` (sparks from a click, on the
+  wishlist heart) and `PageTransition`.
 
 ## Numbers and dates
 

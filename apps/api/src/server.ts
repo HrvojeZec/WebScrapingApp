@@ -1,7 +1,8 @@
 import "dotenv/config";
 import mongoose from "mongoose";
 import { createApp } from "./app";
-import { env } from "./config";
+import { apiEnv as env } from "./config/api";
+import { createMailer } from "./email/create-mailer";
 import { createLogger } from "./http/logger";
 
 const logger = createLogger(env.LOG_LEVEL);
@@ -18,7 +19,17 @@ async function start() {
   // No ensureStores here: over the demo database the API must not add real shops
   logger.info({ db: mongoose.connection.name }, "database connected");
 
-  const server = createApp({ clientUrl: env.CLIENT_URL, logger }).listen(env.PORT, () => {
+  const mailer = createMailer(env, logger);
+  // The transport only: the sender's address stays out of the log
+  logger.info({ transport: mailer.transport }, "email transport");
+
+  const server = createApp({
+    clientUrl: env.CLIENT_URL,
+    logger,
+    jwtSecret: env.JWT_SECRET,
+    secureCookies: env.NODE_ENV === "production",
+    mailer,
+  }).listen(env.PORT, () => {
     logger.info({ port: env.PORT }, "API listening");
   });
 

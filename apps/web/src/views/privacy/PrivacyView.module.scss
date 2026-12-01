@@ -1,0 +1,38 @@
+.page {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 10);
+  padding-block: calc(var(--ss-space-step) * 8) calc(var(--ss-space-step) * 12);
+}
+
+.header {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 3);
+  max-width: 44rem;
+}
+
+.title {
+  font-size: var(--ss-font-size-xxl);
+}
+
+.lead {
+  color: var(--ss-color-muted);
+  font-size: var(--ss-font-size-lg);
+}
+
+.demo {
+  color: var(--ss-color-ink);
+}
+
+.list {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 2);
+}
+
+.contact {
+  justify-self: start;
+}
+
+.icon {
+  width: calc(var(--ss-space-step) * 4);
+  height: calc(var(--ss-space-step) * 4);
+}
