@@ -51,6 +51,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `realDiscountPercent`) instead of `inflatedDiscount` on deals and the product page, and search
   pages add `saleChecks` by product id, read with one query (#46)
 
+### Fixed
+
+- The product page failed with "MantineProvider was not found" when the web app was built or
+  started from a working directory with a lowercase drive letter (`c:\`, as in VS Code terminals
+  on Windows). Vite resolved its root to `C:\` while the `@/` alias kept `c:\`, so the same files
+  became two modules and Mantine was bundled twice. The alias now uses the path as it is on disk
+
 ## [0.4.0] - 2026-12-01
 
 ### Added
