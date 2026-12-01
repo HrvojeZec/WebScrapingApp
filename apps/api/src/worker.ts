@@ -4,6 +4,7 @@ import { env } from "./config";
 import { Meta } from "./db/models/meta";
 import { ensureStores } from "./db/stores";
 import { createLogger } from "./http/logger";
+import { createPriceDropNotifications } from "./modules/notifications/price-drops";
 import { systemClock } from "./scraping/http/clock";
 import { createBrowserSource } from "./scraping/browser/browser-source";
 import { launchPuppeteer } from "./scraping/browser/puppeteer-port";
@@ -40,6 +41,11 @@ async function main() {
     adapters: SHOP_ADAPTERS,
     clock: systemClock,
     logger,
+    onPricesChecked: async (now) => {
+      const created = await createPriceDropNotifications(now);
+      // A count only: whose wishlist it was stays out of the log
+      logger.info({ notifications: created.length }, "price drop notifications created");
+    },
   });
   logger.info("worker started");
 

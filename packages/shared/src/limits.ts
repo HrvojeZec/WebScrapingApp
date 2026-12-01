@@ -14,6 +14,9 @@ export const LIMITS = {
   priceChecksPerDay: 2,
   // Product pages one wishlist job may request; the longest unchecked go first
   priceCheckProductsMax: 200,
+  // Mongo deletes older notifications (TTL); the bell shows the newest of them
+  notificationTtlDays: 90,
+  notificationsListMax: 30,
   passwordMinLength: 8,
   // bcrypt reads only the first 72 bytes
   passwordMaxBytes: 72,
