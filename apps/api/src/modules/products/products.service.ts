@@ -16,6 +16,7 @@ import { Product, type ProductFields } from "../../db/models/product";
 import { priceInsight, saleCheck, type PriceSample } from "../../db/price-insight";
 import { SIMILAR_CANDIDATES_MAX, SIMILARITY_MIN, titleSimilarity } from "../../db/product-identity";
 import { notFound } from "../../http/errors";
+import { trackedCategories } from "../categories/categories.service";
 import { enabledStores } from "../stores/stores.service";
 import { relevanceRank, searchTermsMatch } from "./search-filter";
 import { toProductDto, type LeanProduct } from "./to-dto";
@@ -49,7 +50,7 @@ function toFacets<T extends string>(rows: FacetRow<T>[]): FacetCount<T>[] {
 }
 
 export async function searchProducts(query: ProductsQuery): Promise<ProductsPageDto> {
-  const stores = await enabledStores();
+  const [stores, tracked] = await Promise.all([enabledStores(), trackedCategories()]);
   const base: Filter = { available: true, storeSlug: { $in: [...stores.keys()] } };
   if (query.q) Object.assign(base, searchTermsMatch(query.q));
   if (query.min !== undefined || query.max !== undefined) {
@@ -89,6 +90,8 @@ export async function searchProducts(query: ProductsQuery): Promise<ProductsPage
         categories: [
           { $match: byStore },
           { $unwind: "$categories" },
+          // A category nobody tracks is not offered as a filter, even when a product still has it
+          { $match: { categories: { $in: tracked } } },
           { $group: { _id: "$categories", count: { $sum: 1 } } },
           countDesc,
         ],

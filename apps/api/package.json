@@ -17,6 +17,8 @@
     "test:integration": "node ../../scripts/vitest.mjs run --project integration",
     "prestore:set": "npm run build -w @storeseeker/shared",
     "store:set": "tsx src/scripts/set-store.ts",
+    "precategory:set": "npm run build -w @storeseeker/shared",
+    "category:set": "tsx src/scripts/set-category.ts",
     "preseed": "npm run build -w @storeseeker/shared",
     "seed": "tsx src/scripts/seed.ts",
     "prescrape:live-check": "npm run build -w @storeseeker/shared",
