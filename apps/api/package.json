@@ -22,7 +22,9 @@
     "prescrape:live-check": "npm run build -w @storeseeker/shared",
     "scrape:live-check": "tsx src/scripts/live-check.ts",
     "preworker": "npm run build -w @storeseeker/shared",
-    "worker": "tsx src/worker.ts"
+    "worker": "tsx src/worker.ts",
+    "pree2e:backend": "npm run build -w @storeseeker/shared",
+    "e2e:backend": "tsx src/e2e/backend.ts"
   },
   "keywords": [],
   "author": "",
