@@ -39,6 +39,7 @@ export type ProductInput = {
   available?: boolean;
   ean?: string;
   lastSeenAt?: Date;
+  url?: string;
 };
 
 export async function insertProduct(input: ProductInput): Promise<ProductDocument> {
@@ -52,7 +53,7 @@ export async function insertProduct(input: ProductInput): Promise<ProductDocumen
     searchText: toSearchText(input.title),
     ...productIdentity(input.title),
     categories: input.categories ?? ["mobiteli"],
-    url: `https://shop.example/${encodeURIComponent(input.title)}`,
+    url: input.url ?? `https://shop.example/${encodeURIComponent(input.title)}`,
     imageUrl: null,
     priceCents,
     regularPriceCents,
@@ -82,6 +83,7 @@ export type WishlistItemInput = {
   targetPriceCents?: number | null;
   addedPriceCents?: number;
   createdAt?: Date;
+  source?: "search" | "link";
 };
 
 export async function insertWishlistItem(
@@ -95,6 +97,7 @@ export async function insertWishlistItem(
     targetPriceCents: input.targetPriceCents ?? null,
     addedPriceCents: input.addedPriceCents ?? 10_000,
     ...(input.createdAt ? { createdAt: input.createdAt } : {}),
+    ...(input.source ? { source: input.source } : {}),
   });
 }
 

@@ -87,6 +87,7 @@ describe("PUT /api/wishlist/:productId", () => {
       targetPriceCents: null,
       addedPriceCents: 94_900,
       addedAt: expect.any(String),
+      source: "search",
     });
   });
 

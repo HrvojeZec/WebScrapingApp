@@ -1,6 +1,18 @@
 import type { FilterQuery } from "mongoose";
-import { toSearchText } from "@storeseeker/shared";
+import { LIMITS, toSearchText } from "@storeseeker/shared";
 import type { ProductFields } from "../../db/models/product";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Products that lists of products may show. One no category lists (added by link) leaves them
+ * once nothing has confirmed its price for LIMITS.linkProductStaleDays; its page and wishlist
+ * item stay. $nor, because search terms use $and and same-product matches $or.
+ */
+export function listedProducts(now: Date): FilterQuery<ProductFields> {
+  const staleBefore = new Date(now.getTime() - LIMITS.linkProductStaleDays * DAY_MS);
+  return { $nor: [{ categories: { $size: 0 }, lastSeenAt: { $lt: staleBefore } }] };
+}
 
 export function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

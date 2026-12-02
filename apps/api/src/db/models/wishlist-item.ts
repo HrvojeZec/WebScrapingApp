@@ -1,4 +1,5 @@
 import { Schema, model, type HydratedDocument, type InferSchemaType } from "mongoose";
+import { WISHLIST_SOURCES } from "@storeseeker/shared";
 
 const wishlistItemSchema = new Schema(
   {
@@ -9,6 +10,8 @@ const wishlistItemSchema = new Schema(
     addedPriceCents: { type: Number, required: true },
     // The price of the last alert; the next one needs a drop below it (null: compare with added)
     notifiedPriceCents: { type: Number, default: null },
+    // Items saved before links existed have none, so they read as "search"
+    source: { type: String, enum: WISHLIST_SOURCES, default: "search" },
   },
   { timestamps: true },
 );

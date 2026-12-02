@@ -1,11 +1,19 @@
+import type { JobKind } from "@storeseeker/shared";
 import { ScrapeJob, type ScrapeJobDocument } from "../db/models/scrape-job";
 import { recordHeartbeat } from "./heartbeat";
 import { claimNextJob, requeueJobs } from "./queue";
 import { runCategoriesJob, type JobDeps } from "./run-categories-job";
+import { runLinkJob } from "./run-link-job";
 import { runProductsJob } from "./run-products-job";
 import { enqueueScheduledIfDue } from "./schedule";
 
 const DEFAULT_POLL_MS = 2_000;
+
+const RUNNERS: Record<JobKind, typeof runCategoriesJob> = {
+  categories: runCategoriesJob,
+  products: runProductsJob,
+  link: runLinkJob,
+};
 const DEFAULT_HEARTBEAT_MS = 15_000;
 
 export type WorkerDeps = JobDeps & { pollMs?: number; heartbeatMs?: number };
@@ -35,8 +43,7 @@ async function runJob(job: ScrapeJobDocument, deps: WorkerDeps, signal: AbortSig
   const heartbeat = heartbeatsDuring(deps, beats.signal);
   try {
     deps.logger?.info({ jobId: job.id, kind: job.kind, categories: job.categories }, "job started");
-    const run = job.kind === "products" ? runProductsJob : runCategoriesJob;
-    await run(job, deps, signal);
+    await RUNNERS[job.kind](job, deps, signal);
     deps.logger?.info({ jobId: job.id, status: job.status }, "job finished");
   } catch (error) {
     if (isAbort(signal, error) || signal.aborted) {

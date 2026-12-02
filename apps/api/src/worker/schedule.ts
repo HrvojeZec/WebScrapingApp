@@ -10,8 +10,11 @@ import {
   hasActiveJob,
 } from "./queue";
 
+// A link job runs only when someone pastes a link
+type ScheduledKind = Exclude<JobKind, "link">;
+
 /** Local hours of the worker's computer when each kind of job is due. */
-export const SCHEDULE_HOURS: Record<JobKind, readonly number[]> = {
+export const SCHEDULE_HOURS: Record<ScheduledKind, readonly number[]> = {
   categories: [7, 19],
   products: [8, 20],
 };
@@ -30,7 +33,7 @@ export function latestSlot(now: Date, hours: readonly number[]): Date {
 }
 
 // Moves the state to `slot` only if it was older, in one write, so two calls cannot both win
-async function claimSlot(kind: JobKind, now: Date): Promise<boolean> {
+async function claimSlot(kind: ScheduledKind, now: Date): Promise<boolean> {
   const slot = latestSlot(now, SCHEDULE_HOURS[kind]);
   try {
     const result = await ScheduleState.updateOne(
