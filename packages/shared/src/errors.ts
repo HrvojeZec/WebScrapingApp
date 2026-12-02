@@ -14,6 +14,12 @@ export const API_ERROR_CODES = [
   "invalid_token",
   "invalid_csrf_token",
   "wishlist_full",
+  "invalid_product_link",
+  "link_jobs_limit",
+  // Why a link job failed (LinkJobDto.error); no API response carries them
+  "robots_forbidden",
+  "not_a_product",
+  "shop_unavailable",
   "internal_error",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

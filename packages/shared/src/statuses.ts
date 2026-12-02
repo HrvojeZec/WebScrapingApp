@@ -1,4 +1,5 @@
-export const JOB_KINDS = ["categories", "products"] as const;
+/** categories: listing crawls; products: wishlisted product pages; link: one pasted product link. */
+export const JOB_KINDS = ["categories", "products", "link"] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 
 export const JOB_SOURCES = ["request", "schedule"] as const;

@@ -15,5 +15,6 @@ export function toWishlistItemDto(
     targetPriceCents: item.targetPriceCents ?? null,
     addedPriceCents: item.addedPriceCents,
     addedAt: item.createdAt.toISOString(),
+    source: item.source ?? "search",
   };
 }

@@ -8,7 +8,7 @@ import metaRoutes from "./modules/meta/meta.routes";
 import { createProductsRouter } from "./modules/products/products.routes";
 import { createScrapesRouter, type ScrapesDeps } from "./modules/scrapes/scrapes.routes";
 import storesRoutes from "./modules/stores/stores.routes";
-import suggestionsRoutes from "./modules/suggestions/suggestions.routes";
+import { createSuggestionsRouter } from "./modules/suggestions/suggestions.routes";
 import { createWishlistRouter } from "./modules/wishlist/wishlist.routes";
 
 export function createApiRouter(deps: ScrapesDeps & AuthDeps): Router {
@@ -17,8 +17,8 @@ export function createApiRouter(deps: ScrapesDeps & AuthDeps): Router {
   router.use(metaRoutes);
   router.use(storesRoutes);
   router.use(createProductsRouter(deps));
-  router.use(createDealsRouter());
-  router.use(suggestionsRoutes);
+  router.use(createDealsRouter(deps));
+  router.use(createSuggestionsRouter(deps));
   router.use(createScrapesRouter(deps));
   router.use(createCategoriesRouter(deps));
   router.use(createAuthRouter(deps));
