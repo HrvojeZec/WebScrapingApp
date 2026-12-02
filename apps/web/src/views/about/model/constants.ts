@@ -19,6 +19,8 @@ export const ABOUT_TEXT = {
     "Prije svake stranice provjerava smije li je otvoriti po robots.txt trgovine, koji ponovo čita jednom dnevno.",
   rulesSearch: "Nikad ne otvara stranice pretrage trgovina. Pretraga radi nad našom bazom.",
   rulesSchedule: `Kategorije obilazi dvaput dnevno, ujutro i navečer, s jednog kućnog računala. Sat kasnije otvara stranice proizvoda s lista želja, najviše ${LIMITS.priceCheckProductsMax} po provjeri, a prvo one koje najdulje nije provjerio. Proizvod s više lista otvara samo jednom.`,
+  rulesTrack:
+    "Dodavanje kategorije odmah stavlja njezin prvi obilazak u red, uz ista pravila kao i svaki drugi.",
   rulesInterval: "Učitava",
   rulesBrowser:
     "Trgovinu koja cijene prikazuje tek preko JavaScripta otvara u pregledniku bez prozora. On učitava i skripte same stranice, ali ne i slike, fontove ni tuđe servise (analitiku, oglase, chat).",

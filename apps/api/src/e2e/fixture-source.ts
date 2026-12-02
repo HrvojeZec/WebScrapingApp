@@ -7,8 +7,9 @@ import type { PageSource } from "../scraping/page-source";
 import type { ShopAdapter } from "../scraping/shops/types";
 
 const SHOPS_DIR = path.resolve(__dirname, "../scraping/shops");
-// The categories with saved listing pages in every shop that sells them
-const SERVED_CATEGORIES: readonly CategorySlug[] = ["mobiteli", "televizori"];
+// The categories with saved listing pages; konzole only at Links, so Harvey Norman gets a 404 and
+// the first crawl of an added category ends partial
+const SERVED_CATEGORIES: readonly CategorySlug[] = ["mobiteli", "televizori", "konzole"];
 const NOT_FOUND = 404;
 
 function fixturePath(slug: ShopSlug, name: string): string | null {

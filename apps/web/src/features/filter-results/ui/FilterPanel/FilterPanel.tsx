@@ -2,7 +2,7 @@ import { Button, Switch } from "@mantine/core";
 import { IconX } from "@tabler/icons-react";
 import {
   CATEGORY_LABELS,
-  CORE_CATEGORY_SLUGS,
+  type CategorySlug,
   type ProductsPageDto,
   type StoreDto,
 } from "@storeseeker/shared";
@@ -19,12 +19,14 @@ type Props = {
   /** Counts per option; undefined while the first page loads */
   facets: ProductsPageDto["facets"] | undefined;
   stores: StoreDto[];
+  /** The tracked categories, in catalog order; a picked untracked one is still listed */
+  categories: readonly CategorySlug[];
   issues: SearchIssue[];
   actions: FilterActions;
 };
 
 /** Shops, categories, price and the discount switch; the same panel on the side and in the drawer. */
-export function FilterPanel({ state, facets, stores, issues, actions }: Props) {
+export function FilterPanel({ state, facets, stores, categories, issues, actions }: Props) {
   const storeNames = Object.fromEntries(stores.map((store) => [store.slug, store.name]));
   const storeOptions = facetOptions(
     stores.map((store) => store.slug),
@@ -33,7 +35,7 @@ export function FilterPanel({ state, facets, stores, issues, actions }: Props) {
     state.store,
   );
   const categoryOptions = facetOptions(
-    CORE_CATEGORY_SLUGS,
+    categories,
     CATEGORY_LABELS,
     facets?.categories ?? [],
     state.category,

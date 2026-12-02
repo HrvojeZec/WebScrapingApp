@@ -1,5 +1,4 @@
-import type { ScrapeJobDto, StoreDto, StoreJobDto, StoreSlug } from "@storeseeker/shared";
-import { describeStoreJob } from "@/entities/scrape-job/lib/describe-job";
+import type { ScrapeJobDto } from "@storeseeker/shared";
 import { ApiError } from "@/shared/api/base-api";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { formatDateTime, formatTime } from "@/shared/lib/format";
@@ -31,16 +30,4 @@ export function describeRefreshError(error: unknown): string {
     return `${REFRESH_TEXT.rateLimited} ${retry}`;
   }
   return apiErrorMessage(error);
-}
-
-export type RefreshStoreLine = { storeSlug: StoreSlug; name: string; text: string };
-
-/** One line per store of the job; a store the list does not know is shown by its slug. */
-export function refreshStoreLines(perStore: StoreJobDto[], stores: StoreDto[]): RefreshStoreLine[] {
-  const names = new Map(stores.map((store) => [store.slug, store.name]));
-  return perStore.map((storeJob) => ({
-    storeSlug: storeJob.storeSlug,
-    name: names.get(storeJob.storeSlug) ?? storeJob.storeSlug,
-    text: describeStoreJob(storeJob),
-  }));
 }

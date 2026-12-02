@@ -39,6 +39,9 @@ The interface is in Croatian; the code and the documentation are in English.
   the rule Croatian law sets for shops, once StoreSeeker has that much history.
 - **Fresh prices on request:** "Osvježi cijene" queues a crawl of a category, shows the place in
   the queue and the result per shop, at most once per category every 30 minutes.
+- **Categories on demand:** five categories are always crawled; a signed-in user can add network
+  gear, monitors, smartwatches or consoles ("Dodaj u praćenje"), which are then crawled for
+  everyone.
 - **Accounts:** email and password, a verification email, a new password by email, and deleting
   the account with all its data.
 - **Wishlist and price alerts:** up to 20 products with an optional target price. The worker checks

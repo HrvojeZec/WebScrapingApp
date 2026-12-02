@@ -10,10 +10,12 @@ import classes from "./RefreshPrices.module.scss";
 type Props = {
   /** The categories to crawl, see `refreshCategories` */
   categories: CategorySlug[];
+  /** Every tracked category, so the scope can say "all" */
+  tracked: readonly CategorySlug[];
 };
 
 /** The "Osvježi cijene" button with the status of the refresh per store. */
-export function RefreshPrices({ categories }: Props) {
+export function RefreshPrices({ categories, tracked }: Props) {
   const { start, message, storeLines, error, isRunning } = useRefreshPrices(categories);
 
   return (
@@ -28,7 +30,7 @@ export function RefreshPrices({ categories }: Props) {
         >
           {REFRESH_TEXT.button}
         </Button>
-        <Text className={classes.scope}>{refreshScopeText(categories)}</Text>
+        <Text className={classes.scope}>{refreshScopeText(categories, tracked)}</Text>
       </div>
       <div role="status" className={classes.status}>
         {message && <Text className={classes.message}>{message}</Text>}

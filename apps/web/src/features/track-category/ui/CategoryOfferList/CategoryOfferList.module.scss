@@ -1,0 +1,20 @@
+.root {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 3);
+}
+
+.lead {
+  font-size: var(--ss-font-size-sm);
+}
+
+.note {
+  color: var(--ss-color-muted);
+}
+
+.list {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

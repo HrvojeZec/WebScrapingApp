@@ -5,14 +5,10 @@ import { productKeys } from "@/entities/product/api/query-keys";
 import { useCreateScrape } from "@/entities/scrape-job/hooks/useCreateScrape";
 import { useScrapeJob } from "@/entities/scrape-job/hooks/useScrapeJob";
 import { isJobFinished } from "@/entities/scrape-job/lib/job-status";
+import { jobStoreLines } from "@/entities/scrape-job/lib/store-lines";
 import { storeKeys } from "@/entities/store/api/query-keys";
 import { useStores } from "@/entities/store/hooks/useStores";
-import {
-  describeFresh,
-  describeRefresh,
-  describeRefreshError,
-  refreshStoreLines,
-} from "../lib/describe-refresh";
+import { describeFresh, describeRefresh, describeRefreshError } from "../lib/describe-refresh";
 
 /**
  * "Osvježi cijene": queues a crawl of `categories`, follows the job until it is done and then
@@ -43,7 +39,7 @@ export function useRefreshPrices(categories: CategorySlug[]) {
     start: () => create.mutate({ categories }),
     job,
     message,
-    storeLines: job ? refreshStoreLines(job.perStore, stores.data ?? []) : [],
+    storeLines: job ? jobStoreLines(job.perStore, stores.data ?? []) : [],
     error: failure ? describeRefreshError(failure) : null,
     isRunning: create.isPending || (job !== null && !finished),
   };

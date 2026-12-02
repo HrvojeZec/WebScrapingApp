@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Box, Button, Container } from "@mantine/core";
 import { useSearchParams } from "react-router";
 import { LIMITS } from "@storeseeker/shared";
+import { useCategories } from "@/entities/category/hooks/useCategories";
 import { useProducts } from "@/entities/product/hooks/useProducts";
 import { storeFreshness } from "@/entities/store/lib/freshness";
 import { useStores } from "@/entities/store/hooks/useStores";
@@ -34,6 +35,7 @@ export function SearchView() {
   const products = useProducts(state);
   const stores = useStores();
   const filters = useFilters();
+  const { tracked } = useCategories();
   useDocumentTitle(term ?? SEARCH_TEXT.documentTitle);
   // "danas" and "jučer" of the crawl times are counted from when the page opened
   const [now] = useState(() => new Date());
@@ -71,6 +73,7 @@ export function SearchView() {
   } else if (data.total === 0) {
     content = (
       <EmptyResults
+        key={term ?? ""}
         term={term}
         filtered={filtered}
         onClearFilters={() =>
@@ -116,6 +119,7 @@ export function SearchView() {
       state={state}
       facets={data?.facets}
       stores={stores.data ?? []}
+      categories={tracked}
       issues={filters.issues}
       actions={filters}
     />
@@ -132,7 +136,8 @@ export function SearchView() {
             <RefreshPrices
               // A new search starts with no refresh status of the previous one
               key={`${state.q ?? ""}|${state.category?.join(",") ?? ""}`}
-              categories={refreshCategories(state.category, data?.facets.categories ?? [])}
+              categories={refreshCategories(state.category, data?.facets.categories ?? [], tracked)}
+              tracked={tracked}
             />
           )
         }
