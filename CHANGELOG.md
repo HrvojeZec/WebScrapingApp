@@ -30,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   against each shop's `robots.txt` and parsed from saved pages). They are not crawled yet: the
   schedule, "Osvježi cijene" and the web stay on the five core categories, and a refresh of an
   extra category is refused (#143)
+- Tracked categories in the API: `GET /api/categories` lists every category with whether it is
+  tracked, the enabled shops that sell it and its product count, and a signed-in user can add an
+  extra category with `POST /api/categories/:slug/track`, which queues its first crawl and keeps it
+  tracked for everyone. The schedule, "Osvježi cijene" and the search filters cover the tracked
+  categories. Deleting an account keeps the category but forgets who added it. The owner can turn
+  one off with `npm run category:set -w @storeseeker/api -- <slug> <on|off>` (#143)
 
 ### Changed
 

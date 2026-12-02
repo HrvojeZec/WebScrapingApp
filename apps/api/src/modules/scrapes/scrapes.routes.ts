@@ -2,7 +2,6 @@ import { Router, type Request } from "express";
 import { z } from "zod";
 import {
   CATEGORY_CATALOG,
-  CORE_CATEGORY_SLUGS,
   createScrapeBodySchema,
   objectIdSchema,
   type CreateScrapeBody,
@@ -11,10 +10,12 @@ import {
 import { Meta } from "../../db/models/meta";
 import { ScrapeJob } from "../../db/models/scrape-job";
 import { AppError, badRequest, notFound } from "../../http/errors";
+import { createOneAtATime } from "../../http/one-at-a-time";
 import type { RateLimiter } from "../../http/rate-limit";
 import { validate } from "../../http/validate";
 import { sellsAnyOf } from "../../scraping/shops/registry";
 import { enqueueCategoriesJob, findActiveJobCovering } from "../../worker/queue";
+import { trackedCategories } from "../categories/categories.service";
 import { describeJob, enabledShopSlugs, freshSince } from "./scrapes.service";
 
 export type ScrapesDeps = { now: () => Date; refreshLimiter: RateLimiter };
@@ -41,20 +42,15 @@ const clientKey = (req: Request) => req.ip ?? req.socket.remoteAddress ?? "unkno
 
 export function createScrapesRouter({ now, refreshLimiter }: ScrapesDeps): Router {
   const router = Router();
-  // One request at a time: looking for an active job and queueing a new one are two steps, and
-  // two clicks in parallel must not queue two jobs. The API is a single process.
-  let previous: Promise<unknown> = Promise.resolve();
-  const oneAtATime = <T>(work: () => Promise<T>): Promise<T> => {
-    const result = previous.then(work, work);
-    previous = result.catch(() => undefined);
-    return result;
-  };
+  // Looking for an active job and queueing a new one are two steps
+  const oneAtATime = createOneAtATime();
 
   router.post("/scrapes", validate({ body: createScrapeBodySchema }), async (req, res) => {
     const body = res.locals.body as CreateScrapeBody;
-    const categories = body?.categories ?? [...CORE_CATEGORY_SLUGS];
+    const tracked = await trackedCategories();
+    const categories = body?.categories ?? tracked;
     // An extra category is crawled only once someone tracks it, never by a refresh
-    const untracked = categories.find((category) => !CATEGORY_CATALOG[category].core);
+    const untracked = categories.find((category) => !tracked.includes(category));
     if (untracked)
       throw badRequest(`Kategorija ${CATEGORY_CATALOG[untracked].label} se još ne prati.`);
     // The worker refuses the demo database, so a job here would wait in the queue forever

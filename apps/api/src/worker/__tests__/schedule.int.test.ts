@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { CORE_CATEGORY_SLUGS } from "@storeseeker/shared";
+import { CategoryState } from "../../db/models/category-state";
 import { ScheduleState } from "../../db/models/schedule-state";
 import { ScrapeJob } from "../../db/models/scrape-job";
 import { Store } from "../../db/models/store";
@@ -37,6 +38,15 @@ describe("enqueueScheduledIfDue", () => {
       categories: [...CORE_CATEGORY_SLUGS],
     });
     expect(await ScrapeJob.countDocuments()).toBe(1);
+  });
+
+  test("the scheduled categories job covers tracked extras and not untracked ones", async () => {
+    await CategoryState.create([
+      { _id: "monitori", trackedSince: MORNING, trackedBy: null },
+      { _id: "konzole", trackedSince: null, trackedBy: null },
+    ]);
+    const [job] = await enqueueScheduledIfDue(MORNING);
+    expect(job?.categories).toEqual([...CORE_CATEGORY_SLUGS, "monitori"]);
   });
 
   test("the same slot does not add a second job", async () => {
