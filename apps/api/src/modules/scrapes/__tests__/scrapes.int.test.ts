@@ -4,6 +4,7 @@ import { CATEGORY_SLUGS, type CategorySlug, type CrawlStatus } from "@storeseeke
 import { CrawlRun } from "../../../db/models/crawl-run";
 import { ScrapeJob } from "../../../db/models/scrape-job";
 import { Store } from "../../../db/models/store";
+import { seedDemo } from "../../../seed/seed-demo";
 import { createTestApp } from "../../../test/app";
 import { clearDatabase, connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../../test/mongo";
 import { recordHeartbeat } from "../../../worker/heartbeat";
@@ -265,6 +266,20 @@ describe("scrape jobs API", () => {
         .post("/api/scrapes")
         .send({ categories: ["televizori"] });
       expect(tvs.status).toBe(202);
+    });
+
+    test("over the demo dataset it answers 409 demo_dataset and queues nothing", async () => {
+      await seedDemo(NOW);
+      const res = await request(buildApp()).post("/api/scrapes").send({});
+      expect(res.status).toBe(409);
+      expect(res.body).toEqual({
+        error: {
+          code: "demo_dataset",
+          message:
+            "Demo podaci se ne osvježavaju. Za prave cijene pokreni radnika (upute su u README-u).",
+        },
+      });
+      expect(await ScrapeJob.countDocuments()).toBe(0);
     });
 
     test("crawls of a switched-off shop do not count as fresh", async () => {
