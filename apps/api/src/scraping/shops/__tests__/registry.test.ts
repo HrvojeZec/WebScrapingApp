@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { SHOP_SLUGS } from "@storeseeker/shared";
+import { CATEGORY_SLUGS, SHOP_SLUGS } from "@storeseeker/shared";
 import { STORES } from "../../../db/stores";
-import { SHOP_ADAPTERS } from "../registry";
+import { SHOP_ADAPTERS, sellsAnyOf } from "../registry";
 
 describe("SHOP_ADAPTERS", () => {
   test.each(SHOP_SLUGS)("%s has the origin of its store", (slug) => {
@@ -20,6 +20,25 @@ describe("SHOP_ADAPTERS", () => {
     for (const url of urls) {
       expect(new URL(url).origin).toBe(adapter.origin);
       expect(url).not.toContain("catalogsearch");
+    }
+  });
+
+  // The catalog approved after the spike of 2.12.2026: which shop has a listing for each category
+  test.each([
+    ["mreza", ["harveynorman", "links"]],
+    ["monitori", ["harveynorman", "links", "emmezeta"]],
+    ["pametni-satovi", ["harveynorman", "links", "emmezeta"]],
+    ["konzole", ["harveynorman", "links"]],
+  ] as const)("%s is sold by %j", (category, shops) => {
+    expect(SHOP_SLUGS.filter((slug) => sellsAnyOf(slug, [category]))).toEqual(shops);
+  });
+
+  test("every category is sold by at least one shop", () => {
+    for (const category of CATEGORY_SLUGS) {
+      expect(
+        SHOP_SLUGS.some((slug) => sellsAnyOf(slug, [category])),
+        category,
+      ).toBe(true);
     }
   });
 });

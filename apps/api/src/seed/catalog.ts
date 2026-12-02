@@ -1,9 +1,10 @@
-import type { CategorySlug } from "@storeseeker/shared";
+import type { CoreCategorySlug } from "@storeseeker/shared";
 
 export type CatalogModel = { title: string; basePriceCents: number };
 
 // Made-up brands only: the demo must never look like data about a real company's products
-export const DEMO_CATALOG: Record<CategorySlug, CatalogModel[]> = {
+// Only the core categories: the demo database has no tracked extras
+export const DEMO_CATALOG: Record<CoreCategorySlug, CatalogModel[]> = {
   mobiteli: [
     { title: "Nordvik Aero 6 128 GB", basePriceCents: 39_999 },
     { title: "Nordvik Aero 6 Pro 256 GB", basePriceCents: 64_999 },

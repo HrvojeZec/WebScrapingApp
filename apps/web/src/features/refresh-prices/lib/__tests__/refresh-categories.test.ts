@@ -1,4 +1,4 @@
-import { CATEGORY_SLUGS, type CategorySlug, type FacetCount } from "@storeseeker/shared";
+import { CORE_CATEGORY_SLUGS, type CategorySlug, type FacetCount } from "@storeseeker/shared";
 import { describe, expect, it } from "vitest";
 import { refreshCategories, refreshScopeText } from "../refresh-categories";
 
@@ -16,8 +16,8 @@ describe("refreshCategories", () => {
     expect(refreshCategories(undefined, facets)).toEqual(["slusalice", "tableti"]);
   });
 
-  it("refreshes every category when there is nothing to go by", () => {
-    expect(refreshCategories([], [])).toEqual([...CATEGORY_SLUGS]);
+  it("refreshes every tracked category when there is nothing to go by", () => {
+    expect(refreshCategories([], [])).toEqual([...CORE_CATEGORY_SLUGS]);
   });
 });
 
@@ -30,7 +30,7 @@ describe("refreshScopeText", () => {
   });
 
   it("says all categories when it crawls all of them", () => {
-    expect(refreshScopeText([...CATEGORY_SLUGS])).toBe("Osvježava sve kategorije.");
+    expect(refreshScopeText([...CORE_CATEGORY_SLUGS])).toBe("Osvježava sve kategorije.");
   });
 
   it("reads no category as all of them, never an empty list", () => {

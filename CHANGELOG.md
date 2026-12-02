@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   account or secret. The optional `worker` profile runs the worker with Chrome for real prices.
   "Osvježi cijene" over the demo data now says that it is not refreshed, and the "Docker demo" CI
   job starts the demo on every pull request (#39)
+- Four extra categories in the catalog, each with search keywords: network and routers, monitors,
+  smartwatches and consoles, with their listings at Harvey Norman, Links and Emmezeta (checked
+  against each shop's `robots.txt` and parsed from saved pages). They are not crawled yet: the
+  schedule, "Osvježi cijene" and the web stay on the five core categories, and a refresh of an
+  extra category is refused (#143)
 
 ### Changed
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Anchor, Button, Skeleton, Title } from "@mantine/core";
 import { Link } from "react-router";
-import { CATEGORY_LABELS, CATEGORY_SLUGS } from "@storeseeker/shared";
+import { CATEGORY_LABELS, CORE_CATEGORY_SLUGS } from "@storeseeker/shared";
 import { useProducts } from "@/entities/product/hooks/useProducts";
 import { storeFreshness } from "@/entities/store/lib/freshness";
 import { useStores } from "@/entities/store/hooks/useStores";
@@ -49,7 +49,7 @@ export function TrackedCatalog() {
       )}
 
       <ul className={classes.categories}>
-        {CATEGORY_SLUGS.map((slug) => {
+        {CORE_CATEGORY_SLUGS.map((slug) => {
           const count = countOf(slug);
           return (
             <li key={slug}>
