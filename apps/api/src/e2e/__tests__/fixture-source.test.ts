@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { SHOP_ADAPTERS } from "../../scraping/shops/registry";
-import { createFixtureSource, fixturePageMap } from "../fixture-source";
+import { createFixtureSource, fixturePageMap, LINKED_PRODUCT_URL } from "../fixture-source";
 
 const pages = fixturePageMap(SHOP_ADAPTERS);
 const source = createFixtureSource(pages);
@@ -23,6 +23,16 @@ describe("fixturePageMap", () => {
     // Links saved no last page of its TVs
     const linksTvs = SHOP_ADAPTERS.links.categories.televizori![0]!;
     expect(pages.has(SHOP_ADAPTERS.links.pageUrl(linksTvs, 2))).toBe(false);
+  });
+
+  test("maps the product page the link spec pastes, which no listing names", () => {
+    expect(pages.get(LINKED_PRODUCT_URL)).toMatch(
+      /emmezeta[\\/]__fixtures__[\\/]product-trust-gxt391-sale\.html$/,
+    );
+    for (const listing of pages.values()) {
+      if (listing.includes("product-")) continue;
+      expect(readFileSync(listing, "utf8")).not.toContain("666171");
+    }
   });
 
   test("leaves out the categories decision 4 does not serve", () => {
@@ -56,6 +66,19 @@ describe("createFixtureSource", () => {
       if (outcome.kind !== "ok") throw new Error(`${slug}: ${outcome.kind}`);
       expect(SHOP_ADAPTERS[slug].parseListing(outcome.html, url).items.length).toBeGreaterThan(0);
     }
+  });
+
+  test("serves the linked product page a little late, so its pending row can be seen", async () => {
+    const started = Date.now();
+    const outcome = await source.get(LINKED_PRODUCT_URL);
+    if (outcome.kind !== "ok") throw new Error(outcome.kind);
+    expect(Date.now() - started).toBeGreaterThanOrEqual(1_000);
+    expect(
+      SHOP_ADAPTERS.emmezeta.parseProductDetails(outcome.html, LINKED_PRODUCT_URL),
+    ).toMatchObject({
+      externalId: expect.any(String),
+      title: expect.stringContaining("GXT391"),
+    });
   });
 
   test("the saved last page ends the listing", async () => {

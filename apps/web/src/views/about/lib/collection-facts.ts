@@ -41,6 +41,14 @@ export function botUserAgentText(): string {
   return `${BOT_TOKEN} (+${REPOSITORY_URL})`;
 }
 
+// "1 dan", "7 dana"
+const DAY_FORMS: PluralForms = { one: "dan", few: "dana", other: "dana" };
+
+/** `LIMITS.linkProductStaleDays` → how a pasted product page is read and how long it is listed */
+export function linkedProductsText(staleDays: number): string {
+  return `Stranicu proizvoda koju prijavljeni korisnik zalijepi na listu želja otvara odmah, uz ista pravila, a poslije je provjerava kao i ostale proizvode s lista želja. Takav proizvod, dok nije ni u jednoj kategoriji koju obilazi, ostaje u pretrazi ${staleDays} ${pluralHr(staleDays, DAY_FORMS)} od zadnje potvrđene cijene, a cijenu mu potvrđuje i provjera lista želja. Na listi želja i svojoj stranici je uvijek.`;
+}
+
 const lowerLabels = (slugs: CategorySlug[]) =>
   formatList(slugs.map((slug) => CATEGORY_CATALOG[slug].label.toLocaleLowerCase("hr")));
 

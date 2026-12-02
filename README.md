@@ -44,8 +44,9 @@ The interface is in Croatian; the code and the documentation are in English.
   everyone.
 - **Accounts:** email and password, a verification email, a new password by email, and deleting
   the account with all its data.
-- **Wishlist and price alerts:** up to 20 products with an optional target price. The worker checks
-  their product pages twice a day; a drop of at least 1 % (and to the target price, if one is set)
+- **Wishlist and price alerts:** up to 20 products with an optional target price, saved with the
+  heart or by pasting a product link from any of the three shops ("Po poveznici"), even one outside
+  the crawled categories. The worker checks their product pages twice a day; a drop of at least 1 % (and to the target price, if one is set)
   rings the bell in the header and sends one email digest per check, which can be switched off.
 - **Accessible:** WCAG 2.1 AA checked with axe on every page, full keyboard use, 360 px phones and
   reduced motion, all covered by the end-to-end tests.

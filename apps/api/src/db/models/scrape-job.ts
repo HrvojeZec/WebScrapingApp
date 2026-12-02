@@ -4,11 +4,12 @@ import {
   JOB_KINDS,
   JOB_SOURCES,
   JOB_STATUSES,
+  LIMITS,
   STORE_JOB_STATUSES,
   STORE_SLUGS,
 } from "@storeseeker/shared";
 
-const JOB_TTL_SECONDS = 30 * 24 * 60 * 60;
+const JOB_TTL_SECONDS = LIMITS.jobTtlDays * 24 * 60 * 60;
 
 const storeJobSchema = new Schema(
   {

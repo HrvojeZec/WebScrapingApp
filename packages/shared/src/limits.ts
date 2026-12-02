@@ -17,6 +17,8 @@ export const LIMITS = {
   linkJobsActivePerUser: 3,
   // A product added by link that no category lists leaves search when not seen for this long
   linkProductStaleDays: 7,
+  // Mongo deletes older scrape jobs (TTL), pasted links with them
+  jobTtlDays: 30,
   priceChecksPerDay: 2,
   // Product pages one wishlist job may request; the longest unchecked go first
   priceCheckProductsMax: 200,

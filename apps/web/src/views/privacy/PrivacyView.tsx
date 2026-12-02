@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { ROUTES } from "@/shared/constants/routes";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
 import {
+  linkJobsKeptText,
   linkLifetimeText,
   notificationsKeptText,
   sessionCookieText,
@@ -42,6 +43,7 @@ export function PrivacyView() {
             {TEXT.storedWishlist} {wishlistLimitText(LIMITS.wishlistMax)}
           </List.Item>
           <List.Item>{notificationsKeptText(LIMITS.notificationTtlDays)}</List.Item>
+          <List.Item>{linkJobsKeptText(LIMITS.jobTtlDays)}</List.Item>
           <List.Item>{TEXT.storedCategories}</List.Item>
           <List.Item>{TEXT.storedLinks}</List.Item>
         </List>

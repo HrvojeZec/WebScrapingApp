@@ -13,3 +13,14 @@ export function refetchAfterLastWrite(queryClient: QueryClient): void {
     void queryClient.invalidateQueries({ queryKey: wishlistKeys.list });
   }
 }
+
+/**
+ * Reads the list again for a change made elsewhere (a link the worker turned into an item), unless
+ * a write is on its way: the last write refetches once it settles, and a refetch now would show
+ * the list without it.
+ */
+export function refetchUnlessWriting(queryClient: QueryClient): void {
+  if (queryClient.isMutating({ mutationKey: WISHLIST_WRITE_KEY }) === 0) {
+    void queryClient.invalidateQueries({ queryKey: wishlistKeys.list });
+  }
+}
