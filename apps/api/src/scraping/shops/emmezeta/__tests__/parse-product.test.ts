@@ -97,3 +97,17 @@ describe("Emmezeta parseProductDetails", () => {
     ).toBeNull();
   });
 });
+
+test("a price check needs no title or SKU", () => {
+  const html = fixture("product-trust-gxt391-sale")
+    .replace(/<h1 class="product__name">[^<]*<\/h1>/, "")
+    .replace(/<meta[^>]*property="og:title"[^>]*>/, "")
+    .replace(/itemprop="sku">666171/, 'itemprop="sku">');
+
+  expect(parseProductDetails(html, TRUST_URL)).toBeNull();
+  expect(parseProduct(html, TRUST_URL)).toEqual({
+    priceCents: 5499,
+    regularPriceCents: 6899,
+    available: true,
+  });
+});

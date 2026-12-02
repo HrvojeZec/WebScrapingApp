@@ -113,3 +113,19 @@ describe("Harvey Norman parseProductDetails", () => {
     ).toBeNull();
   });
 });
+
+test("a price check needs no title or id", () => {
+  const html = fixture("product-galaxy-a25")
+    .replace(/<h1 class="page-title">[\s\S]*?<\/h1>/, "")
+    .replace(/<meta property="og:title"[^>]*>/, "")
+    .replaceAll('data-product-id="1489997"', "")
+    .replace('name="product" value="1489997"', "");
+
+  expect(parseProductDetails(html, A25_URL)).toBeNull();
+  expect(parseProduct(html, A25_URL)).toEqual({
+    priceCents: 32999,
+    regularPriceCents: null,
+    available: true,
+    ean: "8806095152554",
+  });
+});

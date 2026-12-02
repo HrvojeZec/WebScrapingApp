@@ -98,3 +98,17 @@ describe("Links parseProductDetails", () => {
     expect(parseProductDetails(fixture("mobiteli-p1"), `${ORIGIN}/hr/mobiteli-010301`)).toBeNull();
   });
 });
+
+test("a price check needs no title", () => {
+  const html = fixture("product-galaxy-a27")
+    .replace(/<h1[^>]*>[^<]*<\/h1>/, "")
+    .replace(/<meta property="og:title"[^>]*>/, "");
+
+  expect(parseProductDetails(html, A27_URL)).toBeNull();
+  expect(parseProduct(html, A27_URL)).toEqual({
+    priceCents: 30999,
+    regularPriceCents: null,
+    available: true,
+    ean: "8806099353599",
+  });
+});

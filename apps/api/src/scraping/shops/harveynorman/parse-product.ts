@@ -1,7 +1,6 @@
 import * as cheerio from "cheerio";
 import { normalizeEan } from "../../parse/ean";
 import { cleanText, openGraph, openGraphImage } from "../../parse/meta";
-import { pricePart } from "../../parse/price-part";
 import type { ProductDetails, ProductPage } from "../../types";
 import { priceOf } from "./parse-listing";
 
@@ -33,23 +32,8 @@ function ldPriceCents(offer: LdOffer | null): number | null {
   return Number.isFinite(amount) && amount > 0 ? Math.round(amount * 100) : null;
 }
 
-/**
- * A Harvey Norman product page (Magento): JSON-LD first, then the page's own price box. A top
- * category (`/mobiteli`) has the same URL shape but no .product-info-main, so it is null.
- */
-export function parseProductDetails(html: string, pageUrl: string): ProductDetails | null {
-  const $ = cheerio.load(html);
+function readPrices($: cheerio.CheerioAPI): ProductPage | null {
   if ($(PRODUCT_MAIN).length === 0) return null;
-
-  // The listing card's product-item-info_<id>; the add-to-cart form carries it too
-  const externalId =
-    $(`${PRICE_BOX} [data-product-id]`).first().attr("data-product-id")?.trim() ??
-    $("form#product_addtocart_form input[name='product']").first().attr("value")?.trim();
-  if (!externalId || !/^\d+$/.test(externalId)) return null;
-
-  // The JSON-LD also has the seller's name ("Spletna trgovina Harvey Norman"), so not from there
-  const title = cleanText($(TITLE).first().text()) ?? openGraph($, "og:title");
-  if (!title) return null;
 
   const offer = ldOffer($);
   const priceCents =
@@ -60,9 +44,6 @@ export function parseProductDetails(html: string, pageUrl: string): ProductDetai
   const availability = offer?.availability;
   const ean = normalizeEan($("[data-flix-ean]").first().attr("data-flix-ean"));
   return {
-    externalId,
-    title,
-    imageUrl: openGraphImage($, pageUrl),
     priceCents,
     regularPriceCents: oldPriceCents !== null && oldPriceCents > priceCents ? oldPriceCents : null,
     // The cart button is disabled until the page's scripts run, so it says nothing here
@@ -71,7 +52,26 @@ export function parseProductDetails(html: string, pageUrl: string): ProductDetai
   };
 }
 
-/** The price part of the page, for the wishlist's price checks. */
-export function parseProduct(html: string, pageUrl: string): ProductPage | null {
-  return pricePart(parseProductDetails(html, pageUrl));
+/** A Harvey Norman product page (Magento): JSON-LD first, then the page's own price box. */
+export function parseProduct(html: string, _pageUrl: string): ProductPage | null {
+  return readPrices(cheerio.load(html));
+}
+
+/**
+ * The same page for a pasted link. A top category (`/mobiteli`) has the same URL shape but no
+ * .product-info-main, so it is null.
+ */
+export function parseProductDetails(html: string, pageUrl: string): ProductDetails | null {
+  const $ = cheerio.load(html);
+  const page = readPrices($);
+  if (!page) return null;
+
+  // The listing card's product-item-info_<id>; the add-to-cart form carries it too
+  const externalId =
+    $(`${PRICE_BOX} [data-product-id]`).first().attr("data-product-id")?.trim() ||
+    $("form#product_addtocart_form input[name='product']").first().attr("value")?.trim();
+  // The JSON-LD also has the seller's name ("Spletna trgovina Harvey Norman"), so not from there
+  const title = cleanText($(TITLE).first().text()) ?? openGraph($, "og:title");
+  if (!externalId || !/^\d+$/.test(externalId) || !title) return null;
+  return { externalId, title, imageUrl: openGraphImage($, pageUrl), ...page };
 }
