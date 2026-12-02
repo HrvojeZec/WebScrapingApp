@@ -15,6 +15,7 @@ import { SHOP_ADAPTERS } from "../scraping/shops/registry";
 // script ends; product pages always go over HTTP, as in the worker
 const USAGE = [
   "Usage: npm run scrape:live-check -w @storeseeker/api -- <shop> <category> [--list=N] [--page=N] [--save[=name]]",
+  "       npm run scrape:live-check -w @storeseeker/api -- <shop> --url=<listing-url> [--page=N] [--save[=name]]",
   "       npm run scrape:live-check -w @storeseeker/api -- <shop> --product=<url> [--save[=name]]",
 ].join("\n");
 
@@ -140,21 +141,25 @@ async function main() {
     await productCheck(shop.data, flags);
     return;
   }
-  const category = categorySlugSchema.safeParse(categoryArg);
+  // --url= reads a listing the adapter does not have yet, e.g. while choosing a new category
+  const urlFlag = flagValue(flags, "url");
+  const category = urlFlag === undefined ? categorySlugSchema.safeParse(categoryArg) : null;
   const page = positiveInt(flagValue(flags, "page"));
   const list = positiveInt(flagValue(flags, "list"));
-  const firstPageUrl =
-    shop.success && category.success && list !== null
-      ? SHOP_ADAPTERS[shop.data].categories[category.data]?.[list - 1]
-      : undefined;
-  if (!shop.success || !category.success || !firstPageUrl || page === null) {
+  let firstPageUrl: string | null | undefined;
+  if (shop.success && urlFlag !== undefined && categoryArg === undefined) {
+    firstPageUrl = shopUrl(urlFlag, SHOP_ADAPTERS[shop.data].origin);
+  } else if (shop.success && category?.success && list !== null) {
+    firstPageUrl = SHOP_ADAPTERS[shop.data].categories[category.data]?.[list - 1];
+  }
+  if (!shop.success || !firstPageUrl || page === null) {
     console.error(USAGE);
     process.exitCode = 1;
     return;
   }
   const saveFlag = flagValue(flags, "save");
-  const saveName =
-    saveFlag === undefined ? null : fixtureName(saveFlag, `${category.data}-p${page}`);
+  const listingName = category?.success ? category.data : "listing";
+  const saveName = saveFlag === undefined ? null : fixtureName(saveFlag, `${listingName}-p${page}`);
   if (saveFlag !== undefined && saveName === null) {
     console.error("--save=<name>: use only letters, digits and dashes.");
     process.exitCode = 1;
