@@ -4,6 +4,7 @@ import { Product } from "../../db/models/product";
 import { saleCheck } from "../../db/price-insight";
 import { validate } from "../../http/validate";
 import { pointsByProduct, samplesOf } from "../products/products.service";
+import { listedProducts } from "../products/search-filter";
 import { toProductDto, type LeanProduct } from "../products/to-dto";
 import { enabledStores } from "../stores/stores.service";
 
@@ -17,7 +18,7 @@ const VERDICT_ORDER = new Map<boolean | null, number>([
   [true, 2],
 ]);
 
-export function createDealsRouter(): Router {
+export function createDealsRouter({ now }: { now: () => Date }): Router {
   const router = Router();
 
   router.get("/deals", validate({ query: dealsQuerySchema }), async (_req, res) => {
@@ -27,6 +28,7 @@ export function createDealsRouter(): Router {
       available: true,
       storeSlug: { $in: [...stores.keys()] },
       discountPercent: { $gt: 0 },
+      ...listedProducts(now()),
     })
       .sort({ discountPercent: -1, _id: 1 })
       .limit(limit * CANDIDATES_PER_DEAL)

@@ -29,6 +29,10 @@ const scrapeJobSchema = new Schema({
   categories: { type: [{ type: String, enum: CATEGORY_SLUGS }], default: [] },
   status: { type: String, enum: JOB_STATUSES, required: true, default: "queued" },
   perStore: { type: [storeJobSchema], default: [] },
+  // link jobs: the canonical product URL and who pasted it (deleted with the account)
+  url: { type: String },
+  userId: { type: Schema.Types.ObjectId, ref: "User" },
+  // A link job keeps an ApiErrorCode here (LinkJobDto.error); other jobs a short English note
   error: { type: String },
   createdAt: { type: Date, required: true, default: Date.now },
   startedAt: { type: Date },
@@ -37,6 +41,7 @@ const scrapeJobSchema = new Schema({
 
 scrapeJobSchema.index({ createdAt: 1 }, { expireAfterSeconds: JOB_TTL_SECONDS });
 scrapeJobSchema.index({ status: 1, priority: 1, createdAt: 1 });
+scrapeJobSchema.index({ userId: 1, kind: 1, status: 1 });
 
 export type ScrapeJobFields = InferSchemaType<typeof scrapeJobSchema>;
 export type ScrapeJobDocument = HydratedDocument<ScrapeJobFields>;

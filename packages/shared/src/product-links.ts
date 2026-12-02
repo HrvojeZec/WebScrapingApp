@@ -58,10 +58,11 @@ export function shopOfProductUrl(raw: string): ShopSlug | null {
   return productLink(raw)?.shop ?? null;
 }
 
+export const PRODUCT_LINK_MESSAGE =
+  "Zalijepi poveznicu proizvoda iz Linksa, Harvey Normana ili Emmezete.";
+
 export const productLinkSchema = z
   .string()
   .trim()
   .max(LIMITS.linkUrlMax)
-  .refine((raw) => canonicalProductUrl(raw) !== null, {
-    message: "Zalijepi poveznicu proizvoda iz Linksa, Harvey Normana ili Emmezete.",
-  });
+  .refine((raw) => canonicalProductUrl(raw) !== null, { message: PRODUCT_LINK_MESSAGE });

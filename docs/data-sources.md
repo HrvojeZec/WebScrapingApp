@@ -17,9 +17,11 @@ What every adapter follows:
 - Only these fields are stored: product title, price, regular price, product URL, image URL,
   availability and EAN (from the product page, and only with a valid check digit). Images are
   linked, never copied. Product descriptions are not stored.
-- A product page is read only for a product already found on a listing. Every shop has the price
-  on its product page in the first HTML, so product pages are always plain requests, never the
-  browser. The listing stays the source of the title and the image.
+- A product page is read for a product already found on a listing, or once when a signed-in user
+  pastes its link (one request, under the same `robots.txt` rules; a page `robots.txt` forbids is
+  never requested). Every shop has the price on its product page in the first HTML, so product
+  pages are always plain requests, never the browser. The listing stays the source of the title
+  and the image; a product first read from its link keeps the page's until a crawl lists it.
 - Crawls run from one home machine, twice a day on a schedule or when a user asks for fresh prices
   (at most once per category every 30 minutes).
 

@@ -56,6 +56,7 @@ describe("newItem", () => {
       targetPriceCents: null,
       addedPriceCents: 89900,
       addedAt: "2026-12-01T12:00:00.000Z",
+      source: "search",
     });
   });
 });
