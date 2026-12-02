@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-02
+
 ### Added
 
 - End-to-end tests with Playwright (`npm run test:e2e`) over the built web and an E2E backend:
@@ -445,7 +447,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Baseline tag before the refactor, on the code as of August 2025: the original thesis project with
 Mall and Sancta Domenica scrapers, an Express and MongoDB API and a React client.
 
-[Unreleased]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/HrvojeZec/WebScrapingApp/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.5.0...v1.0.0
 [0.5.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.2.0...v0.3.0
