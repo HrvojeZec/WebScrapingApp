@@ -34,6 +34,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   would do differently (#41)
 - The environment test uses a made-up host under the reserved `.invalid` domain instead of one
   that looks like MongoDB Atlas, so secret scanning no longer reports it as a leaked credential
+- Web design polish before v1.0.0: the home page shows what the app tracks (products, the five
+  categories with their counts, the shops and when they were crawled) beside the search, and a
+  phone no longer has two search fields there; a search that finds nothing says that only saved
+  prices of those categories and shops are searched, and hides the filters, sorting and
+  "Osvježi cijene", which could not help; "Osvježi cijene" names the categories it crawls; store
+  crawl times read "danas u 12:28"; product cards lose the store button and show the discount
+  beside the old price instead of twice; image frames are white; a price that never changed shows
+  a sentence instead of a flat chart; the clear-filters button has its padding back
 
 ### Removed
 
