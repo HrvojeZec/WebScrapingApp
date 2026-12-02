@@ -1,11 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 
 // Decision 9: WCAG 2.0 and 2.1, levels A and AA
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const FAILING_IMPACTS = new Set(["serious", "critical"]);
-// A fade or a pop is over well within this; a loop never is
-const ANIMATIONS_SETTLE_MS = 3_000;
+// CSS properties whose transition moves an element
+const MOVING_PROPERTIES = ["transform", "translate", "scale", "rotate"];
 // Sub-pixel layout rounds scrollWidth up
 const ROUNDING_PX = 1;
 
@@ -82,25 +82,69 @@ export async function expectImagesDescribed(page: Page): Promise<void> {
   expect(undescribed, "images without alt text").toEqual([]);
 }
 
-/** Review Focus 5: no running animation once loaders are gone. */
+/**
+ * Review Focus 5: no running animation once loaders are gone. One look, not a wait: a fade or a
+ * pop that runs despite reduced motion ends within a second and would pass a wait. A CSS
+ * transition counts only when it moves the element: a colour easing in (a button enabled once the
+ * session is known) is not motion.
+ */
 export async function expectNoRunningAnimations(page: Page): Promise<void> {
-  await expect(page.locator('[aria-busy="true"], .mantine-Loader-root')).toHaveCount(0);
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() =>
-          document
-            .getAnimations()
-            .filter((animation) => animation.playState === "running")
-            .map((animation) => {
-              const target = (animation.effect as KeyframeEffect | null)?.target;
-              const name = animation instanceof CSSAnimation ? animation.animationName : "";
-              return `${name || animation.constructor.name} on ${target?.tagName.toLowerCase()}.${target?.className}`;
-            }),
-        ),
-      { message: "animations still running", timeout: ANIMATIONS_SETTLE_MS },
-    )
-    .toEqual([]);
+  // Skeletons pulse while the part they stand for loads (the chart's chunk), like a Loader
+  await expect(
+    page.locator('[aria-busy="true"], .mantine-Loader-root, .mantine-Skeleton-root'),
+  ).toHaveCount(0);
+  const running = await page.evaluate(
+    (moving) =>
+      document
+        .getAnimations()
+        .filter((animation) => animation.playState === "running")
+        .filter(
+          (animation) =>
+            !(animation instanceof CSSTransition) || moving.includes(animation.transitionProperty),
+        )
+        .map((animation) => {
+          const target = (animation.effect as KeyframeEffect | null)?.target;
+          const name =
+            animation instanceof CSSAnimation
+              ? animation.animationName
+              : animation instanceof CSSTransition
+                ? `transition ${animation.transitionProperty}`
+                : animation.constructor.name;
+          return `${name} on ${target?.tagName.toLowerCase()}.${target?.className}`;
+        }),
+    MOVING_PROPERTIES,
+  );
+  expect(running, "animations running").toEqual([]);
+}
+
+/**
+ * What moves while `action` runs and for `ms` after it, frame by frame: every transform `target`
+ * shows, and the most spark canvases on the page at once. motion animates `scale` from JavaScript
+ * and ClickSpark draws on a canvas, so neither appears in document.getAnimations().
+ */
+export async function motionDuring(
+  target: Locator,
+  action: () => Promise<void>,
+  ms: number,
+): Promise<{ transforms: string[]; canvases: number }> {
+  const sampled = target.evaluate(
+    (element, duration) =>
+      new Promise<{ transforms: string[]; canvases: number }>((resolve) => {
+        const transforms = new Set<string>();
+        let canvases = 0;
+        const end = performance.now() + duration;
+        const frame = () => {
+          transforms.add(getComputedStyle(element).transform);
+          canvases = Math.max(canvases, document.querySelectorAll("canvas").length);
+          if (performance.now() < end) requestAnimationFrame(frame);
+          else resolve({ transforms: Array.from(transforms), canvases });
+        };
+        requestAnimationFrame(frame);
+      }),
+    ms,
+  );
+  await action();
+  return sampled;
 }
 
 // Product ids differ per database, so this path is resolved at run time by pagePath

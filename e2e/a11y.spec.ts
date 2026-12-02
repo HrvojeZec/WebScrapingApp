@@ -8,6 +8,7 @@ import {
   expectNoRunningAnimations,
   expectNoSeriousViolations,
   pagePath,
+  motionDuring,
   waitForFiniteAnimations,
 } from "./support/a11y";
 import { waitForResults } from "./support/results";
@@ -15,16 +16,21 @@ import { waitForResults } from "./support/results";
 // Decision 7: the flows run with reduced motion; this spec checks both settings
 const MOTION_SETTINGS = ["no-preference", "reduce"] as const;
 const SAVE_HEART = /^Spremi na listu želja: /;
+// Longer than the heart's pop (MOTION.duration.base)
+const POP_WATCH_MS = 600;
+// Computed transforms of an element that does not move
+const STILL = ["none", "matrix(1, 0, 0, 1, 0, 0)"];
 
 const bell = (page: Page) => page.getByRole("banner").getByRole("button", { name: /^Obavijesti/ });
 
 async function checkPage(page: Page, label: string, reducedMotion: boolean): Promise<void> {
+  // Before any wait, which would let a short animation end unseen
+  if (reducedMotion) await expectNoRunningAnimations(page);
   await waitForFiniteAnimations(page);
   await expectNoSeriousViolations(page, label);
   await expectNoHorizontalOverflow(page);
   await expectNoClippedText(page);
   await expectImagesDescribed(page);
-  if (reducedMotion) await expectNoRunningAnimations(page);
 }
 
 for (const motion of MOTION_SETTINGS) {
@@ -93,12 +99,15 @@ for (const motion of MOTION_SETTINGS) {
           );
           expect(index, "an unsaved heart").toBeGreaterThanOrEqual(0);
           const heart = hearts.nth(index);
+          // The span around the icon is what the pop scales
+          const icon = heart.locator("svg").locator("xpath=..");
 
-          await heart.click();
+          const seen = await motionDuring(icon, () => heart.click(), POP_WATCH_MS);
 
-          await expect(heart).toHaveAttribute("aria-pressed", "true");
+          expect(seen.transforms.filter((transform) => !STILL.includes(transform))).toEqual([]);
+          expect(seen.canvases, "spark canvases").toBe(0);
           await expectNoRunningAnimations(page);
-          await expect(page.locator("canvas")).toHaveCount(0);
+          await expect(heart).toHaveAttribute("aria-pressed", "true");
         });
       }
     });
