@@ -19,6 +19,8 @@ export const emmezetaAdapter: ShopAdapter = {
       `${ORIGIN}/multimedija/audio/slusalice.html`,
       `${ORIGIN}/multimedija/informatika/slusalice-za-pc.html`,
     ],
+    monitori: [`${ORIGIN}/multimedija/informatika/racunalni-monitori.html`],
+    "pametni-satovi": [`${ORIGIN}/multimedija/dodaci/pametni-satovi.html`],
   },
   parseListing,
   parseProduct,

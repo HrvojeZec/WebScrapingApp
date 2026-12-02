@@ -117,3 +117,23 @@ describe("Links parseListing", () => {
     expect(parseListing("", PAGE_URL)).toEqual({ items: [], nextPageUrl: null });
   });
 });
+
+// Saved 2.12.2026 with scrape:live-check, page 1 of the first listing of each extra category
+describe("Links parseListing of the extra categories", () => {
+  test.each([
+    ["mreza", "/hr/routeri-011303", 64, true],
+    ["monitori", "/hr/monitori-010601", 64, true],
+    ["pametni-satovi", "/hr/pametni-satovi-060100", 80, true],
+    ["konzole", "/hr/igrace-konzole-011101", 8, false],
+  ] as const)("parses the %s listing of links", (slug, listingPath, count, hasNext) => {
+    const pageUrl = `https://www.links.hr${listingPath}`;
+    const { items, nextPageUrl } = parseListing(fixture(`${slug}-p1`), pageUrl);
+    expect(items).toHaveLength(count);
+    for (const item of items) {
+      expect(item.externalId).toMatch(/^\d+$/);
+      expect(item.priceCents).toBeGreaterThan(0);
+      expect(new URL(item.url).origin).toBe("https://www.links.hr");
+    }
+    expect(nextPageUrl).toBe(hasNext ? `${pageUrl}?pagenumber=2` : null);
+  });
+});

@@ -92,6 +92,19 @@ The listing has no EAN.
 
 A full crawl was 47 pages and 422 products in 4 minutes on 25.11.2026, at one request every 5 seconds.
 
+Extra categories, crawled only after a user adds the category to tracking. `robots.txt` allows
+every URL below (checked on 2.12.2026). Since 2.12.2026 the shop often answers StoreSeeker's
+client with an Imperva challenge page (403), which is not worked around, so these listings have
+not been read in a full crawl; one copy of `/informatika/monitori` read on 2.12.2026 had 10 priced
+products, as other listings do.
+
+| Category       | Listing URLs                                                                                                                           |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Mreža          | `/informatika/mrezna-oprema/usmjerivaci`, `/informatika/mrezna-oprema/mesh`                                                            |
+| Monitori       | `/informatika/monitori`                                                                                                                |
+| Pametni satovi | `/mobiteli/pametni-satovi-i-narukvice/pametni-satovi`, `/informatika/apple/apple-watch`                                                |
+| Konzole        | `/informatika/games-hub/igrace-konzole-i-dodaci/igrace-konzole`, `/informatika/games-hub/igrace-konzole-i-dodaci/rucne-igrace-konzole` |
+
 ### Product pages
 
 Read on 1 December 2026. A product URL from the listing (such as
@@ -154,6 +167,18 @@ listed as products of their own.
 A full crawl was 17 pages and 834 products in 86 seconds on 30.11.2026, at one request every 5
 seconds.
 
+Extra categories, crawled only after a user adds the category to tracking. `robots.txt` allows
+every URL below (checked on 2.12.2026).
+
+| Category       | Listing URLs                                             | First page on 2.12.2026      |
+| -------------- | -------------------------------------------------------- | ---------------------------- |
+| Mreža          | `/hr/routeri-011303`, `/hr/pojacivaci-wifi-mreze-011304` | 64 routers, more pages       |
+| Monitori       | `/hr/monitori-010601`                                    | 64, more pages               |
+| Pametni satovi | `/hr/pametni-satovi-060100`                              | 80 (kids' watches too), more |
+| Konzole        | `/hr/igrace-konzole-011101`                              | 8, one page (consoles only)  |
+
+`/hr/konzole-0801` is not used: it is the parent listing and also holds controllers and games.
+
 ### Product pages
 
 Read on 1 December 2026. Product URLs (`/hr/<name>-<code>`) are allowed.
@@ -169,7 +194,7 @@ Read on 1 December 2026. Product URLs (`/hr/<name>-<code>`) are allowed.
 ## Emmezeta (emmezeta.hr)
 
 Checked on 26 November 2026; the listings were read on 30 November 2026. The shop is run by Fliba
-d.o.o. Of the categories StoreSeeker covers, it sells only TVs and headphones.
+d.o.o. Of the categories StoreSeeker covers, it sells TVs, headphones, monitors and smartwatches.
 
 ### Terms
 
@@ -214,9 +239,18 @@ read. The listing has no EAN.
 | Slušalice  | `/multimedija/audio/slusalice.html`, `/multimedija/informatika/slusalice-za-pc.html` | 7 for both listings (211) |
 
 A full crawl was 15 pages and 469 products in 79 seconds on 30.11.2026, at one page every 5
-seconds. A page load with the blocking above is about 110 requests and 1.8 MB from the shop's own
-host (measured on 26.11.2026 without a cache), mostly the app's scripts. One browser serves the
-whole crawl, so after the first page the scripts come from its cache.
+seconds.
+
+Extra categories, crawled only after a user adds the category to tracking (`Allow: /`). Emmezeta
+has no network category, and its console page holds only controllers, so it is not used.
+
+| Category                                                                                        | Listing URLs                                       | First page on 2.12.2026 |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------------------- |
+| Monitori                                                                                        | `/multimedija/informatika/racunalni-monitori.html` | 6, one page             |
+| Pametni satovi                                                                                  | `/multimedija/dodaci/pametni-satovi.html`          | 36, more pages          |
+| A page load with the blocking above is about 110 requests and 1.8 MB from the shop's own        |
+| host (measured on 26.11.2026 without a cache), mostly the app's scripts. One browser serves the |
+| whole crawl, so after the first page the scripts come from its cache.                           |
 
 ### Product pages
 
