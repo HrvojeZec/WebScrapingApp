@@ -4,7 +4,7 @@
 }
 
 // The usual ink focus ring would vanish on the ink header
-.header :is(a, button):focus-visible {
+.header :is(a, button, input):focus-visible {
   outline-color: var(--ss-color-tag);
 }
 

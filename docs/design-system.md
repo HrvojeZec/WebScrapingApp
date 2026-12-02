@@ -116,11 +116,13 @@ Mantine's components in `shared/theme/interactive.module.scss`.
 | ----------- | -------------------------------------- | ----------------------------------------- | ------------------------- |
 | Hover       | Lift 1 px, `shadow.hover`, darker fill | Lift 2 px, `shadow.hover`, `muted` border | `muted` border            |
 | Press       | Sink 1 px, `shadow.press`              | Back down, `shadow.press`                 | `shadow.press` on pages   |
-| Focus (key) | 2 px `ink` ring, 2 px away             | The ring goes around the card             | Mantine's `ink` border    |
+| Focus (key) | 2 px `ink` ring, 2 px away             | The ring goes around the card             | The same ring on fields   |
 
 - `cursorType: "pointer"` in the theme: Mantine shows the arrow on its buttons, checkboxes and
   switches by default.
 - On the `ink` header the focus ring is `tag` yellow, since an `ink` ring would vanish there.
+- Links (`Anchor`) are always underlined, so colour is not the only thing that sets them apart from
+  the text around them.
 - The white search button in the header darkens to `shelf` on hover.
 - Small extras: the logo tilts toward the pointer and the arrow of "Sve ponude" steps forward.
 - Hover effects apply only where a pointer can hover (`@media (hover: hover)`): a touch screen
