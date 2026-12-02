@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LIMITS } from "@storeseeker/shared";
 import {
   botUserAgentText,
+  categoryCatalogText,
   refreshCooldownText,
   refreshesPerHourText,
   requestIntervalText,
@@ -41,6 +42,15 @@ describe("botUserAgentText", () => {
   it("names the bot and links the repository, without a version", () => {
     expect(botUserAgentText()).toBe(
       "StoreSeekerBot (+https://github.com/HrvojeZec/WebScrapingApp)",
+    );
+  });
+});
+
+describe("categoryCatalogText", () => {
+  // Read from the catalog, so a new category cannot leave the page behind
+  it("names the core categories and the ones crawled only once someone adds them", () => {
+    expect(categoryCatalogText()).toBe(
+      "Uvijek obilazi kategorije mobiteli, laptopi, televizori, tableti i slušalice. Kategorije mreža i routeri, monitori, pametni satovi i igraće konzole obilazi tek kad ih prijavljeni korisnik doda u praćenje, a od tada za sve korisnike.",
     );
   });
 });

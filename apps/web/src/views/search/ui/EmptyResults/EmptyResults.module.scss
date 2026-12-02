@@ -19,3 +19,8 @@
     color: var(--ss-color-ink);
   }
 }
+
+.actions {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 6);
+}

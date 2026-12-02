@@ -48,6 +48,16 @@ for (const motion of MOTION_SETTINGS) {
       });
     }
 
+    test("the home page with more categories open", async ({ page }) => {
+      await page.goto("/");
+      const toggle = page.getByRole("button", { name: "Još kategorija" });
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await expect(page.getByRole("button", { name: /^Dodaj u praćenje: / }).first()).toBeVisible();
+
+      await checkPage(page, `još kategorija, ${motion}`, reduced);
+    });
+
     test.describe("signed in", () => {
       test.use({ storageState: SHARED_ACCOUNT_STATE });
 

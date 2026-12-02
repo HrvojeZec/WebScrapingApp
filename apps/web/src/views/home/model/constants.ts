@@ -4,6 +4,7 @@ export const HOME_TEXT = {
   tracked: "Što pratimo",
   trackedStores: "Cijene osvježene:",
   trackedNote: "Pretraga traži samo među ovim proizvodima.",
+  moreCategories: "Još kategorija",
   trackedHow: "Kako prikupljamo podatke",
   howItWorks: "Kako radi",
 } as const;

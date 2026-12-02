@@ -42,6 +42,7 @@ export function PrivacyView() {
             {TEXT.storedWishlist} {wishlistLimitText(LIMITS.wishlistMax)}
           </List.Item>
           <List.Item>{notificationsKeptText(LIMITS.notificationTtlDays)}</List.Item>
+          <List.Item>{TEXT.storedCategories}</List.Item>
           <List.Item>{TEXT.storedLinks}</List.Item>
         </List>
         <Text>{TEXT.storedNothingElse}</Text>

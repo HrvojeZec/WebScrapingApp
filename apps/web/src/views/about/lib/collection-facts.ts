@@ -1,4 +1,11 @@
-import { BOT_TOKEN, REPOSITORY_URL } from "@storeseeker/shared";
+import {
+  BOT_TOKEN,
+  CATEGORY_CATALOG,
+  CATEGORY_SLUGS,
+  REPOSITORY_URL,
+  type CategorySlug,
+} from "@storeseeker/shared";
+import { formatList } from "@/shared/lib/format";
 import { pluralHr, type PluralForms } from "@/shared/lib/plural";
 
 const SECOND_MS = 1_000;
@@ -32,4 +39,14 @@ export function refreshesPerHourText(count: number): string {
 /** The bot's User-Agent as a shop sees it, without the version that changes with each release. */
 export function botUserAgentText(): string {
   return `${BOT_TOKEN} (+${REPOSITORY_URL})`;
+}
+
+const lowerLabels = (slugs: CategorySlug[]) =>
+  formatList(slugs.map((slug) => CATEGORY_CATALOG[slug].label.toLocaleLowerCase("hr")));
+
+/** Which categories the bot always crawls and which only once a signed-in user adds them. */
+export function categoryCatalogText(): string {
+  const core = CATEGORY_SLUGS.filter((slug) => CATEGORY_CATALOG[slug].core);
+  const extras = CATEGORY_SLUGS.filter((slug) => !CATEGORY_CATALOG[slug].core);
+  return `Uvijek obilazi kategorije ${lowerLabels(core)}. Kategorije ${lowerLabels(extras)} obilazi tek kad ih prijavljeni korisnik doda u praćenje, a od tada za sve korisnike.`;
 }

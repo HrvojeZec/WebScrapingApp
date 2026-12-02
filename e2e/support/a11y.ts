@@ -154,6 +154,8 @@ const FIRST_NORDVIK_PRODUCT = "/proizvod/:first-nordvik";
 export const A11Y_PAGES: { name: string; path: string; signedIn: boolean }[] = [
   { name: "početna", path: "/", signedIn: false },
   { name: "pretraga", path: "/pretraga?q=nordvik", signedIn: false },
+  // Finds nothing and offers the smartwatch category, which no spec adds to the crawl
+  { name: "pretraga bez rezultata", path: "/pretraga?q=smartwatch", signedIn: false },
   { name: "proizvod", path: FIRST_NORDVIK_PRODUCT, signedIn: false },
   { name: "prijava", path: "/prijava", signedIn: false },
   { name: "registracija", path: "/registracija", signedIn: false },

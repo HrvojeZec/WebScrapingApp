@@ -7,6 +7,7 @@ import {
   DEMO_STORE_SLUGS,
   SHOP_SLUGS,
   STORE_SLUGS,
+  categoriesMatchingTerm,
   categorySlugSchema,
   rankCategoriesForTerm,
   shopSlugSchema,
@@ -79,6 +80,22 @@ describe("rankCategoriesForTerm", () => {
       "monitori",
       "konzole",
     ]);
+  });
+});
+
+describe("categoriesMatchingTerm", () => {
+  test("keeps only the categories a keyword of the term names, best first", () => {
+    expect(categoriesMatchingTerm("Nintendo Switch 2", EXTRAS)).toEqual(["konzole", "mreza"]);
+    expect(categoriesMatchingTerm("PlayStation Portal", EXTRAS)).toEqual(["konzole"]);
+  });
+
+  test("is empty when no keyword matches", () => {
+    expect(categoriesMatchingTerm("hladnjak", EXTRAS)).toEqual([]);
+    expect(categoriesMatchingTerm("swatch", EXTRAS)).toEqual([]);
+  });
+
+  test("looks only at the slugs it was given", () => {
+    expect(categoriesMatchingTerm("Dell monitor", ["konzole", "mreza"])).toEqual([]);
   });
 });
 
