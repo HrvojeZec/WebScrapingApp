@@ -1,12 +1,7 @@
-import type { ScrapeJobDto, StoreDto, StoreJobDto } from "@storeseeker/shared";
+import type { ScrapeJobDto } from "@storeseeker/shared";
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@/shared/api/base-api";
-import {
-  describeFresh,
-  describeRefresh,
-  describeRefreshError,
-  refreshStoreLines,
-} from "../describe-refresh";
+import { describeFresh, describeRefresh, describeRefreshError } from "../describe-refresh";
 
 const job = (overrides: Partial<ScrapeJobDto>): ScrapeJobDto => ({
   id: "6744a1f0c2b9e1a2b3c4d5e6",
@@ -84,28 +79,5 @@ describe("describeFresh", () => {
     expect(describeFresh("2026-11-25T15:05:00Z")).toBe(
       "Cijene su svježe, zadnje osvježavanje 25. 11. 2026. u 16:05.",
     );
-  });
-});
-
-describe("refreshStoreLines", () => {
-  const stores: StoreDto[] = [
-    {
-      slug: "harveynorman",
-      name: "Harvey Norman",
-      baseUrl: "https://www.harveynorman.hr",
-      lastCrawledAt: null,
-      lastRunStatus: null,
-    },
-  ];
-
-  it("names each store of the job and says how it went", () => {
-    const perStore: StoreJobDto[] = [
-      { storeSlug: "harveynorman", status: "ok", pages: 3, products: 21, error: null },
-      { storeSlug: "demo-a", status: "running", pages: 0, products: 0, error: null },
-    ];
-    expect(refreshStoreLines(perStore, stores)).toEqual([
-      { storeSlug: "harveynorman", name: "Harvey Norman", text: "21 proizvod" },
-      { storeSlug: "demo-a", name: "demo-a", text: "osvježava se" },
-    ]);
   });
 });

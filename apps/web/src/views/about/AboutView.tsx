@@ -4,6 +4,7 @@ import { LIMITS } from "@storeseeker/shared";
 import { useDocumentTitle } from "@/shared/hooks/useDocumentTitle";
 import {
   botUserAgentText,
+  categoryCatalogText,
   refreshCooldownText,
   refreshesPerHourText,
   requestIntervalText,
@@ -46,6 +47,9 @@ export function AboutView() {
           </List.Item>
           <List.Item>{ABOUT_TEXT.rulesBrowser}</List.Item>
           <List.Item>{ABOUT_TEXT.rulesSchedule}</List.Item>
+          <List.Item>
+            {categoryCatalogText()} {ABOUT_TEXT.rulesTrack}
+          </List.Item>
           <List.Item>
             {ABOUT_TEXT.rulesRefresh} {refreshCooldownText(LIMITS.refreshCooldownMs)}.{" "}
             {ABOUT_TEXT.rulesRefreshLimit} {refreshesPerHourText(LIMITS.refreshesPerIpPerHour)}.

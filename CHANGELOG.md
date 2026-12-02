@@ -36,6 +36,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tracked for everyone. The schedule, "Osvježi cijene" and the search filters cover the tracked
   categories. Deleting an account keeps the category but forgets who added it. The owner can turn
   one off with `npm run category:set -w @storeseeker/api -- <slug> <on|off>` (#143)
+- "Dodaj u praćenje" on the web: a search that finds nothing offers the untracked category its
+  term names (or every untracked one), and "Još kategorija" on the home page lists them all. A
+  signed-in user adds one and follows its first crawl per shop, after which its products appear;
+  a guest is sent to sign in and back. The filters, the categories "Osvježi cijene" crawls, "Što
+  pratimo" and the coverage sentence of an empty search now follow the tracked categories, and the
+  data collection and privacy pages say which categories are crawled and what adding one stores
+  (#143)
 
 ### Changed
 

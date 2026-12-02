@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Anchor, Button, Skeleton, Title } from "@mantine/core";
 import { Link } from "react-router";
-import { CATEGORY_LABELS, CORE_CATEGORY_SLUGS } from "@storeseeker/shared";
+import { CATEGORY_LABELS } from "@storeseeker/shared";
+import { useCategories } from "@/entities/category/hooks/useCategories";
 import { useProducts } from "@/entities/product/hooks/useProducts";
 import { storeFreshness } from "@/entities/store/lib/freshness";
 import { useStores } from "@/entities/store/hooks/useStores";
@@ -10,6 +11,7 @@ import { formatCount } from "@/shared/lib/format";
 import { pluralHr, PRODUCT_FORMS } from "@/shared/lib/plural";
 import { parseSearchParams } from "@/shared/lib/search-params";
 import { HOME_TEXT } from "../../model/constants";
+import { MoreCategories } from "../MoreCategories/MoreCategories";
 import classes from "./TrackedCatalog.module.scss";
 
 // The same request as "Svi proizvodi", so its counts are already cached when the user goes there
@@ -22,6 +24,7 @@ const ALL_PRODUCTS = parseSearchParams(new URLSearchParams()).state;
 export function TrackedCatalog() {
   const products = useProducts(ALL_PRODUCTS);
   const stores = useStores();
+  const { tracked } = useCategories();
   const [now] = useState(() => new Date());
   const data = products.data;
   const countOf = (slug: string) =>
@@ -49,7 +52,7 @@ export function TrackedCatalog() {
       )}
 
       <ul className={classes.categories}>
-        {CORE_CATEGORY_SLUGS.map((slug) => {
+        {tracked.map((slug) => {
           const count = countOf(slug);
           return (
             <li key={slug}>
@@ -69,6 +72,8 @@ export function TrackedCatalog() {
           );
         })}
       </ul>
+
+      <MoreCategories />
 
       {stores.data && stores.data.length > 0 && (
         <div className={classes.stores}>

@@ -11,6 +11,8 @@ export const API_ROUTES = {
   productHistory: (id: string) => `${API}/products/${encodeURIComponent(id)}/history`,
   deals: `${API}/deals`,
   suggestions: `${API}/suggestions`,
+  categories: `${API}/categories`,
+  trackCategory: (slug: string) => `${API}/categories/${encodeURIComponent(slug)}/track`,
   scrapes: `${API}/scrapes`,
   scrape: (id: string) => `${API}/scrapes/${encodeURIComponent(id)}`,
   wishlist: `${API}/wishlist`,
