@@ -11,7 +11,7 @@ export const HOME_TEXT = {
 export const HOW_IT_WORKS_STEPS = [
   {
     title: "Upišeš proizvod",
-    text: "Pretražujemo spremljene cijene mobitela, laptopa, televizora, tableta i slušalica iz svih trgovina odjednom, i kad pojam upišeš bez kvačica.",
+    text: "Pretražujemo spremljene cijene svih trgovina odjednom, i kad pojam upišeš bez kvačica.",
   },
   {
     title: "Uspoređujemo trgovine",

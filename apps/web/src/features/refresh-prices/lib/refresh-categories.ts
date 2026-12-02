@@ -23,7 +23,10 @@ export function refreshCategories(
 
 /** What the button crawls, said next to it, so it is not taken for a search of the term. */
 export function refreshScopeText(categories: CategorySlug[]): string {
-  if (categories.length === CATEGORY_SLUGS.length) return REFRESH_TEXT.scopeAll;
+  // No category means all of them, as refreshCategories reads it
+  if (categories.length === 0 || categories.length === CATEGORY_SLUGS.length) {
+    return REFRESH_TEXT.scopeAll;
+  }
   const names = formatList(categories.map((slug) => CATEGORY_LABELS[slug].toLocaleLowerCase("hr")));
   return categories.length === 1 ? REFRESH_TEXT.scopeOne(names) : REFRESH_TEXT.scopeMany(names);
 }

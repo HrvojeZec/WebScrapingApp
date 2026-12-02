@@ -24,14 +24,16 @@ describe("refreshCategories", () => {
 describe("refreshScopeText", () => {
   it("names the categories a refresh crawls, since it never searches for the term", () => {
     expect(refreshScopeText(["televizori", "mobiteli"])).toBe(
-      "Osvježava kategorije televizori i mobiteli u svim trgovinama.",
+      "Osvježava kategorije televizori i mobiteli.",
     );
-    expect(refreshScopeText(["laptopi"])).toBe("Osvježava kategoriju laptopi u svim trgovinama.");
+    expect(refreshScopeText(["laptopi"])).toBe("Osvježava kategoriju laptopi.");
   });
 
   it("says all categories when it crawls all of them", () => {
-    expect(refreshScopeText([...CATEGORY_SLUGS])).toBe(
-      "Osvježava sve kategorije u svim trgovinama.",
-    );
+    expect(refreshScopeText([...CATEGORY_SLUGS])).toBe("Osvježava sve kategorije.");
+  });
+
+  it("reads no category as all of them, never an empty list", () => {
+    expect(refreshScopeText([])).toBe("Osvježava sve kategorije.");
   });
 });

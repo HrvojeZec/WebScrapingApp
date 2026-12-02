@@ -77,4 +77,8 @@ describe("chartPriceDomain", () => {
       ]),
     ).toEqual([1169, 1430]);
   });
+
+  it("leaves no points to recharts", () => {
+    expect(chartPriceDomain([])).toEqual(["auto", "auto"]);
+  });
 });

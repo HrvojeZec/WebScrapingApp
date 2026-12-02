@@ -18,6 +18,7 @@ import { searchTermAsTyped } from "@/shared/lib/search-params";
 import { EmptyState } from "@/shared/ui/EmptyState/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState/ErrorState";
 import { ProductGrid } from "@/widgets/product-grid/ui/ProductGrid/ProductGrid";
+import { resultChrome } from "./lib/result-chrome";
 import { searchHeading } from "./lib/search-heading";
 import { SEARCH_TEXT } from "./model/constants";
 import { EmptyResults } from "./ui/EmptyResults/EmptyResults";
@@ -46,12 +47,12 @@ export function SearchView() {
     state.discounted,
   );
 
-  // With nothing found and nothing to narrow, the panel was a column of disabled zeros, and the
-  // sort menu had nothing to sort
-  const showFilters = !(data?.total === 0 && !filtered);
-  // A term is never crawled, so refreshing cannot find what the database does not have; an empty
-  // database without a term is the one empty state the refresh can fix
-  const showRefresh = !(data?.total === 0 && !filtered && term);
+  const { filters: showFilters, refresh: showRefresh } = resultChrome({
+    total: data?.total,
+    filtered,
+    term,
+    placeholder: products.isPlaceholderData,
+  });
 
   let content;
   if (products.isError) {

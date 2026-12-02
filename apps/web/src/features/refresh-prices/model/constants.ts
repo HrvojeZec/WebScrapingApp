@@ -5,9 +5,9 @@ export const JOB_FORMS: PluralForms = { one: "posao", few: "posla", other: "posl
 
 export const REFRESH_TEXT = {
   button: "Osvježi cijene",
-  scopeAll: "Osvježava sve kategorije u svim trgovinama.",
-  scopeOne: (name: string) => `Osvježava kategoriju ${name} u svim trgovinama.`,
-  scopeMany: (names: string) => `Osvježava kategorije ${names} u svim trgovinama.`,
+  scopeAll: "Osvježava sve kategorije.",
+  scopeOne: (name: string) => `Osvježava kategoriju ${name}.`,
+  scopeMany: (names: string) => `Osvježava kategorije ${names}.`,
   workerOffline:
     "Osvježavanje je u redu čekanja i krenut će kad se radnik pokrene. Prikazujem spremljene cijene.",
   next: "Osvježavanje kreće za koji trenutak.",

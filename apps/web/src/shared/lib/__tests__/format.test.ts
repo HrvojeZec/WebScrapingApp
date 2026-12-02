@@ -161,6 +161,8 @@ describe("formatList", () => {
     expect(formatList(["Links", "Harvey Norman", "Emmezeta"])).toBe(
       "Links, Harvey Norman i Emmezeta",
     );
+    expect(formatList(["Links", "Emmezeta"])).toBe("Links i Emmezeta");
     expect(formatList(["Links"])).toBe("Links");
+    expect(formatList([])).toBe("");
   });
 });

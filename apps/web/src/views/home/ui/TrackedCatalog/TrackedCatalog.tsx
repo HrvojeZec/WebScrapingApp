@@ -33,16 +33,20 @@ export function TrackedCatalog() {
         {HOME_TEXT.tracked}
       </Title>
 
-      <div className={classes.total}>
-        {data ? (
-          <>
-            <span className={classes.number}>{formatCount(data.total)}</span>{" "}
-            {pluralHr(data.total, PRODUCT_FORMS)}
-          </>
-        ) : (
-          <Skeleton className={classes.totalSkeleton} />
-        )}
-      </div>
+      {/* Without the count (API down) the categories and the note still say what is tracked;
+          the deals row below shows the error with its retry */}
+      {!products.isError && (
+        <div className={classes.total}>
+          {data ? (
+            <>
+              <span className={classes.number}>{formatCount(data.total)}</span>{" "}
+              {pluralHr(data.total, PRODUCT_FORMS)}
+            </>
+          ) : (
+            <Skeleton className={classes.totalSkeleton} />
+          )}
+        </div>
+      )}
 
       <ul className={classes.categories}>
         {CATEGORY_SLUGS.map((slug) => {
