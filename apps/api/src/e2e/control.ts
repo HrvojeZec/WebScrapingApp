@@ -1,4 +1,5 @@
 import express from "express";
+import rateLimit from "express-rate-limit";
 import { isValidObjectId, Types } from "mongoose";
 import { z } from "zod";
 import { CapturedEmail } from "../db/models/captured-email";
@@ -7,6 +8,8 @@ import { saveProductCheck } from "../db/save-product-check";
 import { createPriceDropNotifications } from "../modules/notifications/price-drops";
 
 export const E2E_CONTROL_PORT = 5199;
+// Far above what a test run sends; it only keeps the routes from being a free database hammer
+const CONTROL_RATE_LIMIT = { windowMs: 60_000, limit: 1000 } as const;
 
 const latestEmailQuery = z.object({ to: z.string().min(1) });
 const priceDropBody = z.object({
@@ -21,6 +24,7 @@ const priceDropBody = z.object({
 export function createControlApp(): express.Express {
   const app = express();
   app.disable("x-powered-by");
+  app.use(rateLimit({ ...CONTROL_RATE_LIMIT, standardHeaders: "draft-8", legacyHeaders: false }));
   app.use(express.json());
 
   app.get("/emails/latest", async (req, res) => {
