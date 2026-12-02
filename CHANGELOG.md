@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reading saved shop pages, so no request leaves for a shop and no secret is needed. They cover
   search, filters, sorting, the product page and "Osvježi cijene", and run in CI as the
   "End-to-end tests" job (#38)
+- End-to-end tests for accounts (sign-up, the verification and password reset emails, sign-in
+  back to the page it started from, deletion), the wishlist with its target price, and the
+  notification bell after a price drop (#38)
 
 ### Fixed
 
