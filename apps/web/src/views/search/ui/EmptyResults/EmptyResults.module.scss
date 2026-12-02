@@ -24,3 +24,11 @@
   display: grid;
   gap: calc(var(--ss-space-step) * 6);
 }
+
+.linkHint {
+  margin: 0;
+
+  a {
+    color: var(--ss-color-ink);
+  }
+}

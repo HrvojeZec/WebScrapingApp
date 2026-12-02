@@ -55,6 +55,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `DELETE /api/wishlist/links/:jobId` dismisses one, and deleting the account deletes them. A
   product no category lists leaves search, suggestions and deals 7 days after its price was last
   confirmed, while its page and wishlist item stay (#144)
+- Tracking by link on the web: the wishlist has the tabs "Spremljeno" and "Po poveznici"
+  (`/lista-zelja?tab=poveznice`). A pasted link is checked as it is typed, a new one waits in a
+  row that says its place in the queue, that the worker is not running, that it is being read or
+  why it failed (with "Makni"), and then becomes a normal wishlist row with its target price. The
+  counter counts waiting links too, an empty search result points to the tab, and the privacy and
+  data collection pages say what a pasted link stores and how such a product is read (#144)
 
 ### Changed
 

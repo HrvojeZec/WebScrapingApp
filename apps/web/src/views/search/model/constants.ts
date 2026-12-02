@@ -16,4 +16,6 @@ export const SEARCH_TEXT = {
   pastLastPage: "Rezultata je manje nego prije. Vrati se na prvu stranicu.",
   firstPage: "Na prvu stranicu",
   filters: "Filteri",
+  linkHint: "Imaš poveznicu proizvoda?",
+  linkAction: "Dodaj je na listu želja, pod Po poveznici.",
 } as const;

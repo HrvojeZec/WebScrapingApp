@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LIMITS } from "@storeseeker/shared";
 import {
+  linkJobsKeptText,
   linkLifetimeText,
   notificationsKeptText,
   sessionCookieText,
@@ -53,5 +54,14 @@ describe("notificationsKeptText", () => {
       "Obavijesti o padu cijene: proizvod, staru i novu cijenu, ciljnu cijenu u tom trenutku i je li pročitana. Brišu se nakon 90 dana.",
     );
     expect(notificationsKeptText(1)).toContain("nakon 1 dan.");
+  });
+});
+
+describe("linkJobsKeptText", () => {
+  it("says what a pasted link leaves behind and how long the database keeps it", () => {
+    expect(linkJobsKeptText(LIMITS.jobTtlDays)).toBe(
+      "Poveznice koje zalijepiš pod Po poveznici: poveznicu, je li dohvat uspio i zašto nije. Brišu se nakon 30 dana. Proizvod s te stranice ulazi u zajednički katalog koji vide svi, bez veze s tvojim računom, i ostaje u njemu i kad obrišeš račun.",
+    );
+    expect(linkJobsKeptText(1)).toContain("nakon 1 dan.");
   });
 });

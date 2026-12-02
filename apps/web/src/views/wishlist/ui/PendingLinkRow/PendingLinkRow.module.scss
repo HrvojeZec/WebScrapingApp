@@ -1,0 +1,57 @@
+.row,
+.failedRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--ss-space-step) * 3) calc(var(--ss-space-step) * 4);
+  border: 1px dashed var(--ss-color-line);
+  border-radius: var(--ss-radius-card);
+  background-color: var(--ss-color-paper);
+  padding: calc(var(--ss-space-step) * 4);
+}
+
+.failedRow {
+  border-style: solid;
+}
+
+.body {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--ss-space-step) * 1.5);
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+
+/* A product link is one long word; it breaks anywhere rather than widen the page */
+.url {
+  max-width: 100%;
+  color: var(--ss-color-ink);
+  font-size: var(--ss-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ss-space-step) * 2);
+  color: var(--ss-color-muted);
+}
+
+.failed {
+  color: var(--ss-color-ink);
+  font-weight: 600;
+}
+
+.loader {
+  flex: none;
+}
+
+.remove {
+  flex: none;
+}
+
+.icon {
+  width: calc(var(--ss-space-step) * 4);
+  height: calc(var(--ss-space-step) * 4);
+}
