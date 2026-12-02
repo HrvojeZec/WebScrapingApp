@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CATEGORY_SLUGS, DEMO_STORE_SLUGS } from "@storeseeker/shared";
+import { CORE_CATEGORY_SLUGS, DEMO_STORE_SLUGS } from "@storeseeker/shared";
 import { discountPercent } from "../../db/discount";
 import { priceInsight } from "../../db/price-insight";
 import { buildDemoDataset, type DemoDataset } from "../demo-dataset";
@@ -61,7 +61,7 @@ describe("buildDemoDataset", () => {
   });
 
   test("every category has at least 8 available products", () => {
-    for (const category of CATEGORY_SLUGS) {
+    for (const category of CORE_CATEGORY_SLUGS) {
       const available = dataset.products.filter(
         (p) => p.available && p.categories.includes(category),
       );
@@ -118,7 +118,7 @@ describe("buildDemoDataset", () => {
   });
 
   test("has a successful crawl of every category of every store this morning", () => {
-    expect(dataset.crawlRuns).toHaveLength(DEMO_STORE_SLUGS.length * CATEGORY_SLUGS.length);
+    expect(dataset.crawlRuns).toHaveLength(DEMO_STORE_SLUGS.length * CORE_CATEGORY_SLUGS.length);
     for (const run of dataset.crawlRuns) {
       expect(run.status).toBe("ok");
       expect(run.finishedAt).toEqual(new Date(2026, 10, 25, 6));

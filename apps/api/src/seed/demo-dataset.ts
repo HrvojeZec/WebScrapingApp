@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import {
-  CATEGORY_SLUGS,
+  CORE_CATEGORY_SLUGS,
   DEMO_STORE_SLUGS,
   toSearchText,
   type CategorySlug,
@@ -141,7 +141,7 @@ export function buildDemoDataset(today: Date): DemoDataset {
   const products: DemoProduct[] = [];
   const pricePoints: PricePointFields[] = [];
 
-  CATEGORY_SLUGS.forEach((category, categoryIndex) => {
+  CORE_CATEGORY_SLUGS.forEach((category, categoryIndex) => {
     DEMO_CATALOG[category].forEach((model: CatalogModel, modelInCategory) => {
       const modelIndex = categoryIndex * DEMO_CATALOG[category].length + modelInCategory;
       const ean = modelInCategory < 2 ? eanFor(modelIndex) : undefined;
@@ -197,7 +197,7 @@ export function buildDemoDataset(today: Date): DemoDataset {
   });
 
   const crawlRuns: CrawlRunFields[] = stores.flatMap((store) =>
-    CATEGORY_SLUGS.map((category) => ({
+    CORE_CATEGORY_SLUGS.map((category) => ({
       storeSlug: store.slug,
       category,
       status: "ok" as const,

@@ -1,5 +1,5 @@
 import { mongo } from "mongoose";
-import { CATEGORY_SLUGS, type JobKind } from "@storeseeker/shared";
+import { CORE_CATEGORY_SLUGS, type JobKind } from "@storeseeker/shared";
 import type { ScrapeJobDocument } from "../db/models/scrape-job";
 import { ScheduleState } from "../db/models/schedule-state";
 import {
@@ -47,7 +47,7 @@ async function claimSlot(kind: JobKind, now: Date): Promise<boolean> {
 
 async function scheduledCrawl(now: Date): Promise<ScrapeJobDocument | null> {
   if (!(await claimSlot("categories", now))) return null;
-  const categories = [...CATEGORY_SLUGS];
+  const categories = [...CORE_CATEGORY_SLUGS];
   if (await findActiveJobCovering(categories)) return null;
   return enqueueCategoriesJob({ source: "schedule", categories, now });
 }

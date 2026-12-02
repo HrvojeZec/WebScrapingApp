@@ -19,6 +19,20 @@ export const harveyNormanAdapter: ShopAdapter = {
     televizori: [`${ORIGIN}/televizori-i-audio/televizori`],
     tableti: [`${ORIGIN}/informatika/tableti-i-e-citaci/tableti`],
     slusalice: [`${ORIGIN}/mobiteli/slusalice`],
+    mreza: [
+      `${ORIGIN}/informatika/mrezna-oprema/usmjerivaci`,
+      `${ORIGIN}/informatika/mrezna-oprema/mesh`,
+    ],
+    monitori: [`${ORIGIN}/informatika/monitori`],
+    // Apple Watch has its own listing, as iPhones do
+    "pametni-satovi": [
+      `${ORIGIN}/mobiteli/pametni-satovi-i-narukvice/pametni-satovi`,
+      `${ORIGIN}/informatika/apple/apple-watch`,
+    ],
+    konzole: [
+      `${ORIGIN}/informatika/games-hub/igrace-konzole-i-dodaci/igrace-konzole`,
+      `${ORIGIN}/informatika/games-hub/igrace-konzole-i-dodaci/rucne-igrace-konzole`,
+    ],
   },
   parseListing,
   parseProduct,
