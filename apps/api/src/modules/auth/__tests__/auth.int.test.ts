@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
+import { CategoryState } from "../../../db/models/category-state";
 import { User } from "../../../db/models/user";
 import { testAgent } from "../../../test/agent";
 import { createTestApp, TEST_CLIENT_URL } from "../../../test/app";
@@ -277,6 +278,16 @@ describe("POST /api/auth/delete", () => {
     for (const model of USER_DATA_MODELS) {
       expect(await model.countDocuments({ userId: user._id })).toBe(0);
     }
+  });
+
+  test("deleting the account keeps the category tracked but forgets who added it", async () => {
+    const { user, agent } = await signedIn();
+    const since = new Date("2026-12-01T10:00:00Z");
+    await CategoryState.create({ _id: "mreza", trackedSince: since, trackedBy: user._id });
+    await agent.post("/api/auth/delete").send({ password: TEST_PASSWORD }).expect(204);
+    const state = await CategoryState.findById("mreza").lean();
+    expect(state?.trackedSince).toEqual(since);
+    expect(state?.trackedBy).toBeNull();
   });
 });
 

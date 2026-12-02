@@ -1,6 +1,7 @@
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { CORE_CATEGORY_SLUGS, type CategorySlug, type CrawlStatus } from "@storeseeker/shared";
+import { CategoryState } from "../../../db/models/category-state";
 import { CrawlRun } from "../../../db/models/crawl-run";
 import { ScrapeJob } from "../../../db/models/scrape-job";
 import { Store } from "../../../db/models/store";
@@ -91,6 +92,27 @@ describe("scrape jobs API", () => {
       const res = await request(buildApp()).post("/api/scrapes");
       expect(res.status).toBe(202);
       expect(res.body.job.categories).toEqual([...CORE_CATEGORY_SLUGS]);
+    });
+
+    test("a refresh without categories covers tracked ones only", async () => {
+      await addShop();
+      await CategoryState.create([
+        { _id: "mreza", trackedSince: NOW, trackedBy: null },
+        { _id: "konzole", trackedSince: null, trackedBy: null },
+      ]);
+      const res = await request(buildApp()).post("/api/scrapes");
+      expect(res.status).toBe(202);
+      expect(res.body.job.categories).toEqual([...CORE_CATEGORY_SLUGS, "mreza"]);
+    });
+
+    test("a refresh may name a tracked extra", async () => {
+      await addShop();
+      await CategoryState.create({ _id: "monitori", trackedSince: NOW, trackedBy: null });
+      const res = await request(buildApp())
+        .post("/api/scrapes")
+        .send({ categories: ["monitori"] });
+      expect(res.status).toBe(202);
+      expect(res.body.job.categories).toEqual(["monitori"]);
     });
 
     test("a category nobody tracks gives 400 and queues nothing", async () => {

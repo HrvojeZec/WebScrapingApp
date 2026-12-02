@@ -1,5 +1,6 @@
 import type { Model, Types } from "mongoose";
 import { AuthToken } from "../../db/models/auth-token";
+import { CategoryState } from "../../db/models/category-state";
 import { Notification } from "../../db/models/notification";
 import { User, type UserDocument } from "../../db/models/user";
 import { WishlistItem } from "../../db/models/wishlist-item";
@@ -73,5 +74,9 @@ export async function deleteAccount(userId: Types.ObjectId): Promise<void> {
   // The account first, so its sessions end before the data goes: a wishlist write from a session
   // still valid between the two steps would otherwise leave an item without an owner
   await User.deleteOne({ _id: userId });
-  await Promise.all(USER_DATA_MODELS.map((model) => model.deleteMany({ userId })));
+  await Promise.all([
+    ...USER_DATA_MODELS.map((model) => model.deleteMany({ userId })),
+    // The category stays tracked for everyone; only who added it is personal
+    CategoryState.updateMany({ trackedBy: userId }, { $set: { trackedBy: null } }),
+  ]);
 }

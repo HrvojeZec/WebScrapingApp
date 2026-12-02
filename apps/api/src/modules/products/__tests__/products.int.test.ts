@@ -1,6 +1,7 @@
 import request from "supertest";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { ProductDto, ProductsPageDto } from "@storeseeker/shared";
+import { CategoryState } from "../../../db/models/category-state";
 import { PricePoint } from "../../../db/models/price-point";
 import { Product } from "../../../db/models/product";
 import { createTestApp } from "../../../test/app";
@@ -150,6 +151,18 @@ describe("GET /api/products", () => {
     expect((await search("category=laptopi&store=demo-b")).facets.categories).toEqual([
       { value: "mobiteli", count: 2 },
       { value: "laptopi", count: 1 },
+    ]);
+  });
+
+  test("facets list tracked categories only", async () => {
+    await insertProduct({ title: "Router R1", categories: ["mreza"] });
+    await insertProduct({ title: "Monitor M1", categories: ["monitori"] });
+    await CategoryState.create({ _id: "monitori", trackedSince: new Date(), trackedBy: null });
+    expect((await search("")).facets.categories).toEqual([
+      { value: "mobiteli", count: 3 },
+      { value: "laptopi", count: 2 },
+      { value: "monitori", count: 1 },
+      { value: "slusalice", count: 1 },
     ]);
   });
 
