@@ -7,6 +7,10 @@ const NEW_PASSWORD = "Nova-lozinka-e2e-2";
 const WRONG_CREDENTIALS = "Pogrešan e-mail ili lozinka.";
 const RETURN_TO = "/pretraga?q=nordvik";
 
+// A retry signs up again on the same backend: past the API's per-IP sign-in and email limits it
+// would fail with 429 and leave the other account specs none either
+test.describe.configure({ retries: 0 });
+
 async function logOut(page: Page, email: string) {
   await accountMenu(page, email).click();
   await page.getByRole("menuitem", { name: "Odjava" }).click();

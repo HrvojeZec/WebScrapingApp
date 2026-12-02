@@ -4,6 +4,10 @@ import { dropPrice } from "./support/control";
 
 type Product = { id: string; title: string; priceCents: number };
 
+// A retry signs up again on the same backend: past the API's per-IP sign-in and email limits it
+// would fail with 429 and leave the other account specs none either
+test.describe.configure({ retries: 0 });
+
 const euros = new Intl.NumberFormat("hr-HR", { style: "currency", currency: "EUR" });
 const formatPrice = (cents: number) => euros.format(cents / 100);
 const tenPercentOff = (cents: number) => Math.round(cents * 0.9);

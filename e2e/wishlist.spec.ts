@@ -5,6 +5,10 @@ import { waitForResults } from "./support/results";
 const SEARCH = "/pretraga?q=nordvik";
 const HEART = /^Spremi na listu želja: /;
 
+// A retry signs up again on the same backend: past the API's per-IP sign-in and email limits it
+// would fail with 429 and leave the other account specs none either
+test.describe.configure({ retries: 0 });
+
 const wishlistWrite = (page: Page, method: "PUT" | "DELETE") =>
   page.waitForResponse(
     (response) =>
