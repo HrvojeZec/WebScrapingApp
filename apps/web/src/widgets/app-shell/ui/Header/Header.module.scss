@@ -28,6 +28,15 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: calc(var(--ss-space-step) * 3);
   }
+
+  // Two search fields one under the other on a phone; the hero one is the one that stays
+  .home {
+    grid-template-areas: "logo account";
+
+    .search {
+      display: none;
+    }
+  }
 }
 
 .account {

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { Button, Text, VisuallyHidden } from "@mantine/core";
-import { IconExternalLink } from "@tabler/icons-react";
+import { Text } from "@mantine/core";
 import { motion } from "motion/react";
 import { Link } from "react-router";
 import type { ProductDto, SaleCheckDto } from "@storeseeker/shared";
@@ -30,9 +29,14 @@ type Props = {
    * one height; the grid sets it when any card of the page has a verdict
    */
   reserveSaleLine?: boolean;
+  /** False when the badge already shows the discount, so it is not on the card twice */
+  showDiscount?: boolean;
 };
 
-/** A product in a grid: the whole card opens its page, the button opens the store in a new tab. */
+/**
+ * A product in a grid: the whole card opens its page, where the store link is. A store button on
+ * every card wrapped to two lines on a phone and crowded the grid.
+ */
 export function ProductCard({
   product,
   headingOrder = 3,
@@ -40,6 +44,7 @@ export function ProductCard({
   action,
   saleCheck = null,
   reserveSaleLine = false,
+  showDiscount = true,
 }: Props) {
   const links = productLinks(product);
   const Heading = headingOrder === 2 ? "h2" : "h3";
@@ -69,6 +74,7 @@ export function ProductCard({
             regularPriceCents={product.regularPriceCents}
             discountPercent={product.discountPercent}
             size="card"
+            showDiscount={showDiscount}
           />
           {reserveSaleLine ? (
             <div className={classes.saleLine}>
@@ -81,21 +87,6 @@ export function ProductCard({
             <Text className={classes.unavailable}>{PRODUCT_CARD_TEXT.unavailable}</Text>
           )}
         </div>
-        <Button
-          component="a"
-          href={links.external}
-          target="_blank"
-          rel="noopener noreferrer"
-          variant="default"
-          size="sm"
-          fullWidth
-          rightSection={<IconExternalLink aria-hidden className={classes.icon} />}
-          className={classes.toStore}
-          classNames={{ label: classes.toStoreLabel }}
-        >
-          {PRODUCT_CARD_TEXT.toStore}
-          <VisuallyHidden>{PRODUCT_CARD_TEXT.newTab}</VisuallyHidden>
-        </Button>
       </div>
     </GlowCard>
   );

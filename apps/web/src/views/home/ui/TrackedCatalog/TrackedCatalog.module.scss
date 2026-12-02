@@ -1,0 +1,90 @@
+// The flat ink edge of the price tag: this is the shelf the prices come from
+.root {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--ss-space-step) * 4);
+  border-left: calc(var(--ss-space-step) * 1.5) solid var(--ss-color-ink);
+  border-radius: 0 var(--ss-radius-card) var(--ss-radius-card) 0;
+  background-color: var(--ss-color-shelf);
+  padding: calc(var(--ss-space-step) * 6);
+}
+
+.heading {
+  font-size: var(--ss-font-size-lg);
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--ss-space-step) * 2);
+  margin: 0;
+  color: var(--ss-color-muted);
+  font-size: var(--ss-font-size-lg);
+}
+
+.number {
+  color: var(--ss-color-ink);
+  font-family: var(--font-price);
+  font-size: var(--ss-font-size-xxxl);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalSkeleton {
+  width: calc(var(--ss-space-step) * 40);
+  height: var(--ss-font-size-xxxl);
+}
+
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--ss-space-step) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.count {
+  color: var(--ss-color-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.stores {
+  color: var(--ss-color-muted);
+  font-size: var(--ss-font-size-sm);
+  line-height: 1.6;
+}
+
+.storesLabel {
+  margin-right: calc(var(--ss-space-step) * 2);
+}
+
+.storeList {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-block;
+    margin-right: calc(var(--ss-space-step) * 4);
+  }
+}
+
+.storeName {
+  color: var(--ss-color-ink);
+  font-weight: 600;
+}
+
+.note {
+  margin: 0;
+  color: var(--ss-color-muted);
+  font-size: var(--ss-font-size-sm);
+}
+
+.link {
+  color: var(--ss-color-ink);
+  font-weight: 600;
+}

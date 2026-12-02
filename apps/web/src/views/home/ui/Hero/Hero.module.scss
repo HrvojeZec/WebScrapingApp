@@ -2,7 +2,19 @@
   padding-block: calc(var(--ss-space-step) * 12) calc(var(--ss-space-step) * 10);
 }
 
+// From md the catalog fills the right half, which stood empty beside the search
 .inner {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 8);
+
+  @media (min-width: 62em) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: calc(var(--ss-space-step) * 12);
+  }
+}
+
+.intro {
   display: grid;
   justify-items: start;
   gap: calc(var(--ss-space-step) * 4);
@@ -21,6 +33,5 @@
 
 .search {
   width: 100%;
-  max-width: 48rem;
   margin-top: calc(var(--ss-space-step) * 2);
 }

@@ -7,6 +7,8 @@ import {
   formatPercentChange,
   formatPrice,
   formatPriceChange,
+  formatDayTime,
+  formatList,
   formatRelativeTime,
   formatTime,
 } from "../format";
@@ -133,5 +135,34 @@ describe("formatRelativeTime", () => {
 
   it("takes a string as well", () => {
     expect(formatRelativeTime("2026-12-01T11:55:00Z", now)).toBe("prije 5 min");
+  });
+});
+
+describe("formatDayTime", () => {
+  const now = new Date("2026-12-02T12:00:00Z");
+
+  it("says danas for the same Zagreb day", () => {
+    expect(formatDayTime("2026-12-02T10:50:00Z", now)).toBe("danas u 11:50");
+  });
+
+  it("says jučer for the Zagreb day before", () => {
+    // Still 1 December in UTC, already 2 December in Zagreb
+    expect(formatDayTime("2026-12-01T23:30:00Z", now)).toBe("danas u 00:30");
+    expect(formatDayTime("2026-12-01T10:50:00Z", now)).toBe("jučer u 11:50");
+  });
+
+  it("gives the date for anything older", () => {
+    expect(formatDayTime("2026-11-24T10:42:00Z", now)).toBe("24. 11. 2026. u 11:42");
+  });
+});
+
+describe("formatList", () => {
+  it("joins the last two with i", () => {
+    expect(formatList(["Links", "Harvey Norman", "Emmezeta"])).toBe(
+      "Links, Harvey Norman i Emmezeta",
+    );
+    expect(formatList(["Links", "Emmezeta"])).toBe("Links i Emmezeta");
+    expect(formatList(["Links"])).toBe("Links");
+    expect(formatList([])).toBe("");
   });
 });
