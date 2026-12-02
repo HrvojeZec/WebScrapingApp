@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - End-to-end tests for accounts (sign-up, the verification and password reset emails, sign-in
   back to the page it started from, deletion), the wishlist with its target price, and the
   notification bell after a price drop (#38)
+- Accessibility and 360 px checks in the end-to-end tests: axe (WCAG 2.1 A and AA) on every page
+  with and without reduced motion, no horizontal scroll or cut-off text on a 360 px phone, and
+  keyboard use (skip link, search, filters, cards, the notification bell) (#48, #38)
 
 ### Fixed
 
