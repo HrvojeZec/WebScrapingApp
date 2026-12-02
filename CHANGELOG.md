@@ -20,6 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Accessibility and 360 px checks in the end-to-end tests: axe (WCAG 2.1 A and AA) on every page
   with and without reduced motion, no horizontal scroll or cut-off text on a 360 px phone, and
   keyboard use (skip link, search, filters, cards, the notification bell) (#48, #38)
+- The demo in one command: `docker compose up -d --wait` builds the web (nginx) and the API,
+  starts MongoDB, seeds the made-up data once and serves it at http://localhost:8080, with no
+  account or secret. The optional `worker` profile runs the worker with Chrome for real prices.
+  "Osvježi cijene" over the demo data now says that it is not refreshed, and the "Docker demo" CI
+  job starts the demo on every pull request (#39)
+
+### Removed
+
+- The old Docker setup (development servers with bind mounts and a private `.env`) (#39)
 
 ### Fixed
 

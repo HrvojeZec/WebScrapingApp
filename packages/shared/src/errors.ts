@@ -7,6 +7,7 @@ export const API_ERROR_CODES = [
   "payload_too_large",
   "rate_limited",
   "no_shops",
+  "demo_dataset",
   "unauthorized",
   "invalid_credentials",
   "email_taken",
