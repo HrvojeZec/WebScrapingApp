@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- End-to-end tests with Playwright (`npm run test:e2e`) over the built web and an E2E backend:
+  an in-memory MongoDB with the demo seed and the three shops, the real API, and the real worker
+  reading saved shop pages, so no request leaves for a shop and no secret is needed. They cover
+  search, filters, sorting, the product page and "Osvježi cijene", and run in CI as the
+  "End-to-end tests" job (#38)
+
+### Fixed
+
+- A refresh no longer gives a part to a shop that sells none of its categories, so refreshing
+  phones no longer reports Emmezeta as failed and the whole refresh as partial (#38)
+
 ## [0.5.0] - 2026-12-01
 
 ### Added
