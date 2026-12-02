@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { loadApiEnv, loadEnv, loadWorkerEnv } from "../env";
 
-const VALID_URI = "mongodb+srv://user:p%40ss@cluster0.abc.mongodb.net/storeseeker";
+// A reserved .invalid host: an Atlas-shaped host trips secret scanning even with made-up credentials.
+const VALID_URI = "mongodb+srv://user:p%40ss@cluster0.example.invalid/storeseeker";
 
 describe("loadEnv", () => {
   test("throws listing MONGODB_URI when it is missing", () => {
