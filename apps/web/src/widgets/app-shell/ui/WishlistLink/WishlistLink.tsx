@@ -24,15 +24,14 @@ export function WishlistLink() {
       color="gray"
       leftSection={<IconHeart aria-hidden className={classes.icon} />}
       className={classes.link}
-      aria-label={
-        count === undefined ? WISHLIST_LINK_TEXT.label : WISHLIST_LINK_TEXT.withCount(count)
-      }
     >
+      {/* The name is the text itself: an aria-label would differ from what is shown (WCAG 2.5.3) */}
       <span className={classes.label}>{WISHLIST_LINK_TEXT.label}</span>
       {count !== undefined && (
-        <span className={classes.count} aria-hidden>
-          {count}
-        </span>
+        <>
+          <span className={classes.visuallyHidden}>{WISHLIST_LINK_TEXT.countPrefix} </span>
+          <span className={classes.count}>{count}</span>
+        </>
       )}
     </Button>
   );

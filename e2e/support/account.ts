@@ -1,5 +1,6 @@
-import { expect, type Page } from "@playwright/test";
-import { latestEmail } from "./control";
+import { expect, type Browser, type Page } from "@playwright/test";
+import { dropPrice, latestEmail } from "./control";
+import { WEB_URL } from "./urls";
 
 /** Unique per test run, so reruns against a reused backend never collide. */
 export function uniqueEmail(label: string): string {
@@ -38,4 +39,40 @@ export async function signUpVerified(page: Page, email: string, password: string
   const message = await latestEmail(email);
   await page.goto(linkFrom(message.text));
   await expect(page.getByRole("heading", { name: "Adresa je potvrđena." })).toBeVisible();
+}
+
+// In the run's output folder, which Playwright empties before each run; specs load it with test.use
+export const SHARED_ACCOUNT_STATE = "test-results/shared-account.json";
+const SHARED_PASSWORD = "Lozinka-e2e-1";
+const SHARED_PRODUCT_INDEX = 2;
+const TEN_PERCENT_OFF = 0.9;
+
+/**
+ * Cookies of one verified account with a saved product and one unread price drop, made once per
+ * run by the "shared-account" setup project for the accessibility and keyboard specs in both
+ * projects: a sign-up per spec and project would cross the API's per-IP sign-in and email limits.
+ */
+export async function createSharedAccount(browser: Browser): Promise<void> {
+  const context = await browser.newContext({ baseURL: WEB_URL });
+  const page = await context.newPage();
+
+  const response = await page.request.get("/api/products?q=nordvik");
+  const { items } = (await response.json()) as {
+    items: { id: string; title: string; priceCents: number }[];
+  };
+  const product = items[SHARED_PRODUCT_INDEX];
+  if (!product) throw new Error("The demo seed has too few nordvik products");
+
+  await signUpVerified(page, uniqueEmail("shared"), SHARED_PASSWORD);
+  await page.goto(`/proizvod/${product.id}`);
+  const saved = page.waitForResponse(
+    (answer) =>
+      answer.url().includes(`/api/wishlist/${product.id}`) && answer.request().method() === "PUT",
+  );
+  await page.getByRole("button", { name: `Spremi na listu želja: ${product.title}` }).click();
+  expect((await saved).ok()).toBe(true);
+  await dropPrice(product.id, Math.round(product.priceCents * TEN_PERCENT_OFF));
+
+  await context.storageState({ path: SHARED_ACCOUNT_STATE });
+  await context.close();
 }
