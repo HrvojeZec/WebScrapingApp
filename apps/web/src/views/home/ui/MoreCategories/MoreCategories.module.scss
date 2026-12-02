@@ -1,0 +1,30 @@
+.root {
+  display: grid;
+  justify-items: start;
+}
+
+.toggle {
+  padding-inline: 0;
+}
+
+.icon,
+.chevron {
+  width: calc(var(--ss-space-step) * 4);
+  height: calc(var(--ss-space-step) * 4);
+}
+
+.chevron {
+  transition: transform var(--ss-duration-fast) var(--ss-ease);
+
+  &[data-opened] {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.panel {
+  padding-top: calc(var(--ss-space-step) * 3);
+}

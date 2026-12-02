@@ -1,9 +1,11 @@
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { CATEGORY_SLUGS, type CategorySlug, type CrawlStatus } from "@storeseeker/shared";
+import { CORE_CATEGORY_SLUGS, type CategorySlug, type CrawlStatus } from "@storeseeker/shared";
+import { CategoryState } from "../../../db/models/category-state";
 import { CrawlRun } from "../../../db/models/crawl-run";
 import { ScrapeJob } from "../../../db/models/scrape-job";
 import { Store } from "../../../db/models/store";
+import { seedDemo } from "../../../seed/seed-demo";
 import { createTestApp } from "../../../test/app";
 import { clearDatabase, connectMemoryMongoDB, disconnectMemoryMongoDB } from "../../../test/mongo";
 import { recordHeartbeat } from "../../../worker/heartbeat";
@@ -34,7 +36,7 @@ async function addShop(enabled = true) {
 
 async function addRuns(
   finishedAt: Date,
-  categories: readonly CategorySlug[] = CATEGORY_SLUGS,
+  categories: readonly CategorySlug[] = CORE_CATEGORY_SLUGS,
   status: CrawlStatus = "ok",
 ) {
   await CrawlRun.insertMany(
@@ -61,7 +63,7 @@ describe("scrape jobs API", () => {
   });
 
   describe("POST /api/scrapes", () => {
-    test("over an empty database queues a job for every category of the enabled shop", async () => {
+    test("over an empty database queues a job for every tracked category of the enabled shop", async () => {
       await addShop();
       const res = await request(buildApp()).post("/api/scrapes").send({});
       expect(res.status).toBe(202);
@@ -72,7 +74,7 @@ describe("scrape jobs API", () => {
           kind: "categories",
           source: "request",
           status: "queued",
-          categories: [...CATEGORY_SLUGS],
+          categories: [...CORE_CATEGORY_SLUGS],
           perStore: [
             { storeSlug: "harveynorman", status: "pending", pages: 0, products: 0, error: null },
           ],
@@ -85,11 +87,45 @@ describe("scrape jobs API", () => {
       });
     });
 
-    test("a request without a body means every category", async () => {
+    test("a request without a body means every tracked category, not the extras", async () => {
       await addShop();
       const res = await request(buildApp()).post("/api/scrapes");
       expect(res.status).toBe(202);
-      expect(res.body.job.categories).toEqual([...CATEGORY_SLUGS]);
+      expect(res.body.job.categories).toEqual([...CORE_CATEGORY_SLUGS]);
+    });
+
+    test("a refresh without categories covers tracked ones only", async () => {
+      await addShop();
+      await CategoryState.create([
+        { _id: "mreza", trackedSince: NOW, trackedBy: null },
+        { _id: "konzole", trackedSince: null, trackedBy: null },
+      ]);
+      const res = await request(buildApp()).post("/api/scrapes");
+      expect(res.status).toBe(202);
+      expect(res.body.job.categories).toEqual([...CORE_CATEGORY_SLUGS, "mreza"]);
+    });
+
+    test("a refresh may name a tracked extra", async () => {
+      await addShop();
+      await CategoryState.create({ _id: "monitori", trackedSince: NOW, trackedBy: null });
+      const res = await request(buildApp())
+        .post("/api/scrapes")
+        .send({ categories: ["monitori"] });
+      expect(res.status).toBe(202);
+      expect(res.body.job.categories).toEqual(["monitori"]);
+    });
+
+    test("a category nobody tracks gives 400 and queues nothing", async () => {
+      await addShop();
+      const res = await request(buildApp())
+        .post("/api/scrapes")
+        .send({ categories: ["mobiteli", "monitori"] });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toEqual({
+        code: "validation_error",
+        message: "Kategorija Monitori se još ne prati.",
+      });
+      expect(await ScrapeJob.countDocuments()).toBe(0);
     });
 
     test("a second request while the job is queued returns the same job and costs no limit", async () => {
@@ -237,6 +273,46 @@ describe("scrape jobs API", () => {
       expect(res.status).toBe(409);
       expect(res.body).toEqual({
         error: { code: "no_shops", message: "Nijedna trgovina trenutno nije uključena." },
+      });
+      expect(await ScrapeJob.countDocuments()).toBe(0);
+    });
+
+    test("when no enabled shop sells the categories it answers 409 and costs no refresh", async () => {
+      // Emmezeta sells TVs and headphones only
+      await Store.create({
+        slug: "emmezeta",
+        name: "Emmezeta",
+        baseUrl: "https://www.emmezeta.hr",
+        enabled: true,
+      });
+      const app = buildApp({ max: 1, windowMs: HOUR_MS });
+      const phones = await request(app)
+        .post("/api/scrapes")
+        .send({ categories: ["mobiteli"] });
+      expect(phones.status).toBe(409);
+      expect(phones.body).toEqual({
+        error: {
+          code: "no_shops",
+          message: "Nijedna uključena trgovina ne prodaje odabrane kategorije.",
+        },
+      });
+
+      const tvs = await request(app)
+        .post("/api/scrapes")
+        .send({ categories: ["televizori"] });
+      expect(tvs.status).toBe(202);
+    });
+
+    test("over the demo dataset it answers 409 demo_dataset and queues nothing", async () => {
+      await seedDemo(NOW);
+      const res = await request(buildApp()).post("/api/scrapes").send({});
+      expect(res.status).toBe(409);
+      expect(res.body).toEqual({
+        error: {
+          code: "demo_dataset",
+          message:
+            "Demo podaci se ne osvježavaju. Za prave cijene pokreni radnika (upute su u README-u).",
+        },
       });
       expect(await ScrapeJob.countDocuments()).toBe(0);
     });

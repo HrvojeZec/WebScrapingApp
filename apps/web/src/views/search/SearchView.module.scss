@@ -3,7 +3,7 @@
   gap: calc(var(--ss-space-step) * 8);
 }
 
-// The drawer button and the sort menu sit on one line, bottoms aligned with the sort label above
+// The drawer button and the sort menu sit on one line, bottoms aligned (the sort label shows from md)
 .tools {
   display: flex;
   align-items: flex-end;
@@ -18,6 +18,10 @@
   @media (min-width: 62em) {
     grid-template-columns: 15rem minmax(0, 1fr);
   }
+}
+
+.bodyWide {
+  display: grid;
 }
 
 .aside {

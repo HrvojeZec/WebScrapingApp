@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Box, Button, Container } from "@mantine/core";
 import { useSearchParams } from "react-router";
 import { LIMITS } from "@storeseeker/shared";
+import { useCategories } from "@/entities/category/hooks/useCategories";
 import { useProducts } from "@/entities/product/hooks/useProducts";
 import { storeFreshness } from "@/entities/store/lib/freshness";
 import { useStores } from "@/entities/store/hooks/useStores";
@@ -17,6 +19,7 @@ import { searchTermAsTyped } from "@/shared/lib/search-params";
 import { EmptyState } from "@/shared/ui/EmptyState/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState/ErrorState";
 import { ProductGrid } from "@/widgets/product-grid/ui/ProductGrid/ProductGrid";
+import { resultChrome } from "./lib/result-chrome";
 import { searchHeading } from "./lib/search-heading";
 import { SEARCH_TEXT } from "./model/constants";
 import { EmptyResults } from "./ui/EmptyResults/EmptyResults";
@@ -32,7 +35,10 @@ export function SearchView() {
   const products = useProducts(state);
   const stores = useStores();
   const filters = useFilters();
+  const { tracked } = useCategories();
   useDocumentTitle(term ?? SEARCH_TEXT.documentTitle);
+  // "danas" and "jučer" of the crawl times are counted from when the page opened
+  const [now] = useState(() => new Date());
 
   const data = products.data;
   const filtered = Boolean(
@@ -42,6 +48,13 @@ export function SearchView() {
     state.max !== undefined ||
     state.discounted,
   );
+
+  const { filters: showFilters, refresh: showRefresh } = resultChrome({
+    total: data?.total,
+    filtered,
+    term,
+    placeholder: products.isPlaceholderData,
+  });
 
   let content;
   if (products.isError) {
@@ -60,6 +73,7 @@ export function SearchView() {
   } else if (data.total === 0) {
     content = (
       <EmptyResults
+        key={term ?? ""}
         term={term}
         filtered={filtered}
         onClearFilters={() =>
@@ -105,6 +119,7 @@ export function SearchView() {
       state={state}
       facets={data?.facets}
       stores={stores.data ?? []}
+      categories={tracked}
       issues={filters.issues}
       actions={filters}
     />
@@ -115,32 +130,39 @@ export function SearchView() {
       <SearchHeader
         heading={searchHeading({ term, category: state.category, discounted: state.discounted })}
         count={data ? countText(data.total, PRODUCT_FORMS) : null}
-        freshness={<StoreFreshness lines={storeFreshness(stores.data ?? [])} />}
+        freshness={<StoreFreshness lines={storeFreshness(stores.data ?? [], now)} />}
         refresh={
-          <RefreshPrices
-            // A new search starts with no refresh status of the previous one
-            key={`${state.q ?? ""}|${state.category?.join(",") ?? ""}`}
-            categories={refreshCategories(state.category, data?.facets.categories ?? [])}
-          />
+          showRefresh && (
+            <RefreshPrices
+              // A new search starts with no refresh status of the previous one
+              key={`${state.q ?? ""}|${state.category?.join(",") ?? ""}`}
+              categories={refreshCategories(state.category, data?.facets.categories ?? [], tracked)}
+              tracked={tracked}
+            />
+          )
         }
         sort={
-          <div className={classes.tools}>
-            <Box hiddenFrom="md">
-              <FilterDrawer activeCount={filters.activeCount}>{panel}</FilterDrawer>
-            </Box>
-            <SortMenu value={state.sort} onChange={(sort) => setState({ sort })} />
-          </div>
+          showFilters && (
+            <div className={classes.tools}>
+              <Box hiddenFrom="md">
+                <FilterDrawer activeCount={filters.activeCount}>{panel}</FilterDrawer>
+              </Box>
+              <SortMenu value={state.sort} onChange={(sort) => setState({ sort })} />
+            </div>
+          )
         }
       />
-      <div className={classes.body}>
-        <Box
-          component="aside"
-          visibleFrom="md"
-          aria-label={SEARCH_TEXT.filters}
-          className={classes.aside}
-        >
-          {panel}
-        </Box>
+      <div className={showFilters ? classes.body : classes.bodyWide}>
+        {showFilters && (
+          <Box
+            component="aside"
+            visibleFrom="md"
+            aria-label={SEARCH_TEXT.filters}
+            className={classes.aside}
+          >
+            {panel}
+          </Box>
+        )}
         <div className={classes.results}>{content}</div>
       </div>
     </Container>

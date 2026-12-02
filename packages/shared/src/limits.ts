@@ -11,6 +11,14 @@ export const LIMITS = {
   refreshCooldownMs: 30 * MINUTE_MS,
   refreshesPerIpPerHour: 3,
   wishlistMax: 20,
+  // A pasted product link; real ones are under 200 characters, tracking parameters included
+  linkUrlMax: 500,
+  // Links one user may have waiting for the worker; each also takes a wishlist place
+  linkJobsActivePerUser: 3,
+  // A product added by link that no category lists leaves search when not seen for this long
+  linkProductStaleDays: 7,
+  // Mongo deletes older scrape jobs (TTL), pasted links with them
+  jobTtlDays: 30,
   priceChecksPerDay: 2,
   // Product pages one wishlist job may request; the longest unchecked go first
   priceCheckProductsMax: 200,

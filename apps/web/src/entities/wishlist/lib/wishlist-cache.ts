@@ -21,6 +21,7 @@ export function newItem(product: ProductDto, now: Date): WishlistItemDto {
     targetPriceCents: null,
     addedPriceCents: product.priceCents,
     addedAt: now.toISOString(),
+    source: "search",
   };
 }
 

@@ -1,7 +1,8 @@
 import { Button, Switch } from "@mantine/core";
+import { IconX } from "@tabler/icons-react";
 import {
   CATEGORY_LABELS,
-  CATEGORY_SLUGS,
+  type CategorySlug,
   type ProductsPageDto,
   type StoreDto,
 } from "@storeseeker/shared";
@@ -18,12 +19,14 @@ type Props = {
   /** Counts per option; undefined while the first page loads */
   facets: ProductsPageDto["facets"] | undefined;
   stores: StoreDto[];
+  /** The tracked categories, in catalog order; a picked untracked one is still listed */
+  categories: readonly CategorySlug[];
   issues: SearchIssue[];
   actions: FilterActions;
 };
 
 /** Shops, categories, price and the discount switch; the same panel on the side and in the drawer. */
-export function FilterPanel({ state, facets, stores, issues, actions }: Props) {
+export function FilterPanel({ state, facets, stores, categories, issues, actions }: Props) {
   const storeNames = Object.fromEntries(stores.map((store) => [store.slug, store.name]));
   const storeOptions = facetOptions(
     stores.map((store) => store.slug),
@@ -32,7 +35,7 @@ export function FilterPanel({ state, facets, stores, issues, actions }: Props) {
     state.store,
   );
   const categoryOptions = facetOptions(
-    CATEGORY_SLUGS,
+    categories,
     CATEGORY_LABELS,
     facets?.categories ?? [],
     state.category,
@@ -63,8 +66,11 @@ export function FilterPanel({ state, facets, stores, issues, actions }: Props) {
         checked={state.discounted}
         onChange={(event) => actions.setDiscounted(event.currentTarget.checked)}
       />
+      {/* Disabled rather than hidden, so focus is not lost when a click clears the last filter */}
       <Button
-        variant="subtle"
+        variant="default"
+        size="sm"
+        leftSection={<IconX aria-hidden className={classes.icon} />}
         className={classes.clear}
         disabled={activeFilterCount(state) === 0}
         onClick={actions.clear}

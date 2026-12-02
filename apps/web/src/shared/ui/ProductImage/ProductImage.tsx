@@ -16,7 +16,8 @@ export function ProductImage({ src, alt }: ProductImageProps) {
   const showFallback = src === null || src === failedSrc;
 
   return (
-    <div className={classes.frame}>
+    // An empty alt marks a decorative photo (the title beside it names the product): hidden whole
+    <div className={classes.frame} aria-hidden={alt === "" || undefined}>
       <img
         className={showFallback ? classes.fallback : classes.image}
         src={showFallback ? FALLBACK_SRC : src}

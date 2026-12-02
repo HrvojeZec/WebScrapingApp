@@ -4,7 +4,7 @@
 }
 
 // The usual ink focus ring would vanish on the ink header
-.header :is(a, button):focus-visible {
+.header :is(a, button, input):focus-visible {
   outline-color: var(--ss-color-tag);
 }
 
@@ -27,6 +27,15 @@
       "search search";
     grid-template-columns: minmax(0, 1fr) auto;
     gap: calc(var(--ss-space-step) * 3);
+  }
+
+  // Two search fields one under the other on a phone; the hero one is the one that stays
+  .home {
+    grid-template-areas: "logo account";
+
+    .search {
+      display: none;
+    }
   }
 }
 
@@ -88,4 +97,22 @@
 .search {
   grid-area: search;
   min-width: 0;
+}
+
+// The logo, the bell, the heart and the account menu share one 360 px row (30em matches
+// WishlistLink's breakpoint)
+@media (max-width: 30em) {
+  .account,
+  .logo {
+    gap: var(--ss-space-step);
+  }
+
+  .logoIcon {
+    width: calc(var(--ss-space-step) * 7);
+    height: calc(var(--ss-space-step) * 7);
+  }
+
+  .logoName {
+    font-size: var(--ss-font-size-md);
+  }
 }

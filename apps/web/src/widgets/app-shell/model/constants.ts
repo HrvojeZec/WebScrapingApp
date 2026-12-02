@@ -8,7 +8,11 @@ export const SHELL_TEXT = {
 
 export const WISHLIST_LINK_TEXT = {
   label: "Lista želja",
-  withCount: (count: number) => `Lista želja, spremljeno proizvoda: ${count}`,
+  /**
+   * Read by screen readers before the number, which is shown alone. A dash, not a comma: the hidden
+   * text is its own box, so the accessible name gets a space before it
+   */
+  countPrefix: "– spremljeno proizvoda:",
 } as const;
 
 export const FOOTER_TEXT = {

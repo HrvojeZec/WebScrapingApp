@@ -1,6 +1,6 @@
 import type { ShopAdapter } from "../types";
 import { parseListing } from "./parse-listing";
-import { parseProduct } from "./parse-product";
+import { parseProduct, parseProductDetails } from "./parse-product";
 
 const ORIGIN = "https://www.emmezeta.hr";
 
@@ -19,9 +19,12 @@ export const emmezetaAdapter: ShopAdapter = {
       `${ORIGIN}/multimedija/audio/slusalice.html`,
       `${ORIGIN}/multimedija/informatika/slusalice-za-pc.html`,
     ],
+    monitori: [`${ORIGIN}/multimedija/informatika/racunalni-monitori.html`],
+    "pametni-satovi": [`${ORIGIN}/multimedija/dodaci/pametni-satovi.html`],
   },
   parseListing,
   parseProduct,
+  parseProductDetails,
   pageUrl(listingUrl, page) {
     const url = new URL(listingUrl);
     url.searchParams.set("p", String(page));

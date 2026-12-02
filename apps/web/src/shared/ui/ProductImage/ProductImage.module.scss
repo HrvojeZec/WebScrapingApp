@@ -5,7 +5,9 @@
   width: 100%;
   overflow: hidden;
   border-radius: var(--ss-radius-field);
-  background-color: var(--ss-color-shelf);
+  // Store photos are shot on white: a grey frame left grey bars beside them that read as a
+  // skeleton that never loaded
+  background-color: var(--ss-color-paper);
 }
 
 .image,
@@ -17,6 +19,8 @@
   object-fit: contain;
 }
 
+// The placeholder keeps the grey, so a missing photo still looks like an empty slot
 .fallback {
   padding: 15% 30%;
+  background-color: var(--ss-color-shelf);
 }

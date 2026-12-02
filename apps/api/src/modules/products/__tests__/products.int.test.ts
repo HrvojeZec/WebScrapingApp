@@ -1,6 +1,7 @@
 import request from "supertest";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { ProductDto, ProductsPageDto } from "@storeseeker/shared";
+import { CategoryState } from "../../../db/models/category-state";
 import { PricePoint } from "../../../db/models/price-point";
 import { Product } from "../../../db/models/product";
 import { createTestApp } from "../../../test/app";
@@ -153,6 +154,18 @@ describe("GET /api/products", () => {
     ]);
   });
 
+  test("facets list tracked categories only", async () => {
+    await insertProduct({ title: "Router R1", categories: ["mreza"] });
+    await insertProduct({ title: "Monitor M1", categories: ["monitori"] });
+    await CategoryState.create({ _id: "monitori", trackedSince: new Date(), trackedBy: null });
+    expect((await search("")).facets.categories).toEqual([
+      { value: "mobiteli", count: 3 },
+      { value: "laptopi", count: 2 },
+      { value: "monitori", count: 1 },
+      { value: "slusalice", count: 1 },
+    ]);
+  });
+
   test("relevance without a term sorts by title", async () => {
     expect(names(await search(""))).toEqual([
       "Nordtek Book 5 (demo-b)",
@@ -215,6 +228,41 @@ describe("GET /api/products", () => {
     expect(second).toMatchObject({ total: 6, page: 2, pageSize: 2 });
     const past = await search("pageSize=2&page=99");
     expect(past).toMatchObject({ items: [], total: 6, page: 99 });
+  });
+
+  test("a product without category leaves search 7 days after its last check, its page stays", async () => {
+    const now = new Date("2026-12-02T10:00:00Z");
+    const daysAgo = (days: number) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+    const clocked = createTestApp({ now: () => now });
+    const fresh = await insertProduct({
+      title: "Linkani Fresh",
+      categories: [],
+      priceCents: 9_000,
+      regularPriceCents: 10_000,
+      lastSeenAt: daysAgo(6),
+    });
+    const stale = await insertProduct({
+      title: "Linkani Stale",
+      categories: [],
+      priceCents: 9_000,
+      regularPriceCents: 10_000,
+      lastSeenAt: daysAgo(8),
+    });
+    // A listed product stays however old its last crawl is
+    await insertProduct({ title: "Linkani Listed", lastSeenAt: daysAgo(30) });
+
+    const page = (await request(clocked).get("/api/products?q=linkani").expect(200))
+      .body as ProductsPageDto;
+    const suggestions = await request(clocked).get("/api/suggestions?q=linkani").expect(200);
+    const deals = await request(clocked).get("/api/deals").expect(200);
+
+    expect(titles(page)).toEqual(["Linkani Fresh", "Linkani Listed"]);
+    expect(page.facets.stores).toEqual([{ value: "demo-a", count: 2 }]);
+    expect(suggestions.body.suggestions).toEqual(["Linkani Fresh", "Linkani Listed"]);
+    const dealIds = deals.body.items.map((deal: { product: ProductDto }) => deal.product.id);
+    expect(dealIds).toContain(fresh.id);
+    expect(dealIds).not.toContain(stale.id);
+    await request(clocked).get(`/api/products/${stale.id}`).expect(200);
   });
 
   test.each(["min=200&max=100", "discounted=yes", "store=mall", "category=auti", "q=a"])(

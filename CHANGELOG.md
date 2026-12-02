@@ -7,6 +7,94 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-02
+
+### Added
+
+- End-to-end tests with Playwright (`npm run test:e2e`) over the built web and an E2E backend:
+  an in-memory MongoDB with the demo seed and the three shops, the real API, and the real worker
+  reading saved shop pages, so no request leaves for a shop and no secret is needed. They cover
+  search, filters, sorting, the product page and "Osvježi cijene", and run in CI as the
+  "End-to-end tests" job (#38)
+- End-to-end tests for accounts (sign-up, the verification and password reset emails, sign-in
+  back to the page it started from, deletion), the wishlist with its target price, and the
+  notification bell after a price drop (#38)
+- Accessibility and 360 px checks in the end-to-end tests: axe (WCAG 2.1 A and AA) on every page
+  with and without reduced motion, no horizontal scroll or cut-off text on a 360 px phone, and
+  keyboard use (skip link, search, filters, cards, the notification bell) (#48, #38)
+- The demo in one command: `docker compose up -d --wait` builds the web (nginx) and the API,
+  starts MongoDB, seeds the made-up data once and serves it at http://localhost:8080, with no
+  account or secret. The optional `worker` profile runs the worker with Chrome for real prices.
+  "Osvježi cijene" over the demo data now says that it is not refreshed, and the "Docker demo" CI
+  job starts the demo on every pull request (#39)
+- Four extra categories in the catalog, each with search keywords: network and routers, monitors,
+  smartwatches and consoles, with their listings at Harvey Norman, Links and Emmezeta (checked
+  against each shop's `robots.txt` and parsed from saved pages). They are not crawled yet: the
+  schedule, "Osvježi cijene" and the web stay on the five core categories, and a refresh of an
+  extra category is refused (#143)
+- Tracked categories in the API: `GET /api/categories` lists every category with whether it is
+  tracked, the enabled shops that sell it and its product count, and a signed-in user can add an
+  extra category with `POST /api/categories/:slug/track`, which queues its first crawl and keeps it
+  tracked for everyone. The schedule, "Osvježi cijene" and the search filters cover the tracked
+  categories. Deleting an account keeps the category but forgets who added it. The owner can turn
+  one off with `npm run category:set -w @storeseeker/api -- <slug> <on|off>` (#143)
+- "Dodaj u praćenje" on the web: a search that finds nothing offers the untracked category its
+  term names (or every untracked one), and "Još kategorija" on the home page lists them all. A
+  signed-in user adds one and follows its first crawl per shop, after which its products appear;
+  a guest is sent to sign in and back. The filters, the categories "Osvježi cijene" crawls, "Što
+  pratimo" and the coverage sentence of an empty search now follow the tracked categories, and the
+  data collection and privacy pages say which categories are crawled and what adding one stores
+  (#143)
+- Product links: `canonicalProductUrl` turns a pasted Links, Harvey Norman or Emmezeta product
+  link (with tracking parameters, a hash, a trailing slash, `http://` or another host form) into
+  the one URL of that page, and each shop's product page parser now also reads the product's id,
+  title and image, with the id equal to the listing's so a later crawl updates the same product
+  (#144)
+- Tracking by link in the API and worker: `POST /api/wishlist/links` adds a known product to the
+  wishlist at once, or queues one job per user and link (at most 3 waiting, each taking a wishlist
+  place) that the worker reads under `robots.txt`; the product is saved for everyone and the item
+  is marked as added by link. `GET /api/wishlist/links/pending` lists waiting and failed links,
+  `DELETE /api/wishlist/links/:jobId` dismisses one, and deleting the account deletes them. A
+  product no category lists leaves search, suggestions and deals 7 days after its price was last
+  confirmed, while its page and wishlist item stay (#144)
+- Tracking by link on the web: the wishlist has the tabs "Spremljeno" and "Po poveznici"
+  (`/lista-zelja?tab=poveznice`). A pasted link is checked as it is typed, a new one waits in a
+  row that says its place in the queue, that the worker is not running, that it is being read or
+  why it failed (with "Makni"), and then becomes a normal wishlist row with its target price. The
+  counter counts waiting links too, an empty search result points to the tab, and the privacy and
+  data collection pages say what a pasted link stores and how such a product is read (#144)
+
+### Changed
+
+- The README now shows the app on real crawled prices (screenshots and a refresh GIF) and covers
+  the features, an architecture diagram, the stack, running it with Docker or locally, the
+  environment variables, the worker, the tests, the scraping rules, the shops left out and what I
+  would do differently (#41)
+- The environment test uses a made-up host under the reserved `.invalid` domain instead of one
+  that looks like MongoDB Atlas, so secret scanning no longer reports it as a leaked credential
+- Web design polish before v1.0.0: the home page shows what the app tracks (products, the five
+  categories with their counts, the shops and when they were crawled) beside the search, and a
+  phone no longer has two search fields there; a search that finds nothing says that only saved
+  prices of those categories and shops are searched, and hides the filters, sorting and
+  "Osvježi cijene", which could not help; "Osvježi cijene" names the categories it crawls; store
+  crawl times read "danas u 12:28"; product cards lose the store button and show the discount
+  beside the old price instead of twice; image frames are white; a price that never changed shows
+  a sentence instead of a flat chart; the clear-filters button has its padding back
+
+### Removed
+
+- The old Docker setup (development servers with bind mounts and a private `.env`) (#39)
+
+### Fixed
+
+- A refresh no longer gives a part to a shop that sells none of its categories, so refreshing
+  phones no longer reports Emmezeta as failed and the whole refresh as partial. When no enabled
+  shop sells the asked categories, the refresh is refused before it counts against the limit (#38)
+- Accessibility: product photos beside their title are hidden from screen readers, links in
+  text are underlined, text fields show the same focus ring as buttons, and the wishlist link in the
+  header is named by its visible text and count (#48)
+- On a 360 px phone the notification bell no longer covers the end of the logo (#48)
+
 ## [0.5.0] - 2026-12-01
 
 ### Added
@@ -359,7 +447,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Baseline tag before the refactor, on the code as of August 2025: the original thesis project with
 Mall and Sancta Domenica scrapers, an Express and MongoDB API and a React client.
 
-[Unreleased]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/HrvojeZec/WebScrapingApp/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.5.0...v1.0.0
 [0.5.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/HrvojeZec/WebScrapingApp/compare/v0.2.0...v0.3.0

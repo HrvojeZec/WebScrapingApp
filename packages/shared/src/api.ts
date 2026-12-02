@@ -54,6 +54,21 @@ export type ScrapeJobDto = {
   workerOnline: boolean;
 };
 
+/**
+ * One entry of GET /api/categories, in catalog order. shops: enabled shops with a listing of it;
+ * productCount: available products of enabled shops, as search counts them.
+ */
+export type CategoryDto = {
+  slug: CategorySlug;
+  label: string;
+  tracked: boolean;
+  shops: StoreSlug[];
+  productCount: number;
+};
+
+/** POST /api/categories/:slug/track: 200 when it is already tracked, 202 with its first crawl. */
+export type TrackCategoryResponse = { tracked: true } | ScrapeJobDto;
+
 /** fresh: every asked category was crawled recently, so no job was queued. */
 export type CreateScrapeResponse =
   { fresh: true; lastCrawledAt: string } | { fresh: false; job: ScrapeJobDto };

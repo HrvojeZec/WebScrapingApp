@@ -1,7 +1,8 @@
 import { mongo } from "mongoose";
-import { CATEGORY_SLUGS, type JobKind } from "@storeseeker/shared";
+import type { JobKind } from "@storeseeker/shared";
 import type { ScrapeJobDocument } from "../db/models/scrape-job";
 import { ScheduleState } from "../db/models/schedule-state";
+import { trackedCategories } from "../modules/categories/categories.service";
 import {
   enqueueCategoriesJob,
   enqueueProductsJob,
@@ -9,8 +10,11 @@ import {
   hasActiveJob,
 } from "./queue";
 
+// A link job runs only when someone pastes a link
+type ScheduledKind = Exclude<JobKind, "link">;
+
 /** Local hours of the worker's computer when each kind of job is due. */
-export const SCHEDULE_HOURS: Record<JobKind, readonly number[]> = {
+export const SCHEDULE_HOURS: Record<ScheduledKind, readonly number[]> = {
   categories: [7, 19],
   products: [8, 20],
 };
@@ -29,7 +33,7 @@ export function latestSlot(now: Date, hours: readonly number[]): Date {
 }
 
 // Moves the state to `slot` only if it was older, in one write, so two calls cannot both win
-async function claimSlot(kind: JobKind, now: Date): Promise<boolean> {
+async function claimSlot(kind: ScheduledKind, now: Date): Promise<boolean> {
   const slot = latestSlot(now, SCHEDULE_HOURS[kind]);
   try {
     const result = await ScheduleState.updateOne(
@@ -47,7 +51,7 @@ async function claimSlot(kind: JobKind, now: Date): Promise<boolean> {
 
 async function scheduledCrawl(now: Date): Promise<ScrapeJobDocument | null> {
   if (!(await claimSlot("categories", now))) return null;
-  const categories = [...CATEGORY_SLUGS];
+  const categories = await trackedCategories();
   if (await findActiveJobCovering(categories)) return null;
   return enqueueCategoriesJob({ source: "schedule", categories, now });
 }

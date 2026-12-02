@@ -5,6 +5,9 @@ const SEARCH = "/pretraga";
 const PRODUCT = EMAIL_LINK_PATHS.product;
 const LOGIN = "/prijava";
 const REGISTER = "/registracija";
+const WISHLIST = "/lista-zelja";
+/** The wishlist's tab in the URL, so another page can open "Po poveznici" */
+export const WISHLIST_TAB = { param: "tab", links: "poveznice" } as const;
 /** The query parameter that carries the page to return to after signing in */
 export const NEXT_PARAM = "next";
 
@@ -41,7 +44,9 @@ export const ROUTES = {
   account: EMAIL_LINK_PATHS.account,
   privacy: "/privatnost",
   /** The signed-in account's saved products and their target prices */
-  wishlist: "/lista-zelja",
+  wishlist: WISHLIST,
+  /** The wishlist's "Po poveznici" tab, where a product link is pasted */
+  wishlistLinks: `${WISHLIST}?${WISHLIST_TAB.param}=${WISHLIST_TAB.links}`,
   /** Any path no other route matches */
   notFound: "*",
 } as const;

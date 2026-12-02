@@ -25,6 +25,21 @@ export function toChartPoints(points: PricePointDto[], now: Date, days: number):
   ];
 }
 
+/** Room above and below a flat line, as a share of its price */
+const FLAT_LINE_PADDING = 0.1;
+
+/**
+ * The price axis: recharts' own for a line that moves; for a flat one it picked a few cents
+ * around the price (1.297 to 1.301 €), which made a still price look like it was moving.
+ */
+export function chartPriceDomain(points: ChartPoint[]): [number, number] | ["auto", "auto"] {
+  const prices = points.map((point) => point.price);
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+  if (prices.length === 0 || min !== max) return ["auto", "auto"];
+  return [Math.floor(min * (1 - FLAT_LINE_PADDING)), Math.ceil(max * (1 + FLAT_LINE_PADDING))];
+}
+
 /** A chart value in euros as `formatPrice` writes it; rounding drops the float error of `/ 100`. */
 export function chartPriceText(euros: number): string {
   return formatPrice(Math.round(euros * CENTS_PER_EURO));

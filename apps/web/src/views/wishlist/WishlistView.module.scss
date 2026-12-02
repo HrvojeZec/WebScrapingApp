@@ -41,16 +41,23 @@
   font-weight: 600;
 }
 
-.list {
+.tabs {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 6);
+}
+
+.panel {
+  display: grid;
+  gap: calc(var(--ss-space-step) * 6);
+}
+
+.skeletons,
+.pending {
   display: grid;
   gap: calc(var(--ss-space-step) * 4);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.item {
-  min-width: 0;
 }
 
 .skeleton {
