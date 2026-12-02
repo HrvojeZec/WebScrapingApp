@@ -1,14 +1,17 @@
 export const HOME_TEXT = {
   heading: "Gdje je najjeftinije?",
   lead: "Uspoređujemo cijene elektronike u hrvatskim web trgovinama, pamtimo kako su se mijenjale i provjeravamo jesu li akcije stvarne.",
-  popular: "Često traženo",
+  tracked: "Što pratimo",
+  trackedStores: "Cijene osvježene:",
+  trackedNote: "Pretraga traži samo među ovim proizvodima.",
+  trackedHow: "Kako prikupljamo podatke",
   howItWorks: "Kako radi",
 } as const;
 
 export const HOW_IT_WORKS_STEPS = [
   {
     title: "Upišeš proizvod",
-    text: "Pretražujemo spremljene cijene svih trgovina odjednom, i kad pojam upišeš bez kvačica.",
+    text: "Pretražujemo spremljene cijene mobitela, laptopa, televizora, tableta i slušalica iz svih trgovina odjednom, i kad pojam upišeš bez kvačica.",
   },
   {
     title: "Uspoređujemo trgovine",
