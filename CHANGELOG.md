@@ -32,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the features, an architecture diagram, the stack, running it with Docker or locally, the
   environment variables, the worker, the tests, the scraping rules, the shops left out and what I
   would do differently (#41)
+- The environment test uses a made-up host under the reserved `.invalid` domain instead of one
+  that looks like MongoDB Atlas, so secret scanning no longer reports it as a leaked credential
 
 ### Removed
 
