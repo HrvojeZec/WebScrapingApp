@@ -1,12 +1,25 @@
+// Flows like a sentence of "Store time" pairs; three full rows took half a phone screen
+.root {
+  color: var(--ss-color-muted);
+  font-size: var(--ss-font-size-sm);
+  line-height: 1.6;
+}
+
+.label {
+  margin-right: calc(var(--ss-space-step) * 2);
+}
+
 .list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ss-space-step) calc(var(--ss-space-step) * 4);
+  display: inline;
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--ss-color-muted);
-  font-size: var(--ss-font-size-sm);
+}
+
+// A pair never breaks apart; the next one wraps whole
+.item {
+  display: inline-block;
+  margin-right: calc(var(--ss-space-step) * 4);
 }
 
 .name {

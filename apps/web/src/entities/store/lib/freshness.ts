@@ -1,15 +1,13 @@
 import type { StoreDto, StoreSlug } from "@storeseeker/shared";
-import { formatDateTime } from "@/shared/lib/format";
+import { formatDayTime } from "@/shared/lib/format";
 
 export type StoreFreshnessLine = { storeSlug: StoreSlug; name: string; text: string };
 
-/** How old each store's prices are, as the results page writes it. */
-export function storeFreshness(stores: StoreDto[]): StoreFreshnessLine[] {
+/** How old each store's prices are, as the results page writes it after "Cijene osvježene:". */
+export function storeFreshness(stores: StoreDto[], now: Date): StoreFreshnessLine[] {
   return stores.map((store) => ({
     storeSlug: store.slug,
     name: store.name,
-    text: store.lastCrawledAt
-      ? `cijene od ${formatDateTime(store.lastCrawledAt)}`
-      : "još nije osvježeno",
+    text: store.lastCrawledAt ? formatDayTime(store.lastCrawledAt, now) : "još nije osvježeno",
   }));
 }

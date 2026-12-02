@@ -1,9 +1,10 @@
 import { Button } from "@mantine/core";
 import { Link } from "react-router";
-import { CATEGORY_LABELS, CATEGORY_SLUGS } from "@storeseeker/shared";
+import { CATEGORY_LABELS, CATEGORY_SLUGS, SHOPS } from "@storeseeker/shared";
 import { useSuggestions } from "@/features/search-products/hooks/useSuggestions";
 import { suggestionToTerm } from "@/features/search-products/lib/suggestion-term";
 import { ROUTES } from "@/shared/constants/routes";
+import { formatList } from "@/shared/lib/format";
 import { EmptyState } from "@/shared/ui/EmptyState/EmptyState";
 import { SEARCH_TEXT } from "../../model/constants";
 import classes from "./EmptyResults.module.scss";
@@ -16,13 +17,20 @@ type Props = {
   onClearFilters: () => void;
 };
 
-/** No products for this search, and where to go instead. */
+// Said for every term that finds nothing: without it a search for a router looked like a broken
+// scraper, when the worker only ever crawls these categories
+const COVERAGE = SEARCH_TEXT.coverage(
+  formatList(CATEGORY_SLUGS.map((slug) => CATEGORY_LABELS[slug].toLocaleLowerCase("hr"))),
+  formatList(Object.values(SHOPS).map((shop) => shop.name)),
+);
+
+/** No products for this search, what we track, and where to go instead. */
 export function EmptyResults({ term, filtered, onClearFilters }: Props) {
   const suggestions = useSuggestions(term ?? "");
 
   let text: string = SEARCH_TEXT.emptyDatabase;
   if (filtered) text = SEARCH_TEXT.noResultsFiltered;
-  else if (term) text = `Za „${term}“ nema proizvoda. ${SEARCH_TEXT.noResultsTip}`;
+  else if (term) text = `Za „${term}“ nema proizvoda. ${COVERAGE} ${SEARCH_TEXT.noResultsTip}`;
 
   return (
     <EmptyState
