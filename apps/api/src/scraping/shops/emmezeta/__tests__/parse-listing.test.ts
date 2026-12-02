@@ -128,3 +128,22 @@ describe("Emmezeta parseListing", () => {
     expect(parseListing("", PAGE_URL)).toEqual({ items: [], nextPageUrl: null });
   });
 });
+
+// Rendered in headless Chrome and saved 2.12.2026 with scrape:live-check, page 1 of each extra
+// category Emmezeta has
+describe("Emmezeta parseListing of the extra categories", () => {
+  test.each([
+    ["monitori", "/multimedija/informatika/racunalni-monitori.html", 6, false],
+    ["pametni-satovi", "/multimedija/dodaci/pametni-satovi.html", 36, true],
+  ] as const)("parses the %s listing of emmezeta", (slug, listingPath, count, hasNext) => {
+    const pageUrl = `https://www.emmezeta.hr${listingPath}`;
+    const { items, nextPageUrl } = parseListing(fixture(`${slug}-p1`), pageUrl);
+    expect(items).toHaveLength(count);
+    for (const item of items) {
+      expect(item.externalId).toMatch(/^\d+$/);
+      expect(item.priceCents).toBeGreaterThan(0);
+      expect(new URL(item.url).origin).toBe("https://www.emmezeta.hr");
+    }
+    expect(nextPageUrl).toBe(hasNext ? `${pageUrl}?p=2` : null);
+  });
+});

@@ -1,46 +1,97 @@
-name: scrape-app
+# The demo in one command: docker compose up -d --wait, then http://localhost:8080
+# Made-up data from the seed; no account or secret is needed. Optional variables: .env.example
+name: storeseeker
+
+x-api-env: &api-env
+  NODE_ENV: production
+  MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017}
+  CLIENT_URL: http://localhost:8080
+  EMAIL_TRANSPORT: ${EMAIL_TRANSPORT:-log}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_APP_PASSWORD: ${SMTP_APP_PASSWORD:-}
+
+# seed and api run the same image; the second build is a cache hit
+x-api-build: &api-build
+  context: .
+  dockerfile: apps/api/Dockerfile
+  target: api
 
 services:
   mongo:
-    image: mongo:7.0.12
-    ports:
-      - 27017:27017
-    volumes:
-      - mongo_data:/data/db
-    networks:
-      - scrape-app
-  scrape-service:
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile
+    image: mongo:8.0.13
     restart: unless-stopped
-    env_file: ./apps/api/.env
+    # No port on the host: a local mongod may already listen on 27017
     volumes:
-      - ./apps/api:/app
-      - /app/node_modules
-    networks:
-      - scrape-app
-    ports:
-      - 5000:5000
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      start_period: 20s
+      retries: 10
+
+  # One-off: fills storeseeker-demo when it is empty and exits, so a restart keeps accounts
+  seed:
+    build: *api-build
+    image: storeseeker-api
+    command: ["node", "dist/scripts/seed.js", "--if-empty"]
+    environment:
+      <<: *api-env
+    healthcheck:
+      disable: true
     depends_on:
-      - mongo
-  frontend:
-    build:
-      context: ./apps/web
-      dockerfile: Dockerfile
+      mongo:
+        condition: service_healthy
+
+  api:
+    build: *api-build
+    image: storeseeker-api
     restart: unless-stopped
-    volumes:
-      - ./apps/web:/app
-      - /app/node_modules
-    networks:
-      - scrape-app
-    ports:
-      - 5173:5173
-    command: npm run dev -- --host
+    init: true
+    environment:
+      <<: *api-env
+      MONGODB_DB_NAME: ${STORESEEKER_DB:-storeseeker-demo}
+      # Valid only for this local demo, which never leaves the machine: set JWT_SECRET in .env
+      # for anything else
+      JWT_SECRET: ${JWT_SECRET:-local-docker-demo-only-not-a-secret}
     depends_on:
-      - scrape-service
+      seed:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: web
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:8080:8080
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Real prices: STORESEEKER_DB=storeseeker docker compose --profile worker up -d --wait
+  # It sends real requests to the shops, from this machine's IP address
+  worker:
+    profiles: ["worker"]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: worker
+    restart: unless-stopped
+    # Reaps Chrome's child processes; the worker handles SIGTERM itself and closes Chrome
+    init: true
+    stop_grace_period: 30s
+    environment:
+      <<: *api-env
+      # Always the real database: the worker refuses the demo one
+      MONGODB_DB_NAME: storeseeker
+      # Chrome runs as the node user without the kernel features of its sandbox; the container
+      # is the isolation boundary
+      PUPPETEER_NO_SANDBOX: "1"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
 volumes:
-  mongo_data:
-networks:
-  scrape-app:
-    driver: bridge
+  mongo-data:

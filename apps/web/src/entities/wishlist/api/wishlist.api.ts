@@ -1,4 +1,6 @@
 import type {
+  PendingLinksDto,
+  ProductLinkResponse,
   WishlistDto,
   WishlistItemBody,
   WishlistItemDto,
@@ -19,3 +21,14 @@ export const saveWishlistItem = async (
 
 export const removeWishlistItem = (productId: string): Promise<void> =>
   baseApi.delete<void>(API_ROUTES.wishlistItem(productId));
+
+/** The item at once when the product is known, otherwise the job the worker will read it in. */
+export const addProductLink = (url: string): Promise<ProductLinkResponse> =>
+  baseApi.post<ProductLinkResponse>(API_ROUTES.wishlistLinks, { url });
+
+export const fetchPendingLinks = (): Promise<PendingLinksDto> =>
+  baseApi.get<PendingLinksDto>(API_ROUTES.wishlistPendingLinks);
+
+/** Removes a failed or still queued link; a running one stays. */
+export const dismissLinkJob = (jobId: string): Promise<void> =>
+  baseApi.delete<void>(API_ROUTES.wishlistLink(jobId));

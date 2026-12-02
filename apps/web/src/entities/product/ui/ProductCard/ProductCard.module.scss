@@ -146,25 +146,3 @@
   color: var(--ss-color-muted);
   font-size: var(--ss-font-size-sm);
 }
-
-// Above the stretched link, so it opens the store and not the product page
-.toStore {
-  position: relative;
-  z-index: 2;
-  height: auto;
-  min-height: calc(var(--ss-space-step) * 9);
-  padding-block: calc(var(--ss-space-step) * 1.5);
-}
-
-// Two cards in a row on a phone leave no room for the label on one line: it wraps, never cuts
-// (finding L3)
-.toStoreLabel {
-  white-space: normal;
-  text-align: center;
-  line-height: 1.25;
-}
-
-.icon {
-  width: calc(var(--ss-space-step) * 4);
-  height: calc(var(--ss-space-step) * 4);
-}

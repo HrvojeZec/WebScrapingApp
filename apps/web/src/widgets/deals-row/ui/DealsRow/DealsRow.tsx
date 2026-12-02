@@ -51,6 +51,7 @@ export function DealsRow() {
                       action={<WishlistButton product={product} />}
                       saleCheck={saleCheck}
                       reserveSaleLine={reserveSaleLine}
+                      showDiscount={false}
                       badge={
                         discount !== null && (
                           // The price tag says the discount to screen readers already

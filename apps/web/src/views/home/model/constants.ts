@@ -1,7 +1,11 @@
 export const HOME_TEXT = {
   heading: "Gdje je najjeftinije?",
   lead: "Uspoređujemo cijene elektronike u hrvatskim web trgovinama, pamtimo kako su se mijenjale i provjeravamo jesu li akcije stvarne.",
-  popular: "Često traženo",
+  tracked: "Što pratimo",
+  trackedStores: "Cijene osvježene:",
+  trackedNote: "Pretraga traži samo među ovim proizvodima.",
+  moreCategories: "Još kategorija",
+  trackedHow: "Kako prikupljamo podatke",
   howItWorks: "Kako radi",
 } as const;
 

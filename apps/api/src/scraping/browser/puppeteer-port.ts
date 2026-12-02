@@ -41,6 +41,9 @@ export async function launchPuppeteer(): Promise<BrowserPort> {
     handleSIGINT: false,
     handleSIGTERM: false,
     handleSIGHUP: false,
+    // Only the Docker worker sets it: Chrome runs as a user without the kernel features its
+    // sandbox needs, and the container is the isolation boundary there
+    args: process.env.PUPPETEER_NO_SANDBOX === "1" ? ["--no-sandbox"] : [],
   });
   return {
     connected: () => browser.connected,

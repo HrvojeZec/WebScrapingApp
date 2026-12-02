@@ -6,5 +6,9 @@
 
 .clear {
   justify-self: start;
-  padding-inline: 0;
+}
+
+.icon {
+  width: calc(var(--ss-space-step) * 4);
+  height: calc(var(--ss-space-step) * 4);
 }

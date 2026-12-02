@@ -35,6 +35,13 @@ $enabled: ":not(:disabled, [data-disabled], [data-loading])";
 .field {
   @include quick(border-color, box-shadow);
 
+  // Mantine marks a focused field by its border colour alone; the ring is the one buttons and
+  // links have
+  &:focus-visible {
+    outline: var(--ss-focus-width) solid var(--ss-color-ink);
+    outline-offset: var(--ss-focus-offset);
+  }
+
   &:where(:not(:focus, :focus-within, [data-error], :disabled, [data-disabled])):hover {
     border-color: var(--ss-color-muted);
   }

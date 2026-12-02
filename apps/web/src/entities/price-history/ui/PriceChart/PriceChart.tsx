@@ -2,7 +2,7 @@ import { LineChart } from "@mantine/charts";
 import { useReducedMotion } from "motion/react";
 import { secondsToMs } from "@/shared/lib/motion";
 import { MOTION } from "@/shared/theme/motion";
-import { chartDateText, chartPriceText } from "../../lib/chart-points";
+import { chartDateText, chartPriceDomain, chartPriceText } from "../../lib/chart-points";
 import { PRICE_CHART_SIZE, PRICE_CHART_TEXT } from "../../model/constants";
 import type { ChartPoint } from "../../model/types";
 import classes from "./PriceChart.module.scss";
@@ -30,7 +30,7 @@ export function PriceChart({ points }: { points: ChartPoint[] }) {
         tickFormatter: chartDateText,
         minTickGap: PRICE_CHART_SIZE.minTickGap,
       }}
-      yAxisProps={{ domain: ["auto", "auto"], width: PRICE_CHART_SIZE.yAxisWidth }}
+      yAxisProps={{ domain: chartPriceDomain(points), width: PRICE_CHART_SIZE.yAxisWidth }}
       tooltipProps={{ labelFormatter: chartDateText }}
       tooltipAnimationDuration={reduceMotion ? 0 : secondsToMs(MOTION.duration.fast)}
       lineProps={{

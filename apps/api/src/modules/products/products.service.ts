@@ -16,8 +16,9 @@ import { Product, type ProductFields } from "../../db/models/product";
 import { priceInsight, saleCheck, type PriceSample } from "../../db/price-insight";
 import { SIMILAR_CANDIDATES_MAX, SIMILARITY_MIN, titleSimilarity } from "../../db/product-identity";
 import { notFound } from "../../http/errors";
+import { trackedCategories } from "../categories/categories.service";
 import { enabledStores } from "../stores/stores.service";
-import { relevanceRank, searchTermsMatch } from "./search-filter";
+import { listedProducts, relevanceRank, searchTermsMatch } from "./search-filter";
 import { toProductDto, type LeanProduct } from "./to-dto";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -48,9 +49,13 @@ function toFacets<T extends string>(rows: FacetRow<T>[]): FacetCount<T>[] {
   return rows.map((row) => ({ value: row._id, count: row.count }));
 }
 
-export async function searchProducts(query: ProductsQuery): Promise<ProductsPageDto> {
-  const stores = await enabledStores();
-  const base: Filter = { available: true, storeSlug: { $in: [...stores.keys()] } };
+export async function searchProducts(query: ProductsQuery, now: Date): Promise<ProductsPageDto> {
+  const [stores, tracked] = await Promise.all([enabledStores(), trackedCategories()]);
+  const base: Filter = {
+    available: true,
+    storeSlug: { $in: [...stores.keys()] },
+    ...listedProducts(now),
+  };
   if (query.q) Object.assign(base, searchTermsMatch(query.q));
   if (query.min !== undefined || query.max !== undefined) {
     base.priceCents = {
@@ -89,6 +94,8 @@ export async function searchProducts(query: ProductsQuery): Promise<ProductsPage
         categories: [
           { $match: byStore },
           { $unwind: "$categories" },
+          // A category nobody tracks is not offered as a filter, even when a product still has it
+          { $match: { categories: { $in: tracked } } },
           { $group: { _id: "$categories", count: { $sum: 1 } } },
           countDesc,
         ],
@@ -203,7 +210,11 @@ async function similarProducts(
 export async function productDetail(id: string, now: Date): Promise<ProductDetailDto> {
   const { product, stores } = await findVisibleProduct(id);
   const otherStores = [...stores.keys()].filter((slug) => slug !== product.storeSlug);
-  const elsewhere: Filter = { available: true, storeSlug: { $in: otherStores } };
+  const elsewhere: Filter = {
+    available: true,
+    storeSlug: { $in: otherStores },
+    ...listedProducts(now),
+  };
 
   const sameWhen: Filter[] = [];
   // A product saved before match keys existed has none, and { matchKey: undefined } finds them all

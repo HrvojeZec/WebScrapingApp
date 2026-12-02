@@ -60,10 +60,17 @@ export function ProductView() {
       : null;
 
   const chartSkeleton = <Skeleton className={classes.chartSkeleton} />;
+  // A point is written only when the price changes, so one point is a flat line ending today:
+  // a chart of it showed two equal dates and nothing else
+  const onlyPoint = history.data?.points.length === 1 ? history.data.points[0] : undefined;
   let chart;
   if (history.isError) {
     chart = (
       <ErrorState error={history.error} onRetry={() => void history.refetch()} titleOrder={3} />
+    );
+  } else if (onlyPoint) {
+    chart = (
+      <Text className={classes.flat}>{PRODUCT_TEXT.unchangedSince(onlyPoint.observedAt)}</Text>
     );
   } else if (history.data) {
     chart = (

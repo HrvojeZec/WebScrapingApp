@@ -1,0 +1,25 @@
+.form {
+  max-width: 48rem;
+  display: grid;
+  gap: calc(var(--ss-space-step) * 2);
+}
+
+.control {
+  display: flex;
+  gap: calc(var(--ss-space-step) * 2);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+}
+
+.icon {
+  width: calc(var(--ss-space-step) * 4);
+  height: calc(var(--ss-space-step) * 4);
+}
+
+.added {
+  color: var(--ss-color-ink);
+  font-weight: 600;
+}

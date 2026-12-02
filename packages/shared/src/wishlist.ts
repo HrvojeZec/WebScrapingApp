@@ -1,6 +1,13 @@
 import { z } from "zod";
 import type { ProductDto } from "./api.js";
+import type { ApiErrorCode } from "./errors.js";
 import { LIMITS } from "./limits.js";
+import { productLinkSchema } from "./product-links.js";
+import type { JobStatus } from "./statuses.js";
+
+/** How an item got on the list: the heart on a product, or a pasted link ("Po poveznici"). */
+export const WISHLIST_SOURCES = ["search", "link"] as const;
+export type WishlistSource = (typeof WISHLIST_SOURCES)[number];
 
 const CENTS_PER_EURO = 100;
 export const TARGET_PRICE_MIN_CENTS = CENTS_PER_EURO;
@@ -33,7 +40,30 @@ export type WishlistItemDto = {
   targetPriceCents: number | null;
   addedPriceCents: number;
   addedAt: string;
+  source: WishlistSource;
 };
 /** Newest first; items of disabled stores are left out and do not count towards `max`. */
 export type WishlistDto = { items: WishlistItemDto[]; max: number };
 export type WishlistItemResponse = { item: WishlistItemDto };
+
+/** `POST /api/wishlist/links`. */
+export const productLinkBodySchema = z.object({ url: productLinkSchema });
+export type ProductLinkBody = z.infer<typeof productLinkBodySchema>;
+
+/**
+ * A pasted link waiting for the worker, or one that failed in the last day. `error` says why it
+ * failed; `queuePosition` counts the jobs ahead of it and is null once it is no longer queued.
+ */
+export type LinkJobDto = {
+  id: string;
+  url: string;
+  status: JobStatus;
+  queuePosition: number | null;
+  error: ApiErrorCode | null;
+  createdAt: string;
+  workerOnline: boolean;
+};
+/** 201/200 with the item when the product is already known, 202 with the queued job otherwise. */
+export type ProductLinkResponse = { item: WishlistItemDto } | { job: LinkJobDto };
+/** `GET /api/wishlist/links/pending`: newest first. */
+export type PendingLinksDto = { jobs: LinkJobDto[] };

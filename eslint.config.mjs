@@ -11,6 +11,7 @@ import { layerImportRules, readSlices } from "./apps/web/scripts/layer-rules.mjs
  * must stay acyclic: an entity that needs another one either depends on it here or moves down.
  */
 const ENTITY_DEPS = {
+  category: [],
   meta: [],
   notification: ["product", "user"],
   "price-history": [],
@@ -108,6 +109,8 @@ export default tseslint.config(
       "apps/web/vite.config.ts",
       "apps/web/vitest.config.ts",
       "apps/web/scripts/**",
+      "e2e/**/*.ts",
+      "playwright.config.ts",
     ],
     languageOptions: { globals: globals.node },
   },

@@ -22,6 +22,11 @@
   font-size: var(--ss-font-size-sm);
 }
 
+.flat {
+  max-width: 40rem;
+  color: var(--ss-color-muted);
+}
+
 // As tall as the chart, so the page does not jump when it arrives
 .chartSkeleton {
   height: calc(var(--ss-space-step) * 65);

@@ -1,7 +1,7 @@
 import type { PricePointDto } from "@storeseeker/shared";
 import { describe, expect, it } from "vitest";
 import { formatPrice } from "@/shared/lib/format";
-import { chartDateText, chartPriceText, toChartPoints } from "../chart-points";
+import { chartDateText, chartPriceDomain, chartPriceText, toChartPoints } from "../chart-points";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const now = new Date("2026-11-26T12:00:00Z");
@@ -56,5 +56,29 @@ describe("chartDateText", () => {
     expect(chartDateText(undefined)).toBe("");
     expect(chartDateText("")).toBe("");
     expect(chartDateText(Number.NaN)).toBe("");
+  });
+});
+
+describe("chartPriceDomain", () => {
+  it("leaves a moving line to recharts", () => {
+    expect(
+      chartPriceDomain([
+        { date: 1, price: 999 },
+        { date: 2, price: 899 },
+      ]),
+    ).toEqual(["auto", "auto"]);
+  });
+
+  it("gives a flat line room of a tenth of its price on each side, in whole euros", () => {
+    expect(
+      chartPriceDomain([
+        { date: 1, price: 1299.99 },
+        { date: 2, price: 1299.99 },
+      ]),
+    ).toEqual([1169, 1430]);
+  });
+
+  it("leaves no points to recharts", () => {
+    expect(chartPriceDomain([])).toEqual(["auto", "auto"]);
   });
 });

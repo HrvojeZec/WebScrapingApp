@@ -16,7 +16,7 @@ export function createProductsRouter({ now }: { now: () => Date }): Router {
   const router = Router();
 
   router.get("/products", validate({ query: productsQuerySchema }), async (_req, res) => {
-    res.json(await searchProducts(res.locals.query as ProductsQuery));
+    res.json(await searchProducts(res.locals.query as ProductsQuery, now()));
   });
 
   router.get("/products/:id", validate({ params: idParams }), async (_req, res) => {

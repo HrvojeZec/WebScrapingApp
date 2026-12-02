@@ -1,4 +1,5 @@
 import { Select } from "@mantine/core";
+import { IconArrowsSort } from "@tabler/icons-react";
 import { PRODUCT_SORTS, type ProductSort } from "@storeseeker/shared";
 import { PRODUCT_SORT_LABELS } from "@/entities/product/model/constants";
 import { SORT_TEXT } from "../../model/constants";
@@ -16,7 +17,9 @@ export function SortMenu({ value, onChange }: Props) {
   return (
     <Select
       className={classes.root}
+      classNames={{ label: classes.label }}
       label={SORT_TEXT.label}
+      leftSection={<IconArrowsSort aria-hidden className={classes.icon} />}
       data={OPTIONS}
       value={value}
       onChange={(next) => {

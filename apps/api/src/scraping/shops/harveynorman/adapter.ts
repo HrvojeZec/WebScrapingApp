@@ -1,6 +1,6 @@
 import type { ShopAdapter } from "../types";
 import { parseListing } from "./parse-listing";
-import { parseProduct } from "./parse-product";
+import { parseProduct, parseProductDetails } from "./parse-product";
 
 const ORIGIN = "https://www.harveynorman.hr";
 
@@ -19,9 +19,24 @@ export const harveyNormanAdapter: ShopAdapter = {
     televizori: [`${ORIGIN}/televizori-i-audio/televizori`],
     tableti: [`${ORIGIN}/informatika/tableti-i-e-citaci/tableti`],
     slusalice: [`${ORIGIN}/mobiteli/slusalice`],
+    mreza: [
+      `${ORIGIN}/informatika/mrezna-oprema/usmjerivaci`,
+      `${ORIGIN}/informatika/mrezna-oprema/mesh`,
+    ],
+    monitori: [`${ORIGIN}/informatika/monitori`],
+    // Apple Watch has its own listing, as iPhones do
+    "pametni-satovi": [
+      `${ORIGIN}/mobiteli/pametni-satovi-i-narukvice/pametni-satovi`,
+      `${ORIGIN}/informatika/apple/apple-watch`,
+    ],
+    konzole: [
+      `${ORIGIN}/informatika/games-hub/igrace-konzole-i-dodaci/igrace-konzole`,
+      `${ORIGIN}/informatika/games-hub/igrace-konzole-i-dodaci/rucne-igrace-konzole`,
+    ],
   },
   parseListing,
   parseProduct,
+  parseProductDetails,
   pageUrl(listingUrl, page) {
     const url = new URL(listingUrl);
     url.searchParams.set("p", String(page));

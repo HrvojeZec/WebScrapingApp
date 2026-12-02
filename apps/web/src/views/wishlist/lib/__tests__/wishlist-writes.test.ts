@@ -50,6 +50,7 @@ function item(id: string, targetPriceCents: number | null): WishlistItemDto {
     targetPriceCents,
     addedPriceCents: 100000,
     addedAt: "2026-12-01T10:00:00Z",
+    source: "search",
   };
 }
 

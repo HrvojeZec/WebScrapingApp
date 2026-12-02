@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { targetPriceCentsSchema, wishlistItemBodySchema } from "../index.js";
+import { productLinkBodySchema, targetPriceCentsSchema, wishlistItemBodySchema } from "../index.js";
 
 const firstMessage = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
   result.error?.issues[0]?.message;
@@ -47,5 +47,20 @@ describe("targetPriceCentsSchema", () => {
     expect(firstMessage(targetPriceCentsSchema.safeParse(100_000 * 100 + 1))).toBe(
       "Ciljna cijena može biti najviše 100.000 €.",
     );
+  });
+});
+
+describe("productLinkBodySchema", () => {
+  test("keeps the pasted link trimmed; the API makes it canonical", () => {
+    expect(
+      productLinkBodySchema.parse({ url: "  https://www.links.hr/hr/x-0103011711?a=1 " }),
+    ).toEqual({ url: "https://www.links.hr/hr/x-0103011711?a=1" });
+  });
+
+  test("refuses another site and a missing url with the shop list", () => {
+    expect(firstMessage(productLinkBodySchema.safeParse({ url: "https://example.com/p/1" }))).toBe(
+      "Zalijepi poveznicu proizvoda iz Linksa, Harvey Normana ili Emmezete.",
+    );
+    expect(productLinkBodySchema.safeParse({}).success).toBe(false);
   });
 });
