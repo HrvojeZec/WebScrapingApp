@@ -95,6 +95,38 @@ describe("job queue", () => {
     expect(job).toMatchObject({ priority: 0, status: "queued", categories: ["mobiteli"] });
   });
 
+  test("a shop that sells none of the job's categories gets no part of it", async () => {
+    await addShop();
+    // Emmezeta sells TVs and headphones only
+    await Store.create({
+      slug: "emmezeta",
+      name: "Emmezeta",
+      baseUrl: "https://www.emmezeta.hr",
+      enabled: true,
+    });
+    const phones = await enqueueCategoriesJob({
+      source: "request",
+      categories: ["mobiteli"],
+      now: NOW,
+    });
+    expect(phones?.perStore.map((part) => part.storeSlug)).toEqual(["harveynorman"]);
+
+    const phonesAndTvs = await enqueueCategoriesJob({
+      source: "request",
+      categories: ["mobiteli", "televizori"],
+      now: NOW,
+    });
+    expect(phonesAndTvs?.perStore.map((part) => part.storeSlug)).toEqual([
+      "emmezeta",
+      "harveynorman",
+    ]);
+
+    await Store.updateOne({ slug: "harveynorman" }, { enabled: false });
+    expect(
+      await enqueueCategoriesJob({ source: "request", categories: ["mobiteli"], now: NOW }),
+    ).toBeNull();
+  });
+
   test("an active job covers the categories it contains, and only those", async () => {
     await addShop();
     const all = await enqueueCategoriesJob({ source: "schedule", categories: [...ALL], now: NOW });

@@ -11,6 +11,7 @@ import { ScrapeJob } from "../../db/models/scrape-job";
 import { AppError, notFound } from "../../http/errors";
 import type { RateLimiter } from "../../http/rate-limit";
 import { validate } from "../../http/validate";
+import { sellsAnyOf } from "../../scraping/shops/registry";
 import { enqueueCategoriesJob, findActiveJobCovering } from "../../worker/queue";
 import { describeJob, enabledShopSlugs, freshSince } from "./scrapes.service";
 
@@ -24,6 +25,8 @@ const resetTime = new Intl.DateTimeFormat("hr-HR", {
 });
 
 const noShops = () => new AppError(409, "no_shops", "Nijedna trgovina trenutno nije uključena.");
+const noShopsSelling = () =>
+  new AppError(409, "no_shops", "Nijedna uključena trgovina ne prodaje odabrane kategorije.");
 
 // The client address is the only key there is: nothing about the user is stored
 const clientKey = (req: Request) => req.ip ?? req.socket.remoteAddress ?? "unknown";
@@ -51,6 +54,7 @@ export function createScrapesRouter({ now, refreshLimiter }: ScrapesDeps): Route
       const shops = await enabledShopSlugs();
       // Before the limit: a click that cannot queue anything must not use up a refresh
       if (shops.length === 0) throw noShops();
+      if (!shops.some((shop) => sellsAnyOf(shop, categories))) throw noShopsSelling();
       const lastCrawledAt = await freshSince(shops, categories, time);
       if (lastCrawledAt)
         return reply(200, { fresh: true, lastCrawledAt: lastCrawledAt.toISOString() });

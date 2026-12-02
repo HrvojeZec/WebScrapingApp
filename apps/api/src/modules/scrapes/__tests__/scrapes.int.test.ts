@@ -241,6 +241,32 @@ describe("scrape jobs API", () => {
       expect(await ScrapeJob.countDocuments()).toBe(0);
     });
 
+    test("when no enabled shop sells the categories it answers 409 and costs no refresh", async () => {
+      // Emmezeta sells TVs and headphones only
+      await Store.create({
+        slug: "emmezeta",
+        name: "Emmezeta",
+        baseUrl: "https://www.emmezeta.hr",
+        enabled: true,
+      });
+      const app = buildApp({ max: 1, windowMs: HOUR_MS });
+      const phones = await request(app)
+        .post("/api/scrapes")
+        .send({ categories: ["mobiteli"] });
+      expect(phones.status).toBe(409);
+      expect(phones.body).toEqual({
+        error: {
+          code: "no_shops",
+          message: "Nijedna uključena trgovina ne prodaje odabrane kategorije.",
+        },
+      });
+
+      const tvs = await request(app)
+        .post("/api/scrapes")
+        .send({ categories: ["televizori"] });
+      expect(tvs.status).toBe(202);
+    });
+
     test("crawls of a switched-off shop do not count as fresh", async () => {
       await addShop(false);
       await addRuns(minutesAgo(5));
