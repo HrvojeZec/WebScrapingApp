@@ -17,12 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - End-to-end tests for accounts (sign-up, the verification and password reset emails, sign-in
   back to the page it started from, deletion), the wishlist with its target price, and the
   notification bell after a price drop (#38)
+- Accessibility and 360 px checks in the end-to-end tests: axe (WCAG 2.1 A and AA) on every page
+  with and without reduced motion, no horizontal scroll or cut-off text on a 360 px phone, and
+  keyboard use (skip link, search, filters, cards, the notification bell) (#48, #38)
 
 ### Fixed
 
 - A refresh no longer gives a part to a shop that sells none of its categories, so refreshing
   phones no longer reports Emmezeta as failed and the whole refresh as partial. When no enabled
   shop sells the asked categories, the refresh is refused before it counts against the limit (#38)
+- Accessibility: product photos beside their title are hidden from screen readers, links in
+  text are underlined, text fields show the same focus ring as buttons, and the wishlist link in the
+  header is named by its visible text and count (#48)
+- On a 360 px phone the notification bell no longer covers the end of the logo (#48)
 
 ## [0.5.0] - 2026-12-01
 
