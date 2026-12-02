@@ -1,24 +1,37 @@
 import type { FilterQuery } from "mongoose";
-import { SHOP_SLUGS, type CategorySlug, type JobKind, type JobSource } from "@storeseeker/shared";
+import {
+  SHOP_SLUGS,
+  type CategorySlug,
+  type JobKind,
+  type JobSource,
+  type ShopSlug,
+} from "@storeseeker/shared";
 import { Product } from "../db/models/product";
 import { ScrapeJob, type ScrapeJobDocument, type ScrapeJobFields } from "../db/models/scrape-job";
 import { Store } from "../db/models/store";
 import { WishlistItem } from "../db/models/wishlist-item";
+import { SHOP_ADAPTERS } from "../scraping/shops/registry";
 
 // Lower runs first: a user waiting on "Osvježi cijene" goes ahead of the schedule
 const PRIORITY: Record<JobSource, number> = { request: 0, schedule: 1 };
 const ACTIVE = ["queued", "running"] as const;
 const QUEUE_ORDER = { priority: 1, createdAt: 1, _id: 1 } as const;
 
-/** A job for the enabled shops, or null when every shop is switched off. */
+/**
+ * A job for the enabled shops that sell at least one of the categories, or null when there is
+ * none. A shop without them would only end as an error and make the whole refresh "partial".
+ */
 export async function enqueueCategoriesJob(input: {
   source: JobSource;
   categories: CategorySlug[];
   now: Date;
 }): Promise<ScrapeJobDocument | null> {
-  const stores = await Store.find({ enabled: true, slug: { $in: SHOP_SLUGS } }, { slug: 1 })
+  const enabled = await Store.find({ enabled: true, slug: { $in: SHOP_SLUGS } }, { slug: 1 })
     .sort({ slug: 1 })
     .lean();
+  const stores = enabled.filter((store) =>
+    input.categories.some((category) => SHOP_ADAPTERS[store.slug as ShopSlug].categories[category]),
+  );
   if (stores.length === 0) return null;
   return ScrapeJob.create({
     kind: "categories",
