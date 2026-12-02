@@ -48,6 +48,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the one URL of that page, and each shop's product page parser now also reads the product's id,
   title and image, with the id equal to the listing's so a later crawl updates the same product
   (#144)
+- Tracking by link in the API and worker: `POST /api/wishlist/links` adds a known product to the
+  wishlist at once, or queues one job per user and link (at most 3 waiting, each taking a wishlist
+  place) that the worker reads under `robots.txt`; the product is saved for everyone and the item
+  is marked as added by link. `GET /api/wishlist/links/pending` lists waiting and failed links,
+  `DELETE /api/wishlist/links/:jobId` dismisses one, and deleting the account deletes them. A
+  product no category lists leaves search, suggestions and deals 7 days after its price was last
+  confirmed, while its page and wishlist item stay (#144)
 
 ### Changed
 
