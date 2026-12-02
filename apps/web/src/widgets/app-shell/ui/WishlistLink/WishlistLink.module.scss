@@ -1,3 +1,17 @@
+// Out of sight, still read by screen readers
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}
+
 .link {
   color: var(--ss-color-paper);
 
@@ -22,7 +36,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-// On a phone the heart and the number stay; the label is in aria-label
+// On a phone the heart and the number stay; the label is still read
 @media (max-width: 30em) {
   // The logo, the heart and the account menu share 360 px
   .link {
@@ -30,7 +44,7 @@
   }
 
   .label {
-    display: none;
+    @include visually-hidden;
   }
 
   .count {
