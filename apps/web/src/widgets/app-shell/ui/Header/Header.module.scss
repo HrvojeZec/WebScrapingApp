@@ -89,3 +89,21 @@
   grid-area: search;
   min-width: 0;
 }
+
+// The logo, the bell, the heart and the account menu share one 360 px row (30em matches
+// WishlistLink's breakpoint)
+@media (max-width: 30em) {
+  .account,
+  .logo {
+    gap: var(--ss-space-step);
+  }
+
+  .logoIcon {
+    width: calc(var(--ss-space-step) * 7);
+    height: calc(var(--ss-space-step) * 7);
+  }
+
+  .logoName {
+    font-size: var(--ss-font-size-md);
+  }
+}

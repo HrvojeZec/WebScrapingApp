@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A refresh no longer gives a part to a shop that sells none of its categories, so refreshing
   phones no longer reports Emmezeta as failed and the whole refresh as partial. When no enabled
   shop sells the asked categories, the refresh is refused before it counts against the limit (#38)
+- Accessibility: product photos beside their title are hidden from screen readers, links in
+  text are underlined, text fields show the same focus ring as buttons, and the wishlist link in the
+  header is named by its visible text and count (#48)
+- On a 360 px phone the notification bell no longer covers the end of the logo (#48)
 
 ## [0.5.0] - 2026-12-01
 
