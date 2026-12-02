@@ -10,7 +10,7 @@ import { Product } from "../db/models/product";
 import { ScrapeJob, type ScrapeJobDocument, type ScrapeJobFields } from "../db/models/scrape-job";
 import { Store } from "../db/models/store";
 import { WishlistItem } from "../db/models/wishlist-item";
-import { SHOP_ADAPTERS } from "../scraping/shops/registry";
+import { sellsAnyOf } from "../scraping/shops/registry";
 
 // Lower runs first: a user waiting on "Osvježi cijene" goes ahead of the schedule
 const PRIORITY: Record<JobSource, number> = { request: 0, schedule: 1 };
@@ -29,9 +29,7 @@ export async function enqueueCategoriesJob(input: {
   const enabled = await Store.find({ enabled: true, slug: { $in: SHOP_SLUGS } }, { slug: 1 })
     .sort({ slug: 1 })
     .lean();
-  const stores = enabled.filter((store) =>
-    input.categories.some((category) => SHOP_ADAPTERS[store.slug as ShopSlug].categories[category]),
-  );
+  const stores = enabled.filter((store) => sellsAnyOf(store.slug as ShopSlug, input.categories));
   if (stores.length === 0) return null;
   return ScrapeJob.create({
     kind: "categories",
