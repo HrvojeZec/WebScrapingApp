@@ -116,7 +116,7 @@ async function productCheck(shop: ShopSlug, flags: string[]) {
   }
   console.log(`200 ${outcome.url} (${Buffer.byteLength(outcome.html)} bytes)`);
   if (saveName !== null) saveFixture(shop, saveName, outcome.html, "product");
-  console.log(JSON.stringify(adapter.parseProduct(outcome.html, outcome.url)));
+  console.log(JSON.stringify(adapter.parseProductDetails(outcome.html, outcome.url)));
 }
 
 function flagValue(flags: string[], name: string): string | true | undefined {
