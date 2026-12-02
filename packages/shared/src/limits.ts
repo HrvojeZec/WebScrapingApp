@@ -11,6 +11,8 @@ export const LIMITS = {
   refreshCooldownMs: 30 * MINUTE_MS,
   refreshesPerIpPerHour: 3,
   wishlistMax: 20,
+  // A pasted product link; real ones are under 200 characters, tracking parameters included
+  linkUrlMax: 500,
   priceChecksPerDay: 2,
   // Product pages one wishlist job may request; the longest unchecked go first
   priceCheckProductsMax: 200,
