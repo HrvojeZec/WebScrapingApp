@@ -23,11 +23,19 @@ export default defineConfig({
   },
   projects: [
     {
+      // One account for the accessibility and keyboard specs (support/account.ts)
+      name: "shared-account",
+      testMatch: "shared-account.setup.ts",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
       name: "desktop",
+      dependencies: ["shared-account"],
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "mobile-360",
+      dependencies: ["shared-account"],
       testMatch: "a11y.spec.ts",
       use: {
         ...devices["Desktop Chrome"],

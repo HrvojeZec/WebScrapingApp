@@ -7,6 +7,7 @@ import {
   type CreateScrapeBody,
   type CreateScrapeResponse,
 } from "@storeseeker/shared";
+import { Meta } from "../../db/models/meta";
 import { ScrapeJob } from "../../db/models/scrape-job";
 import { AppError, notFound } from "../../http/errors";
 import type { RateLimiter } from "../../http/rate-limit";
@@ -25,6 +26,12 @@ const resetTime = new Intl.DateTimeFormat("hr-HR", {
 });
 
 const noShops = () => new AppError(409, "no_shops", "Nijedna trgovina trenutno nije uključena.");
+const demoDataset = () =>
+  new AppError(
+    409,
+    "demo_dataset",
+    "Demo podaci se ne osvježavaju. Za prave cijene pokreni radnika (upute su u README-u).",
+  );
 const noShopsSelling = () =>
   new AppError(409, "no_shops", "Nijedna uključena trgovina ne prodaje odabrane kategorije.");
 
@@ -45,6 +52,8 @@ export function createScrapesRouter({ now, refreshLimiter }: ScrapesDeps): Route
   router.post("/scrapes", validate({ body: createScrapeBodySchema }), async (req, res) => {
     const body = res.locals.body as CreateScrapeBody;
     const categories = body?.categories ?? [...CATEGORY_SLUGS];
+    // The worker refuses the demo database, so a job here would wait in the queue forever
+    if (await Meta.exists({ _id: "dataset", demo: true })) throw demoDataset();
 
     const { status, payload } = await oneAtATime(async () => {
       const time = now();

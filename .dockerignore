@@ -1,0 +1,14 @@
+# The build context is the repository root (npm workspaces, one lockfile)
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.github
+.husky
+docs/plan
+.superpowers
+playwright-report
+test-results
+**/CLAUDE.md

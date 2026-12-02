@@ -14,12 +14,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reading saved shop pages, so no request leaves for a shop and no secret is needed. They cover
   search, filters, sorting, the product page and "Osvježi cijene", and run in CI as the
   "End-to-end tests" job (#38)
+- End-to-end tests for accounts (sign-up, the verification and password reset emails, sign-in
+  back to the page it started from, deletion), the wishlist with its target price, and the
+  notification bell after a price drop (#38)
+- Accessibility and 360 px checks in the end-to-end tests: axe (WCAG 2.1 A and AA) on every page
+  with and without reduced motion, no horizontal scroll or cut-off text on a 360 px phone, and
+  keyboard use (skip link, search, filters, cards, the notification bell) (#48, #38)
+- The demo in one command: `docker compose up -d --wait` builds the web (nginx) and the API,
+  starts MongoDB, seeds the made-up data once and serves it at http://localhost:8080, with no
+  account or secret. The optional `worker` profile runs the worker with Chrome for real prices.
+  "Osvježi cijene" over the demo data now says that it is not refreshed, and the "Docker demo" CI
+  job starts the demo on every pull request (#39)
+
+### Changed
+
+- The README now shows the app on real crawled prices (screenshots and a refresh GIF) and covers
+  the features, an architecture diagram, the stack, running it with Docker or locally, the
+  environment variables, the worker, the tests, the scraping rules, the shops left out and what I
+  would do differently (#41)
+
+### Removed
+
+- The old Docker setup (development servers with bind mounts and a private `.env`) (#39)
 
 ### Fixed
 
 - A refresh no longer gives a part to a shop that sells none of its categories, so refreshing
   phones no longer reports Emmezeta as failed and the whole refresh as partial. When no enabled
   shop sells the asked categories, the refresh is refused before it counts against the limit (#38)
+- Accessibility: product photos beside their title are hidden from screen readers, links in
+  text are underlined, text fields show the same focus ring as buttons, and the wishlist link in the
+  header is named by its visible text and count (#48)
+- On a 360 px phone the notification bell no longer covers the end of the logo (#48)
 
 ## [0.5.0] - 2026-12-01
 

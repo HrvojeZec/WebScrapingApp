@@ -61,8 +61,10 @@ export const theme = createTheme({
   defaultRadius: "sm",
   spacing: { xs: space(2), sm: space(3), md: space(4), lg: space(6), xl: space(8) },
   components: {
-    // Cards have a 1 px border and no shadow; shadows are for menus and dialogs only
     Container: { defaultProps: { size: rem(LAYOUT.contentMaxWidth) } },
+    // Colour alone does not set a link apart from the text around it (WCAG 1.4.1)
+    Anchor: { defaultProps: { underline: "always" } },
+    // Cards have a 1 px border and no shadow; shadows are for menus and dialogs only
     Card: Card.extend({
       defaultProps: { radius: "md", withBorder: true, shadow: "none" },
       classNames: { root: classes.card },
