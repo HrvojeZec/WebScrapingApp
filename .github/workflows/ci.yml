@@ -109,6 +109,31 @@ jobs:
             test-results/
           retention-days: 7
 
+  # Not a required check: it proves the one-command demo still starts from a clean clone
+  docker:
+    name: Docker demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The worker profile (Chrome) is not built: it only matters with real shops
+      - run: docker compose up -d --wait
+
+      - name: The API answers through nginx and serves the seeded products
+        run: |
+          curl -fsS http://127.0.0.1:8080/api/health
+          curl -fsS "http://127.0.0.1:8080/api/products?category=mobiteli" \
+            | jq -e '.items | length > 0'
+
+      - if: failure()
+        run: docker compose logs
+
+      - if: always()
+        run: docker compose down -v
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest
