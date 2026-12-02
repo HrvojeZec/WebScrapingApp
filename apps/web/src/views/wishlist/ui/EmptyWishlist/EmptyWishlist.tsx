@@ -7,10 +7,10 @@ import { WISHLIST_TEXT } from "../../model/constants";
 import classes from "./EmptyWishlist.module.scss";
 
 /** No saved products yet: the way to find some. */
-export function EmptyWishlist() {
+export function EmptyWishlist({ title = WISHLIST_TEXT.emptyTitle }: { title?: string }) {
   return (
     <EmptyState
-      title={WISHLIST_TEXT.emptyTitle}
+      title={title}
       action={
         <Button
           component={Link}

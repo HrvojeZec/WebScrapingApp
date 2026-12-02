@@ -3,6 +3,7 @@ import { LIMITS } from "@storeseeker/shared";
 import {
   botUserAgentText,
   categoryCatalogText,
+  linkedProductsText,
   refreshCooldownText,
   refreshesPerHourText,
   requestIntervalText,
@@ -52,5 +53,14 @@ describe("categoryCatalogText", () => {
     expect(categoryCatalogText()).toBe(
       "Uvijek obilazi kategorije mobiteli, laptopi, televizori, tableti i slušalice. Kategorije mreža i routeri, monitori, pametni satovi i igraće konzole obilazi tek kad ih prijavljeni korisnik doda u praćenje, a od tada za sve korisnike.",
     );
+  });
+});
+
+describe("linkedProductsText", () => {
+  it("says a pasted link is read once under the same rules and how long it stays in search", () => {
+    expect(linkedProductsText(LIMITS.linkProductStaleDays)).toBe(
+      "Stranicu proizvoda koju prijavljeni korisnik zalijepi na listu želja otvara jednom, uz ista pravila. Takav proizvod, dok nije ni u jednoj kategoriji koju obilazi, ostaje u pretrazi 7 dana od zadnje potvrđene cijene, a na listi želja i svojoj stranici uvijek.",
+    );
+    expect(linkedProductsText(1)).toContain("u pretrazi 1 dan od");
   });
 });

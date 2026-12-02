@@ -14,7 +14,7 @@ export const PRIVACY_TEXT = {
     "E-mail adresu računa, vrijeme kad je potvrđena i jesu li uključene obavijesti e-mailom.",
   storedPassword: "Lozinku samo kao bcrypt hash. Samu lozinku nigdje ne spremamo ni ne zapisujemo.",
   storedWishlist:
-    "Listu želja: proizvode, datum dodavanja, ciljnu cijenu, cijenu u trenutku spremanja i cijenu iz zadnje obavijesti.",
+    "Listu želja: proizvode, datum dodavanja, je li proizvod dodan srcem ili poveznicom, ciljnu cijenu, cijenu u trenutku spremanja i cijenu iz zadnje obavijesti.",
   storedCategories:
     "Kad dodaš kategoriju koju još nitko ne prati, uz nju pamtimo tvoj račun i vrijeme dodavanja.",
   storedLinks:
@@ -39,7 +39,7 @@ export const PRIVACY_TEXT = {
     "Kad je na poslužitelju postavljen Gmail, poruke idu preko Googlea. Inače se poruka ispiše u log poslužitelja, bez adrese, i e-mail se ne šalje.",
   deleteHeading: "Brisanje",
   deleteText:
-    "Račun brišeš na stranici računa, uz lozinku. Brisanje je odmah i obuhvaća sve: račun, listu želja, obavijesti i poveznice iz e-maila. Kategorije koje si dodao ostaju u praćenju, ali bez veze s tvojim računom. Nakon toga si odjavljen.",
+    "Račun brišeš na stranici računa, uz lozinku. Brisanje je odmah i obuhvaća sve: račun, listu želja, obavijesti, zalijepljene poveznice proizvoda i poveznice iz e-maila. Kategorije koje si dodao ostaju u praćenju, ali bez veze s tvojim računom. Nakon toga si odjavljen.",
   deleteLink: "Na stranicu računa",
   contactHeading: "Kontakt",
   contactText:

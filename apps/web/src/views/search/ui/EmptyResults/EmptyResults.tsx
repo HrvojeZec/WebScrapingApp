@@ -71,6 +71,11 @@ export function EmptyResults({ term, filtered, onClearFilters }: Props) {
             </div>
             {/* A term no tracked category holds may belong to one nobody added yet */}
             {term && offer && <CategoryOfferList slugs={offer} />}
+            {/* Any product page of the three shops works, tracked category or not; a guest
+                signs in on the way */}
+            <p className={classes.linkHint}>
+              {SEARCH_TEXT.linkHint} <Link to={ROUTES.wishlistLinks}>{SEARCH_TEXT.linkAction}</Link>
+            </p>
           </div>
         )
       }

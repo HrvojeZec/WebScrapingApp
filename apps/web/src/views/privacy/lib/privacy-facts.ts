@@ -31,6 +31,11 @@ export function wishlistLimitText(max: number): string {
   return `Na listi želja može biti najviše ${countText(max, PRODUCT_FORMS)}.`;
 }
 
+/** `LIMITS.jobTtlDays` → what a pasted link leaves in the database and when it is deleted */
+export function linkJobsKeptText(ttlDays: number): string {
+  return `Poveznice koje zalijepiš pod Po poveznici: poveznicu, je li dohvat uspio i zašto nije. Brišu se nakon ${ttlDays} ${pluralHr(ttlDays, DAY_FORMS)}.`;
+}
+
 /** `LIMITS.notificationTtlDays` → what a notification holds and when the database deletes it */
 export function notificationsKeptText(ttlDays: number): string {
   return `Obavijesti o padu cijene: proizvod, staru i novu cijenu, ciljnu cijenu u tom trenutku i je li pročitana. Brišu se nakon ${ttlDays} ${pluralHr(ttlDays, DAY_FORMS)}.`;

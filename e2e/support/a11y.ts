@@ -160,6 +160,7 @@ export const A11Y_PAGES: { name: string; path: string; signedIn: boolean }[] = [
   { name: "prijava", path: "/prijava", signedIn: false },
   { name: "registracija", path: "/registracija", signedIn: false },
   { name: "lista želja", path: "/lista-zelja", signedIn: true },
+  { name: "lista želja, po poveznici", path: "/lista-zelja?tab=poveznice", signedIn: true },
   { name: "račun", path: "/racun", signedIn: true },
   { name: "kako prikupljamo podatke", path: "/kako-prikupljamo-podatke", signedIn: false },
   { name: "privatnost", path: "/privatnost", signedIn: false },
