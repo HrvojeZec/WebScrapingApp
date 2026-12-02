@@ -1,6 +1,6 @@
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { CATEGORY_SLUGS, type CategorySlug, type CrawlStatus } from "@storeseeker/shared";
+import { CORE_CATEGORY_SLUGS, type CategorySlug, type CrawlStatus } from "@storeseeker/shared";
 import { CrawlRun } from "../../../db/models/crawl-run";
 import { ScrapeJob } from "../../../db/models/scrape-job";
 import { Store } from "../../../db/models/store";
@@ -35,7 +35,7 @@ async function addShop(enabled = true) {
 
 async function addRuns(
   finishedAt: Date,
-  categories: readonly CategorySlug[] = CATEGORY_SLUGS,
+  categories: readonly CategorySlug[] = CORE_CATEGORY_SLUGS,
   status: CrawlStatus = "ok",
 ) {
   await CrawlRun.insertMany(
@@ -62,7 +62,7 @@ describe("scrape jobs API", () => {
   });
 
   describe("POST /api/scrapes", () => {
-    test("over an empty database queues a job for every category of the enabled shop", async () => {
+    test("over an empty database queues a job for every tracked category of the enabled shop", async () => {
       await addShop();
       const res = await request(buildApp()).post("/api/scrapes").send({});
       expect(res.status).toBe(202);
@@ -73,7 +73,7 @@ describe("scrape jobs API", () => {
           kind: "categories",
           source: "request",
           status: "queued",
-          categories: [...CATEGORY_SLUGS],
+          categories: [...CORE_CATEGORY_SLUGS],
           perStore: [
             { storeSlug: "harveynorman", status: "pending", pages: 0, products: 0, error: null },
           ],
@@ -86,11 +86,24 @@ describe("scrape jobs API", () => {
       });
     });
 
-    test("a request without a body means every category", async () => {
+    test("a request without a body means every tracked category, not the extras", async () => {
       await addShop();
       const res = await request(buildApp()).post("/api/scrapes");
       expect(res.status).toBe(202);
-      expect(res.body.job.categories).toEqual([...CATEGORY_SLUGS]);
+      expect(res.body.job.categories).toEqual([...CORE_CATEGORY_SLUGS]);
+    });
+
+    test("a category nobody tracks gives 400 and queues nothing", async () => {
+      await addShop();
+      const res = await request(buildApp())
+        .post("/api/scrapes")
+        .send({ categories: ["mobiteli", "monitori"] });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toEqual({
+        code: "validation_error",
+        message: "Kategorija Monitori se još ne prati.",
+      });
+      expect(await ScrapeJob.countDocuments()).toBe(0);
     });
 
     test("a second request while the job is queued returns the same job and costs no limit", async () => {

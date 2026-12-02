@@ -1,6 +1,6 @@
 import { Button } from "@mantine/core";
 import { Link } from "react-router";
-import { CATEGORY_LABELS, CATEGORY_SLUGS, SHOPS } from "@storeseeker/shared";
+import { CATEGORY_LABELS, CORE_CATEGORY_SLUGS, SHOPS } from "@storeseeker/shared";
 import { useSuggestions } from "@/features/search-products/hooks/useSuggestions";
 import { suggestionToTerm } from "@/features/search-products/lib/suggestion-term";
 import { ROUTES } from "@/shared/constants/routes";
@@ -20,7 +20,7 @@ type Props = {
 // Said for every term that finds nothing: without it a search for a router looked like a broken
 // scraper, when the worker only ever crawls these categories
 const COVERAGE = SEARCH_TEXT.coverage(
-  formatList(CATEGORY_SLUGS.map((slug) => CATEGORY_LABELS[slug].toLocaleLowerCase("hr"))),
+  formatList(CORE_CATEGORY_SLUGS.map((slug) => CATEGORY_LABELS[slug].toLocaleLowerCase("hr"))),
   formatList(Object.values(SHOPS).map((shop) => shop.name)),
 );
 
@@ -52,7 +52,7 @@ export function EmptyResults({ term, filtered, onClearFilters }: Props) {
                       <Link to={ROUTES.searchWith({ q: suggestionToTerm(name) })}>{name}</Link>
                     </li>
                   ))
-                : CATEGORY_SLUGS.map((slug) => (
+                : CORE_CATEGORY_SLUGS.map((slug) => (
                     <li key={slug}>
                       <Link to={ROUTES.searchWith({ category: [slug] })}>
                         {CATEGORY_LABELS[slug]}

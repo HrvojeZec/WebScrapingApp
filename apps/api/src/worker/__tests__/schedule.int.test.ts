@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { CATEGORY_SLUGS } from "@storeseeker/shared";
+import { CORE_CATEGORY_SLUGS } from "@storeseeker/shared";
 import { ScheduleState } from "../../db/models/schedule-state";
 import { ScrapeJob } from "../../db/models/scrape-job";
 import { Store } from "../../db/models/store";
@@ -28,13 +28,13 @@ describe("enqueueScheduledIfDue", () => {
     });
   });
 
-  test("a first run adds one scheduled job for every category", async () => {
+  test("a first run adds one scheduled job for every core category", async () => {
     const [job] = await enqueueScheduledIfDue(MORNING);
     expect(job).toMatchObject({
       kind: "categories",
       source: "schedule",
       priority: 1,
-      categories: [...CATEGORY_SLUGS],
+      categories: [...CORE_CATEGORY_SLUGS],
     });
     expect(await ScrapeJob.countDocuments()).toBe(1);
   });

@@ -2,7 +2,7 @@ import { Button, Switch } from "@mantine/core";
 import { IconX } from "@tabler/icons-react";
 import {
   CATEGORY_LABELS,
-  CATEGORY_SLUGS,
+  CORE_CATEGORY_SLUGS,
   type ProductsPageDto,
   type StoreDto,
 } from "@storeseeker/shared";
@@ -33,7 +33,7 @@ export function FilterPanel({ state, facets, stores, issues, actions }: Props) {
     state.store,
   );
   const categoryOptions = facetOptions(
-    CATEGORY_SLUGS,
+    CORE_CATEGORY_SLUGS,
     CATEGORY_LABELS,
     facets?.categories ?? [],
     state.category,

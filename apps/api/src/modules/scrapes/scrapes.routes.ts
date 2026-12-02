@@ -1,7 +1,8 @@
 import { Router, type Request } from "express";
 import { z } from "zod";
 import {
-  CATEGORY_SLUGS,
+  CATEGORY_CATALOG,
+  CORE_CATEGORY_SLUGS,
   createScrapeBodySchema,
   objectIdSchema,
   type CreateScrapeBody,
@@ -9,7 +10,7 @@ import {
 } from "@storeseeker/shared";
 import { Meta } from "../../db/models/meta";
 import { ScrapeJob } from "../../db/models/scrape-job";
-import { AppError, notFound } from "../../http/errors";
+import { AppError, badRequest, notFound } from "../../http/errors";
 import type { RateLimiter } from "../../http/rate-limit";
 import { validate } from "../../http/validate";
 import { sellsAnyOf } from "../../scraping/shops/registry";
@@ -51,7 +52,11 @@ export function createScrapesRouter({ now, refreshLimiter }: ScrapesDeps): Route
 
   router.post("/scrapes", validate({ body: createScrapeBodySchema }), async (req, res) => {
     const body = res.locals.body as CreateScrapeBody;
-    const categories = body?.categories ?? [...CATEGORY_SLUGS];
+    const categories = body?.categories ?? [...CORE_CATEGORY_SLUGS];
+    // An extra category is crawled only once someone tracks it, never by a refresh
+    const untracked = categories.find((category) => !CATEGORY_CATALOG[category].core);
+    if (untracked)
+      throw badRequest(`Kategorija ${CATEGORY_CATALOG[untracked].label} se još ne prati.`);
     // The worker refuses the demo database, so a job here would wait in the queue forever
     if (await Meta.exists({ _id: "dataset", demo: true })) throw demoDataset();
 
