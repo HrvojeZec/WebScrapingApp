@@ -15,6 +15,7 @@
     "dev:web": "npm run dev -w @storeseeker/web",
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
+    "pretest:e2e": "npm run build -w @storeseeker/web",
     "test:e2e": "playwright test --reporter=line",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",

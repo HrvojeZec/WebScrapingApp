@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 import { API_URL, WEB_URL } from "./e2e/support/urls";
 
 const CI = Boolean(process.env.CI);
-// The first run downloads mongod (about 600 MB) and the web is built before preview starts
+// The first run downloads mongod (about 600 MB)
 const SERVER_START_MS = 180_000;
 
 export default defineConfig({
@@ -45,8 +45,9 @@ export default defineConfig({
       reuseExistingServer: !CI,
     },
     {
-      command:
-        "npm run build -w @storeseeker/web && npm run preview -w @storeseeker/web -- --port 4174 --strictPort",
+      // pretest:e2e builds the web (and shared) first: built here, it would rebuild shared while
+      // the backend's pre-script writes the same dist
+      command: "npm run preview -w @storeseeker/web -- --port 4174 --strictPort",
       url: WEB_URL,
       timeout: SERVER_START_MS,
       reuseExistingServer: !CI,

@@ -18,7 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A refresh no longer gives a part to a shop that sells none of its categories, so refreshing
-  phones no longer reports Emmezeta as failed and the whole refresh as partial (#38)
+  phones no longer reports Emmezeta as failed and the whole refresh as partial. When no enabled
+  shop sells the asked categories, the refresh is refused before it counts against the limit (#38)
 
 ## [0.5.0] - 2026-12-01
 

@@ -30,8 +30,10 @@ test("“Osvježi cijene” runs the worker over saved shop pages", async ({ pag
   const message = status.getByText(/^(Cijene|Dio|Osvježa|U redu)/);
   await expect(message).toBeVisible();
 
-  // A backend reused from an earlier run within the cooldown already has fresh phones
+  // A backend reused from an earlier local run within the cooldown already has fresh phones. CI
+  // always starts a new one, so there a fresh answer means a retry hiding a failed first attempt
   if (FRESH.test(await message.innerText())) {
+    expect(process.env.CI, "CI must see the refresh run, not a fresh answer").toBeFalsy();
     test.info().annotations.push({ type: "note", description: "reused backend: already fresh" });
   } else {
     await expect(status.getByText(FINISHED)).toBeVisible({ timeout: JOB_TIMEOUT_MS });
