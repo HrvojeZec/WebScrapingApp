@@ -93,6 +93,10 @@ export function addProductLink(
   return oneAtATimePerUser(userId, () => addLink(userId, rawUrl, now));
 }
 
+// Pasting a failed link again is its retry: once that is accepted, one row per link remains
+const dropFailed = (userId: Types.ObjectId, url: string) =>
+  ScrapeJob.deleteMany({ userId, kind: "link", url, status: "failed" });
+
 async function addLink(userId: Types.ObjectId, rawUrl: string, now: Date): Promise<AddLinkResult> {
   const url = canonicalProductUrl(rawUrl);
   const shop = shopOfProductUrl(rawUrl);
@@ -108,6 +112,7 @@ async function addLink(userId: Types.ObjectId, rawUrl: string, now: Date): Promi
   const known = await Product.findOne({ storeSlug: shop, url }, { _id: 1 }).lean();
   if (known) {
     const { item, created } = await addToWishlist(userId, known._id, {}, { source: "link" });
+    await dropFailed(userId, url);
     return { status: created ? 201 : 200, body: { item } };
   }
 
@@ -131,6 +136,7 @@ async function addLink(userId: Types.ObjectId, rawUrl: string, now: Date): Promi
     status: "queued",
     createdAt: now,
   });
+  await dropFailed(userId, url);
   return { status: 202, body: { job: (await describeLinkJobs([job], now))[0]! } };
 }
 

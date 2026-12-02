@@ -163,6 +163,48 @@ describe("POST /api/wishlist/links", () => {
     expect(await WishlistItem.countDocuments()).toBe(0);
   });
 
+  test("a failed link pasted again replaces its failed row", async () => {
+    const { user, agent } = await signedIn();
+    await insertLinkJob(user._id, A27, {
+      status: "failed",
+      error: "shop_unavailable",
+      finishedAt: new Date(),
+    });
+    const other = await insertLinkJob(user._id, linkOf(1), {
+      status: "failed",
+      finishedAt: new Date(),
+    });
+
+    const res = await agent.post("/api/wishlist/links").send({ url: A27 }).expect(202);
+
+    const pending = await agent.get("/api/wishlist/links/pending").expect(200);
+    const rows = (pending.body as PendingLinksDto).jobs.map((job) => [job.id, job.status]);
+    expect(rows).toEqual([
+      [res.body.job.id, "queued"],
+      [other.id, "failed"],
+    ]);
+  });
+
+  test("a failed link whose product is known meanwhile leaves no failed row", async () => {
+    const { user, agent } = await signedIn();
+    await insertLinkJob(user._id, A27, { status: "failed", finishedAt: new Date() });
+    await insertProduct({ title: "A27", storeSlug: "links", url: A27 });
+
+    await agent.post("/api/wishlist/links").send({ url: A27 }).expect(201);
+
+    expect(await ScrapeJob.countDocuments()).toBe(0);
+  });
+
+  test("a refused retry keeps the failed row", async () => {
+    const { user, agent } = await signedIn();
+    const failed = await insertLinkJob(user._id, A27, { status: "failed", finishedAt: new Date() });
+    for (const n of [1, 2, 3]) await insertLinkJob(user._id, linkOf(n));
+
+    await agent.post("/api/wishlist/links").send({ url: A27 }).expect(409);
+
+    expect(await ScrapeJob.exists({ _id: failed._id })).not.toBeNull();
+  });
+
   test("a fourth active link is 409 link_jobs_limit", async () => {
     const { user, agent } = await signedIn();
     await insertLinkJob(user._id, linkOf(1));
