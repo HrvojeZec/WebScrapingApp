@@ -20,3 +20,11 @@ export type ProductPage = {
   /** Only after normalizeEan */
   ean?: string;
 };
+
+/** A product page read on its own (a pasted link): what the listing would say, and the price. */
+export type ProductDetails = ProductPage & {
+  /** Equal to the listing's externalId, so a later crawl updates the same product */
+  externalId: string;
+  title: string;
+  imageUrl: string | null;
+};

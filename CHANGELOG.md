@@ -43,6 +43,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pratimo" and the coverage sentence of an empty search now follow the tracked categories, and the
   data collection and privacy pages say which categories are crawled and what adding one stores
   (#143)
+- Product links: `canonicalProductUrl` turns a pasted Links, Harvey Norman or Emmezeta product
+  link (with tracking parameters, a hash, a trailing slash, `http://` or another host form) into
+  the one URL of that page, and each shop's product page parser now also reads the product's id,
+  title and image, with the id equal to the listing's so a later crawl updates the same product
+  (#144)
 
 ### Changed
 

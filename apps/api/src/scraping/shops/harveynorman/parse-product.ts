@@ -1,11 +1,13 @@
 import * as cheerio from "cheerio";
 import { normalizeEan } from "../../parse/ean";
-import type { ProductPage } from "../../types";
+import { cleanText, openGraph, openGraphImage } from "../../parse/meta";
+import type { ProductDetails, ProductPage } from "../../types";
 import { priceOf } from "./parse-listing";
 
 const PRODUCT_MAIN = ".product-info-main";
 // The product's own price box; options further down (insurance, installation) have prices too
 const PRICE_BOX = `${PRODUCT_MAIN} .product-info-price`;
+const TITLE = ".page-title [itemprop='name'], .page-title .base";
 const SCHEMA_IN_STOCK = /schema\.org\/(?:InStock|LimitedAvailability|OnlineOnly|PreOrder)$/;
 
 type LdOffer = { price?: unknown; availability?: unknown };
@@ -30,9 +32,7 @@ function ldPriceCents(offer: LdOffer | null): number | null {
   return Number.isFinite(amount) && amount > 0 ? Math.round(amount * 100) : null;
 }
 
-/** A Harvey Norman product page (Magento): JSON-LD first, then the page's own price box. */
-export function parseProduct(html: string, _pageUrl: string): ProductPage | null {
-  const $ = cheerio.load(html);
+function readPrices($: cheerio.CheerioAPI): ProductPage | null {
   if ($(PRODUCT_MAIN).length === 0) return null;
 
   const offer = ldOffer($);
@@ -50,4 +50,28 @@ export function parseProduct(html: string, _pageUrl: string): ProductPage | null
     available: typeof availability === "string" ? SCHEMA_IN_STOCK.test(availability) : true,
     ...(ean ? { ean } : {}),
   };
+}
+
+/** A Harvey Norman product page (Magento): JSON-LD first, then the page's own price box. */
+export function parseProduct(html: string, _pageUrl: string): ProductPage | null {
+  return readPrices(cheerio.load(html));
+}
+
+/**
+ * The same page for a pasted link. A top category (`/mobiteli`) has the same URL shape but no
+ * .product-info-main, so it is null.
+ */
+export function parseProductDetails(html: string, pageUrl: string): ProductDetails | null {
+  const $ = cheerio.load(html);
+  const page = readPrices($);
+  if (!page) return null;
+
+  // The listing card's product-item-info_<id>; the add-to-cart form carries it too
+  const externalId =
+    $(`${PRICE_BOX} [data-product-id]`).first().attr("data-product-id")?.trim() ||
+    $("form#product_addtocart_form input[name='product']").first().attr("value")?.trim();
+  // The JSON-LD also has the seller's name ("Spletna trgovina Harvey Norman"), so not from there
+  const title = cleanText($(TITLE).first().text()) ?? openGraph($, "og:title");
+  if (!externalId || !/^\d+$/.test(externalId) || !title) return null;
+  return { externalId, title, imageUrl: openGraphImage($, pageUrl), ...page };
 }
