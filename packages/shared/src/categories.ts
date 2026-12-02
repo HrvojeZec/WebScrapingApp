@@ -119,9 +119,26 @@ export function rankCategoriesForTerm(
   term: string,
   slugs: readonly CategorySlug[],
 ): CategorySlug[] {
-  const searchText = toSearchText(term);
-  return CATEGORY_SLUGS.filter((slug) => slugs.includes(slug))
-    .map((slug) => ({ slug, hits: keywordHits(searchText, CATEGORY_CATALOG[slug].keywords) }))
+  return scoreCategories(term, slugs)
     .sort((a, b) => b.hits - a.hits)
     .map(({ slug }) => slug);
+}
+
+/** As `rankCategoriesForTerm`, but only the slugs with at least one keyword hit. */
+export function categoriesMatchingTerm(
+  term: string,
+  slugs: readonly CategorySlug[],
+): CategorySlug[] {
+  return scoreCategories(term, slugs)
+    .filter(({ hits }) => hits > 0)
+    .sort((a, b) => b.hits - a.hits)
+    .map(({ slug }) => slug);
+}
+
+function scoreCategories(term: string, slugs: readonly CategorySlug[]) {
+  const searchText = toSearchText(term);
+  return CATEGORY_SLUGS.filter((slug) => slugs.includes(slug)).map((slug) => ({
+    slug,
+    hits: keywordHits(searchText, CATEGORY_CATALOG[slug].keywords),
+  }));
 }
