@@ -138,6 +138,9 @@ MONGODB_DB_NAME=storeseeker-demo npm run dev:api   # API on http://localhost:500
 npm run dev:web                          # web on http://localhost:5173
 ```
 
+In PowerShell the fourth line is `$env:MONGODB_DB_NAME = "storeseeker-demo"; npm run dev:api`, or
+set `MONGODB_DB_NAME=storeseeker-demo` in `apps/api/.env`.
+
 `GET http://localhost:5000/api/health` reports `{"status":"ok","db":"up",...}`. Running the seed
 again replaces the demo data. Without `MONGODB_DB_NAME` the API serves the database named in
 `MONGODB_URI`, which the worker fills.
@@ -183,7 +186,8 @@ It uses `apps/api/.env`, refuses the demo database, and on start catches up a mi
 wishlist check once. Ctrl+C closes Chrome and puts an unfinished job back in the queue. `npm run store:set -w @storeseeker/api -- <harveynorman|links|emmezeta> off` switches a
 shop off without deleting its data.
 
-To start it at sign-in on Windows, add a task in Task Scheduler:
+To start it at sign-in on Windows, add a task in Task Scheduler from a PowerShell opened with
+"Run as administrator" (a task started by a sign-in needs it):
 
 ```powershell
 schtasks /Create /TN "StoreSeeker worker" /SC ONLOGON /RL LIMITED `
