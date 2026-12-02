@@ -101,6 +101,27 @@ export function formatRelativeTime(value: string | Date, now: Date): string {
   return day === zagrebDate(new Date(now.getTime() - MS_PER_DAY)) ? "jučer" : day;
 }
 
+/**
+ * A time with its Zagreb day: `danas u 11:50`, `jučer u 11:50`, then `24. 11. 2026. u 11:42`.
+ * Shorter than `formatDateTime`, so the crawl times of three stores fit a phone.
+ */
+export function formatDayTime(value: string | Date, now: Date): string {
+  const date = new Date(value);
+  const day = zagrebDate(date);
+  const time = timeFormat.format(date);
+  if (day === zagrebDate(now)) return `danas u ${time}`;
+  if (day === zagrebDate(new Date(now.getTime() - MS_PER_DAY))) return `jučer u ${time}`;
+  return `${day} u ${time}`;
+}
+
+/** `["Links", "Harvey Norman", "Emmezeta"]` → `Links, Harvey Norman i Emmezeta` */
+export function formatList(items: readonly string[]): string {
+  const head = items.slice(0, -1);
+  const last = items[items.length - 1];
+  if (head.length === 0 || last === undefined) return items.join("");
+  return `${head.join(", ")} i ${last}`;
+}
+
 /** `1021` → `1.021` */
 export function formatCount(count: number): string {
   return countFormat.format(count);

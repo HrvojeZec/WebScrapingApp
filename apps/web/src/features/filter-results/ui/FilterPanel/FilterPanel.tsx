@@ -1,4 +1,5 @@
 import { Button, Switch } from "@mantine/core";
+import { IconX } from "@tabler/icons-react";
 import {
   CATEGORY_LABELS,
   CATEGORY_SLUGS,
@@ -63,8 +64,11 @@ export function FilterPanel({ state, facets, stores, issues, actions }: Props) {
         checked={state.discounted}
         onChange={(event) => actions.setDiscounted(event.currentTarget.checked)}
       />
+      {/* Disabled rather than hidden, so focus is not lost when a click clears the last filter */}
       <Button
-        variant="subtle"
+        variant="default"
+        size="sm"
+        leftSection={<IconX aria-hidden className={classes.icon} />}
         className={classes.clear}
         disabled={activeFilterCount(state) === 0}
         onClick={actions.clear}

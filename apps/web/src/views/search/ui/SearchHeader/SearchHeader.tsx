@@ -22,7 +22,8 @@ export function SearchHeader({ heading, count, freshness, refresh, sort }: Props
           </Title>
           {count && <Text className={classes.count}>{count}</Text>}
         </div>
-        <div className={classes.sort}>{sort}</div>
+        {/* An empty box still took a wrapped row of the flex line on a phone */}
+        {sort && <div className={classes.sort}>{sort}</div>}
       </div>
       {freshness}
       {refresh}

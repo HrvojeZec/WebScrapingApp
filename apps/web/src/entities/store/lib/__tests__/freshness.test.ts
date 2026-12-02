@@ -11,15 +11,17 @@ const store = (overrides: Partial<StoreDto>): StoreDto => ({
   ...overrides,
 });
 
+const now = new Date("2026-11-25T12:00:00Z");
+
 describe("storeFreshness", () => {
   it("says a store was never crawled", () => {
-    expect(storeFreshness([store({})])).toEqual([
+    expect(storeFreshness([store({})], now)).toEqual([
       { storeSlug: "demo-a", name: "Demo trgovina A", text: "još nije osvježeno" },
     ]);
   });
 
-  it("gives the time of the last crawl in Zagreb time", () => {
-    const [line] = storeFreshness([store({ lastCrawledAt: "2026-11-24T10:42:00Z" })]);
-    expect(line?.text).toBe("cijene od 24. 11. 2026. u 11:42");
+  it("gives the time of the last crawl in Zagreb time, by day name when recent", () => {
+    const [line] = storeFreshness([store({ lastCrawledAt: "2026-11-24T10:42:00Z" })], now);
+    expect(line?.text).toBe("jučer u 11:42");
   });
 });

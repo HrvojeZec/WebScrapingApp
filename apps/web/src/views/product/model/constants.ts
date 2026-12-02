@@ -1,7 +1,11 @@
+import { formatDate } from "@/shared/lib/format";
+
 export const PRODUCT_TEXT = {
+  unchangedSince: (since: string) =>
+    `Cijena se nije mijenjala otkad je pratimo (od ${formatDate(since)}). Graf se pojavi nakon prve promjene.`,
   historyHeading: "Povijest cijene",
   /** Under the chart heading; the window is LIMITS.historyDaysDefault */
-  historyWindow: (days: number) => `Zadnjih ${days} dana, po danu kad je cijena viđena`,
+  historyWindow: (days: number) => `Zadnjih ${days} dana, sa svakom promjenom cijene`,
   cheapest: "Najniža cijena",
   notFoundTitle: "Ovaj proizvod ne postoji ili je uklonjen",
   notFoundText:

@@ -3,6 +3,7 @@ import { IconRefresh } from "@tabler/icons-react";
 import type { CategorySlug } from "@storeseeker/shared";
 import { StoreBadge } from "@/shared/ui/StoreBadge/StoreBadge";
 import { useRefreshPrices } from "../../hooks/useRefreshPrices";
+import { refreshScopeText } from "../../lib/refresh-categories";
 import { REFRESH_TEXT } from "../../model/constants";
 import classes from "./RefreshPrices.module.scss";
 
@@ -17,15 +18,18 @@ export function RefreshPrices({ categories }: Props) {
 
   return (
     <div className={classes.root}>
-      <Button
-        variant="default"
-        leftSection={<IconRefresh aria-hidden className={classes.icon} />}
-        onClick={start}
-        loading={isRunning}
-        className={classes.button}
-      >
-        {REFRESH_TEXT.button}
-      </Button>
+      <div className={classes.row}>
+        <Button
+          variant="default"
+          leftSection={<IconRefresh aria-hidden className={classes.icon} />}
+          onClick={start}
+          loading={isRunning}
+          className={classes.button}
+        >
+          {REFRESH_TEXT.button}
+        </Button>
+        <Text className={classes.scope}>{refreshScopeText(categories)}</Text>
+      </div>
       <div role="status" className={classes.status}>
         {message && <Text className={classes.message}>{message}</Text>}
         {storeLines.length > 0 && (

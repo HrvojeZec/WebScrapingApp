@@ -13,18 +13,18 @@ both together.
 
 Every color has one meaning.
 
-| Token      | Hex       | Role                                                             |
-| ---------- | --------- | ---------------------------------------------------------------- |
-| `ink`      | `#1C2B45` | Text, header, primary button. Mantine's primary color.           |
-| `paper`    | `#FFFFFF` | Background of the page and the cards.                            |
-| `shelf`    | `#F3F5F8` | Background of sections, fields and image frames.                 |
-| `tag`      | `#FFD23F` | Sale tag and "lowest price" badge. Only next to prices.          |
-| `drop`     | `#1E8E5A` | Price went down, real sale. Surfaces and icons only, never text. |
-| `dropText` | `#1A7D4F` | The `drop` green as text.                                        |
-| `rise`     | `#C8372D` | Price went up, errors.                                           |
-| `brand`    | `#F26B3A` | The logo only. Not a button or heading color.                    |
-| `muted`    | `#5A6478` | Secondary text: the old price, the store name, hints.            |
-| `line`     | `#E2E6EC` | 1 px borders of cards and fields.                                |
+| Token      | Hex       | Role                                                              |
+| ---------- | --------- | ----------------------------------------------------------------- |
+| `ink`      | `#1C2B45` | Text, header, primary button. Mantine's primary color.            |
+| `paper`    | `#FFFFFF` | Background of the page and the cards.                             |
+| `shelf`    | `#F3F5F8` | Background of sections, fields and the missing-image placeholder. |
+| `tag`      | `#FFD23F` | Sale tag and "lowest price" badge. Only next to prices.           |
+| `drop`     | `#1E8E5A` | Price went down, real sale. Surfaces and icons only, never text.  |
+| `dropText` | `#1A7D4F` | The `drop` green as text.                                         |
+| `rise`     | `#C8372D` | Price went up, errors.                                            |
+| `brand`    | `#F26B3A` | The logo only. Not a button or heading color.                     |
+| `muted`    | `#5A6478` | Secondary text: the old price, the store name, hints.             |
+| `line`     | `#E2E6EC` | 1 px borders of cards and fields.                                 |
 
 `drop` has a contrast of 4.14:1 on `paper`, below the 4.5:1 that WCAG AA asks for text. `dropText`
 is the same green darkened by 12 %, which reaches 5.13:1 on `paper` and 4.70:1 on `shelf`.
@@ -87,8 +87,14 @@ shades with the token itself at shade 6.
 
 - **`PriceTag`** (`shared/ui/PriceTag`): the price as a shelf label with a flat, `ink` left edge.
   25 px on a card, 39 px on the product page. On sale (a regular price above the current one) the
-  label turns `tag` yellow, shows the discount (`−12 %`) and the regular price struck through below
-  it. Without a sale it shows the price alone, with no dangling separator.
+  label turns `tag` yellow and the regular price is struck through below it. The discount
+  (`−12 %`) sits in the label on the product page and beside the struck price on a card, where the
+  label is too narrow for both. A card whose badge already shows the discount (the deals on the
+  home page) keeps it only for screen readers. Without a sale it shows the price alone.
+- **`ProductImage`** (`shared/ui/ProductImage`): a 4:3 frame on `paper`, since store photos are
+  shot on white; only the placeholder for a missing photo is on `shelf`.
+- **Product cards** open the product page; the link to the store is on that page only, since a
+  store button on every card wrapped on a phone and crowded the grid.
 - **`SaleCheckNote`** (`entities/product/ui/SaleCheckNote`): one line under a sale's price on a card
   (12 px) and on the product page (16 px), only when the history before the sale covers 30 days.
   A real sale reads "Stvarno −12 % prema najnižoj u 30 dana" in `dropText` with a check icon; an
@@ -189,7 +195,8 @@ zero, as Croatian orthography writes them.
 - All interface text is in Croatian, in sentence case.
 - An error says what happened and what to do next, without "Error!" and without apologies. For
   example: "Harvey Norman trenutno ne odgovara. Prikazujem njegove cijene od 23. 11."
-- An empty state invites an action, such as a suggestion to check the spelling or try a broader
-  term.
+- An empty state invites an action, such as a suggestion to check the spelling or a category to
+  open. A search that finds nothing says what the app tracks (the categories and the shops), since
+  search only looks in the saved prices.
 - A link to a store reads "Pogledaj u trgovini" (not "Kupi") and opens in a new tab.
 - Internal API messages are never shown. The interface writes its own text for each status.
