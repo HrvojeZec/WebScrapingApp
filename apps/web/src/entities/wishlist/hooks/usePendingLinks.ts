@@ -3,8 +3,8 @@ import type { LinkJobDto } from "@storeseeker/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCurrentUser } from "@/entities/user/hooks/useCurrentUser";
 import { pendingLinksQuery } from "../api/queries";
-import { wishlistKeys } from "../api/query-keys";
 import { activeLinkIds, settledSince } from "../lib/pending-links";
+import { refetchUnlessWriting } from "../lib/wishlist-writes";
 
 const NO_JOBS: LinkJobDto[] = [];
 
@@ -22,9 +22,7 @@ export function usePendingLinks() {
   const before = useRef<ReadonlySet<string>>(active);
 
   useEffect(() => {
-    if (settledSince(before.current, jobs)) {
-      void queryClient.invalidateQueries({ queryKey: wishlistKeys.list });
-    }
+    if (settledSince(before.current, jobs)) refetchUnlessWriting(queryClient);
     before.current = active;
   }, [jobs, active, queryClient]);
 

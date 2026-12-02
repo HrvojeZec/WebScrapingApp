@@ -60,7 +60,7 @@ describe("notificationsKeptText", () => {
 describe("linkJobsKeptText", () => {
   it("says what a pasted link leaves behind and how long the database keeps it", () => {
     expect(linkJobsKeptText(LIMITS.jobTtlDays)).toBe(
-      "Poveznice koje zalijepiš pod Po poveznici: poveznicu, je li dohvat uspio i zašto nije. Brišu se nakon 30 dana.",
+      "Poveznice koje zalijepiš pod Po poveznici: poveznicu, je li dohvat uspio i zašto nije. Brišu se nakon 30 dana. Proizvod s te stranice ulazi u zajednički katalog koji vide svi, bez veze s tvojim računom, i ostaje u njemu i kad obrišeš račun.",
     );
     expect(linkJobsKeptText(1)).toContain("nakon 1 dan.");
   });

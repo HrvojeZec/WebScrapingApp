@@ -3,7 +3,7 @@ import { Button, Text, TextInput } from "@mantine/core";
 import { IconLink } from "@tabler/icons-react";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { useAddProductLink } from "../../hooks/useAddProductLink";
-import { linkInputError } from "../../lib/link-input";
+import { linkAddedText, linkInputError } from "../../lib/link-input";
 import { PRODUCT_LINK_TEXT as TEXT } from "../../model/constants";
 import classes from "./ProductLinkForm.module.scss";
 
@@ -13,7 +13,7 @@ export function ProductLinkForm() {
   const field = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [added, setAdded] = useState(false);
+  const [added, setAdded] = useState<string | null>(null);
 
   const error =
     linkInputError(value, submitted) ?? (add.isError ? apiErrorMessage(add.error) : null);
@@ -21,7 +21,7 @@ export function ProductLinkForm() {
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitted(true);
-    setAdded(false);
+    setAdded(null);
     // A click on "Prati" took the focus; the next link goes into the same field
     field.current?.focus();
     if (linkInputError(value, true) !== null) return;
@@ -29,8 +29,8 @@ export function ProductLinkForm() {
       onSuccess: (response) => {
         setValue("");
         setSubmitted(false);
-        // A new link shows up as a pending row; a known product is on the list already
-        setAdded("item" in response);
+        // The status says it either way: a pending row appearing below is not announced
+        setAdded(linkAddedText("item" in response ? "item" : "job"));
       },
     });
   };
@@ -46,7 +46,7 @@ export function ProductLinkForm() {
         value={value}
         onChange={(event) => {
           setValue(event.currentTarget.value);
-          setAdded(false);
+          setAdded(null);
           add.reset();
         }}
         error={error}
@@ -66,7 +66,7 @@ export function ProductLinkForm() {
           </div>
         )}
       />
-      <div role="status">{added && <Text className={classes.added}>{TEXT.added}</Text>}</div>
+      <div role="status">{added && <Text className={classes.added}>{added}</Text>}</div>
     </form>
   );
 }

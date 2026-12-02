@@ -10,4 +10,5 @@ export const PRODUCT_LINK_TEXT = {
   placeholder: "https://www.links.hr/hr/…",
   submit: "Prati",
   added: "Proizvod je na listi želja.",
+  queued: "Poveznica je dodana. Proizvod se pojavljuje ispod kad ga radnik dohvati.",
 } as const;

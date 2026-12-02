@@ -57,9 +57,9 @@ describe("categoryCatalogText", () => {
 });
 
 describe("linkedProductsText", () => {
-  it("says a pasted link is read once under the same rules and how long it stays in search", () => {
+  it("says a pasted link is read at once and with the wishlists, and how long it stays in search", () => {
     expect(linkedProductsText(LIMITS.linkProductStaleDays)).toBe(
-      "Stranicu proizvoda koju prijavljeni korisnik zalijepi na listu želja otvara jednom, uz ista pravila. Takav proizvod, dok nije ni u jednoj kategoriji koju obilazi, ostaje u pretrazi 7 dana od zadnje potvrđene cijene, a na listi želja i svojoj stranici uvijek.",
+      "Stranicu proizvoda koju prijavljeni korisnik zalijepi na listu želja otvara odmah, uz ista pravila, a poslije je provjerava kao i ostale proizvode s lista želja. Takav proizvod, dok nije ni u jednoj kategoriji koju obilazi, ostaje u pretrazi 7 dana od zadnje potvrđene cijene, a cijenu mu potvrđuje i provjera lista želja. Na listi želja i svojoj stranici je uvijek.",
     );
     expect(linkedProductsText(1)).toContain("u pretrazi 1 dan od");
   });

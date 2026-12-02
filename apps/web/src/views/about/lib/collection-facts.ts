@@ -46,7 +46,7 @@ const DAY_FORMS: PluralForms = { one: "dan", few: "dana", other: "dana" };
 
 /** `LIMITS.linkProductStaleDays` → how a pasted product page is read and how long it is listed */
 export function linkedProductsText(staleDays: number): string {
-  return `Stranicu proizvoda koju prijavljeni korisnik zalijepi na listu želja otvara jednom, uz ista pravila. Takav proizvod, dok nije ni u jednoj kategoriji koju obilazi, ostaje u pretrazi ${staleDays} ${pluralHr(staleDays, DAY_FORMS)} od zadnje potvrđene cijene, a na listi želja i svojoj stranici uvijek.`;
+  return `Stranicu proizvoda koju prijavljeni korisnik zalijepi na listu želja otvara odmah, uz ista pravila, a poslije je provjerava kao i ostale proizvode s lista želja. Takav proizvod, dok nije ni u jednoj kategoriji koju obilazi, ostaje u pretrazi ${staleDays} ${pluralHr(staleDays, DAY_FORMS)} od zadnje potvrđene cijene, a cijenu mu potvrđuje i provjera lista želja. Na listi želja i svojoj stranici je uvijek.`;
 }
 
 const lowerLabels = (slugs: CategorySlug[]) =>

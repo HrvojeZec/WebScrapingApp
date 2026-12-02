@@ -33,7 +33,7 @@ export function wishlistLimitText(max: number): string {
 
 /** `LIMITS.jobTtlDays` → what a pasted link leaves in the database and when it is deleted */
 export function linkJobsKeptText(ttlDays: number): string {
-  return `Poveznice koje zalijepiš pod Po poveznici: poveznicu, je li dohvat uspio i zašto nije. Brišu se nakon ${ttlDays} ${pluralHr(ttlDays, DAY_FORMS)}.`;
+  return `Poveznice koje zalijepiš pod Po poveznici: poveznicu, je li dohvat uspio i zašto nije. Brišu se nakon ${ttlDays} ${pluralHr(ttlDays, DAY_FORMS)}. Proizvod s te stranice ulazi u zajednički katalog koji vide svi, bez veze s tvojim računom, i ostaje u njemu i kad obrišeš račun.`;
 }
 
 /** `LIMITS.notificationTtlDays` → what a notification holds and when the database deletes it */

@@ -1,6 +1,6 @@
 import { LIMITS, PRODUCT_LINK_MESSAGE } from "@storeseeker/shared";
 import { describe, expect, it } from "vitest";
-import { linkInputError } from "../link-input";
+import { linkAddedText, linkInputError } from "../link-input";
 
 const LINKS_PRODUCT =
   "https://www.links.hr/hr/mobitel-samsung-galaxy-a27-5g-67-6gb-128gb-android-16-rozi-0103011711";
@@ -32,5 +32,18 @@ describe("linkInputError", () => {
   it("gives the same sentence for a link longer than the API takes", () => {
     const long = `${LINKS_PRODUCT}?q=${"a".repeat(LIMITS.linkUrlMax)}`;
     expect(linkInputError(long, true)).toBe(PRODUCT_LINK_MESSAGE);
+  });
+});
+
+describe("linkAddedText", () => {
+  it("says a known product is on the list", () => {
+    expect(linkAddedText("item")).toBe("Proizvod je na listi želja.");
+  });
+
+  // The pending row appears below the field without a word, so the status says it
+  it("says a new link waits for the worker and where it shows up", () => {
+    expect(linkAddedText("job")).toBe(
+      "Poveznica je dodana. Proizvod se pojavljuje ispod kad ga radnik dohvati.",
+    );
   });
 });
