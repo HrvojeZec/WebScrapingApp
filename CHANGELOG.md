@@ -26,6 +26,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "Osvježi cijene" over the demo data now says that it is not refreshed, and the "Docker demo" CI
   job starts the demo on every pull request (#39)
 
+### Changed
+
+- The README now shows the app on real crawled prices (screenshots and a refresh GIF) and covers
+  the features, an architecture diagram, the stack, running it with Docker or locally, the
+  environment variables, the worker, the tests, the scraping rules, the shops left out and what I
+  would do differently (#41)
+
 ### Removed
 
 - The old Docker setup (development servers with bind mounts and a private `.env`) (#39)
